@@ -87,6 +87,9 @@ const ModelItem: React.FC<ModelItemProps> = ({
         setShowMMPROJSelector(!showMMPROJSelector)
     }
 
+    const isMMPROJ = Model.isMMPROJ(item.architecture)
+    const isLoaded = isMMPROJ ? mmprojId === item.id : modelId === item.id
+
     const handleLoadModel = async () => {
         try {
             if (isLoaded) await unloadModel()
@@ -95,9 +98,6 @@ const ModelItem: React.FC<ModelItemProps> = ({
             Logger.error(error)
         }
     }
-
-    const isMMPROJ = Model.isMMPROJ(item.architecture)
-    const isLoaded = isMMPROJ ? mmprojId === item.id : modelId === item.id
 
     const disable =
         modelLoading ||
