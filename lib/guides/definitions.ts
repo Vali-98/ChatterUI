@@ -49,6 +49,7 @@ export const guides = {
         audience: 'newUsers',
         steps: [
             { id: 'persona', target: 'drawer.persona', description: 'guides.drawer.persona' },
+            { id: 'appMode', target: 'drawer.appMode', description: 'guides.drawer.appMode' },
             { id: 'options', target: 'drawer.options', description: 'guides.drawer.options' },
         ],
     },

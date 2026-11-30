@@ -8,5 +8,6 @@
     "guides.chat.history": "Use these buttons to view chat history or start a new chat with this character. You can also swipe left to open the chat drawer.",
     "guides.chat.options": "Your chat options are here, including context usage, author notes, and summaries.",
     "guides.drawer.persona": "Tap your persona here to change your name, description, or image.",
+    "guides.drawer.appMode": "You can switch the app mode here.",
     "guides.drawer.options": "These are the app’s tools and settings. Feel free to explore the many features of the app."
 }

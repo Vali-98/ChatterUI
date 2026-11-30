@@ -10,7 +10,7 @@ const AppModeToggle = () => {
 
     return (
         <HorizontalSelector
-            viewStyle={{ paddingBottom: 12, paddingHorizontal: 8, marginHorizontal: 4 }}
+            viewStyle={{ marginHorizontal: 4 }}
             values={[
                 {
                     value: 'local',

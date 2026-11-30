@@ -30,7 +30,11 @@ const SettingsDrawer = () => {
             <GuideTarget id="drawer.persona">
                 <UserInfo />
             </GuideTarget>
-            <AppModeToggle />
+            <View style={{ paddingBottom: 8, paddingHorizontal: 4 }}>
+                <GuideTarget id="drawer.appMode">
+                    <AppModeToggle />
+                </GuideTarget>
+            </View>
             <GuideTarget id="drawer.options" style={{ flex: 1 }}>
                 <RouteList />
             </GuideTarget>
