@@ -1,5 +1,5 @@
 import { AntDesignIconName } from '@react-native-vector-icons/ant-design/static'
-import { useFocusEffect } from 'expo-router'
+import { useFocusEffect, useIsFocused } from 'expo-router'
 import React, { ComponentProps, ReactNode, useCallback } from 'react'
 import { BackHandler, StyleSheet, View, ViewStyle } from 'react-native'
 import { GestureDetector, Gesture as GS } from 'react-native-gesture-handler'
@@ -90,6 +90,7 @@ namespace Drawer {
         children = undefined,
     }) => {
         const styles = useStyles()
+        const focused = useIsFocused()
         const { setShow, show } = useDrawerStore(
             useShallow((state) => ({
                 setShow: state.setShow,
@@ -111,7 +112,7 @@ namespace Drawer {
                 return () => handler.remove()
             }, [drawerId, setShow, show])
         )
-        if (!show) return
+        if (!show || !focused) return
 
         return (
             <View style={styles.absolute}>

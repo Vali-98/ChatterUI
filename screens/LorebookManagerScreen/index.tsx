@@ -166,7 +166,7 @@ const LorebookManagerScreen = () => {
     const { t } = useTranslation()
 
     return (
-        <SafeAreaView style={{ paddingHorizontal: 12, rowGap: 8 }}>
+        <SafeAreaView style={{ flex: 1, paddingHorizontal: 12, rowGap: 8 }}>
             <HeaderTitle title={t('lorebook.title')} />
             <LorebookManagerHeaderButtons />
             <LorebookPreferenceEditor />
@@ -174,7 +174,7 @@ const LorebookManagerScreen = () => {
             <SectionTitle>{t('lorebook.title')}</SectionTitle>
 
             <FlatList
-                style={{ marginTop: 8 }}
+                style={{ flex: 1, marginTop: 8 }}
                 data={lorebooks}
                 contentContainerStyle={{ rowGap: 12 }}
                 keyExtractor={(item) => item.id.toString()}

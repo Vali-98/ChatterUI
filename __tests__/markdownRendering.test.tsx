@@ -15,6 +15,9 @@ jest.mock('@vali98/react-native-markdown-display', () => ({
     __esModule: true,
     default: (props: object) => require('react').createElement('NativeMarkdown', props),
 }))
+jest.mock('ratex-react-native', () => ({
+    RaTeXView: (props: object) => require('react').createElement('Math', props),
+}))
 jest.mock('../components/buttons/IconButton', () => ({
     __esModule: true,
     default: (props: object) => {
@@ -114,6 +117,58 @@ test('highlighted code reaches the copy control without rerendering unchanged co
         )
     })
     expect(mockCopyRender).toHaveBeenCalledTimes(1)
+    await act(async () => screen.unmount())
+})
+
+test('math rules pass child-node formulas, display mode and theme styles to RaTeX', async () => {
+    const blockMath = node('/0', '', 'latex_block')
+    const inlineMath = node('/1', '', 'latex_inline')
+    const block: MarkdownBlock = {
+        id: 1,
+        revision: 1,
+        revealStart: 0,
+        revealLength: 0,
+        nodes: [
+            blockMath,
+            node('/0/0', '/0', 'text', 'x^2'),
+            inlineMath,
+            node('/1/0', '/1', 'text', 'y'),
+        ],
+    }
+    const mathStyles: MarkdownStyles = {
+        ...styles,
+        latex_block: { color: '#ffaa00', fontSize: 20 },
+        latex_inline: { color: '#ffffff', fontSize: 16 },
+    }
+    let screen: ReturnType<typeof create>
+    await act(async () => {
+        screen = create(
+            <>
+                {markdownRules.latex_block({
+                    node: blockMath,
+                    block,
+                    children: [],
+                    styles: mathStyles,
+                })}
+                {markdownRules.latex_inline({
+                    node: inlineMath,
+                    block,
+                    children: [],
+                    styles: mathStyles,
+                })}
+            </>
+        )
+    })
+    const formulas = screen.root.findAllByType('Math')
+    expect(formulas.map(({ props }: { props: object }) => props)).toEqual([
+        expect.objectContaining({
+            latex: 'x^2',
+            displayMode: true,
+            color: '#ffaa00',
+            fontSize: 20,
+        }),
+        expect.objectContaining({ latex: 'y', displayMode: false, color: '#ffffff', fontSize: 16 }),
+    ])
     await act(async () => screen.unmount())
 })
 
