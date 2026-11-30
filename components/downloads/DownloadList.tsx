@@ -9,6 +9,7 @@ const DownloadList = ({ downloadIds }: { downloadIds?: string[] }) => {
     const downloads = downloadIds
         ? allDownloads.filter((item) => downloadIds.includes(item.id))
         : allDownloads.filter((item) => item.status !== 'completed')
+    if (!downloads.length) return null
     return (
         <View style={{ gap: 12 }}>
             {downloads.map((item) => (

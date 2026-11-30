@@ -19,6 +19,7 @@ const ModelEmpty = () => {
                     color: color.text._700,
                     marginTop: spacing.xl,
                     fontStyle: 'italic',
+                    textAlign: 'center',
                     fontSize: fontSize.l,
                 }}>
                 <Trans i18nKey="model.empty" />

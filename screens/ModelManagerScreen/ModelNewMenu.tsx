@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
@@ -11,20 +12,27 @@ type ModelNewMenuProps = {
 
 const ModelNewMenu: React.FC<ModelNewMenuProps> = ({ modelImporting, setModelImporting }) => {
     const { t } = useTranslation()
+    const router = useRouter()
     const handleSetExternal = async (close: () => void) => {
         close()
         if (modelImporting) return
         setModelImporting(true)
-        await Model.linkModelExternal()
-        setModelImporting(false)
+        try {
+            await Model.linkModelExternal()
+        } finally {
+            setModelImporting(false)
+        }
     }
 
     const handleImportModel = async (close: () => void) => {
         close()
         if (modelImporting) return
         setModelImporting(true)
-        await Model.importModel()
-        setModelImporting(false)
+        try {
+            await Model.importModel()
+        } finally {
+            setModelImporting(false)
+        }
     }
 
     return (
@@ -33,8 +41,13 @@ const ModelNewMenu: React.FC<ModelNewMenuProps> = ({ modelImporting, setModelImp
                 <ContextMenu.Trigger icon="file-add" />
                 <ContextMenu.Body>
                     <ContextMenu.Button
-                        label={t('model.copymodel')}
+                        label={t('model.browser.open')}
                         icon="download"
+                        onPress={() => router.push('/modelBrowser')}
+                    />
+                    <ContextMenu.Button
+                        label={t('model.copymodel')}
+                        icon="import"
                         closeOnPress={false}
                         onPress={handleImportModel}
                     />

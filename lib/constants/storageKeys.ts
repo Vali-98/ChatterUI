@@ -17,6 +17,7 @@ export enum Storage {
     ColorState = 'storage-themes',
     TagHider = 'storage-hidden-tags',
     CharacterSearch = 'storage-character-search',
+    ModelSort = 'storage-model-sort',
     ChatStyle = 'storage-chat-text-styling',
     Language = 'storage-language',
     GenerationSettings = 'storage-generation-settings',

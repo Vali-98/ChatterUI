@@ -92,8 +92,7 @@ const ModelItem: React.FC<ModelItemProps> = ({
 
     const handleLoadModel = async () => {
         try {
-            if (isLoaded) await unloadModel()
-            else await loadModel(item)
+            await loadModel(item)
         } catch (error) {
             Logger.error(error)
         }
@@ -106,8 +105,6 @@ const ModelItem: React.FC<ModelItemProps> = ({
         (isMMPROJ ? !modelId || isLoaded : modelId !== undefined)
     const disableEdit = isLoaded || modelLoading || isInvalid
     const disableDelete = isLoaded || modelLoading
-
-    const loadToggle = isLoaded ? modelLoading || modelImporting : disable
 
     const tags = [
         item.params === 'N/A' ? t('model.item.noparamsize') : item.params,
@@ -189,6 +186,7 @@ const ModelItem: React.FC<ModelItemProps> = ({
                             <DropdownSheet
                                 keyExtractor={(item) => item.id}
                                 modalTitle={t('model.selectmmproj')}
+                                contentContainerStyle={{ paddingBottom: 16 }}
                                 style={{
                                     backgroundColor: color.neutral._200,
                                     paddingVertical: 10,
@@ -243,13 +241,13 @@ const ModelItem: React.FC<ModelItemProps> = ({
                     </ContextMenu.Body>
                 </ContextMenu>
 
-                {!isMMPROJ && (
+                {!isMMPROJ && !isLoaded && (
                     <IconButton
-                        disabled={loadToggle}
+                        disabled={disable}
                         onPress={handleLoadModel}
-                        iconName={isLoaded ? 'close-circle' : 'play-circle'}
+                        iconName="play-circle"
                         iconSize={24}
-                        level={isLoaded ? 'error' : 'primary'}
+                        level="primary"
                     />
                 )}
             </ListCardSection>
