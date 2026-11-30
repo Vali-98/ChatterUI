@@ -227,6 +227,7 @@ const AuthorNoteEditor = () => {
                                 { label: t('common.actions.cancel') },
                                 {
                                     label: t('authorNotes.alert.delete.button'),
+                                    type: 'warning',
                                     onPress: () => {
                                         AuthorNotes.db.mutate.deleteNote(note.id)
                                         close()
