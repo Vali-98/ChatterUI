@@ -1,3 +1,5 @@
+import { mmkv } from '../lib/storage/MMKV'
+import { AppSettings } from '../lib/constants/appSettings'
 import { defaultSamplerConfig } from '../lib/constants/SamplerData'
 import { useConnectionStore } from '../lib/engine/API/connectionStore'
 import { getDataSources } from '../lib/engine/DataSources'
@@ -62,14 +64,13 @@ jest.mock('../lib/state/chat', () => ({
     },
 }))
 jest.mock('../lib/state/Instructs', () => ({
-    commonStopStrings: ['COMMON'],
     Instructs: { useInstruct: { getState: jest.fn() } },
 }))
 jest.mock('../lib/state/samplerStore', () => ({
     getCurrentSampler: () => require('../lib/constants/SamplerData').defaultSamplerConfig,
 }))
 jest.mock('../lib/storage/MMKV', () => ({
-    mmkv: { getBoolean: () => false },
+    mmkv: { getBoolean: jest.fn(() => false) },
     createMMKVStorage: () => ({ getItem: () => null, setItem: jest.fn(), removeItem: jest.fn() }),
 }))
 
@@ -99,7 +100,7 @@ beforeEach(() => {
     instruct = {
         name: 'Format',
         system_prompt: '{{char}} meets {{user}}',
-        system_prompt_format: '{{system_prompt}} {{elephant}}',
+        prompt_format: '{{system_prompt}} {{elephant}}',
         system_prefix: '',
         system_suffix: '',
         input_prefix: '{{user}}: ',
@@ -107,10 +108,8 @@ beforeEach(() => {
         output_prefix: '{{char}}: ',
         last_output_prefix: '{{char}}: ',
         output_suffix: '',
-        user_alignment_message: 'actual alignment',
-        stop_sequence: 'END',
+        stop_sequence: ['END'],
         names: true,
-        use_common_stop: true,
     }
     jest.mocked(useConnectionStore.getState).mockReturnValue({
         connections: [connection],
@@ -155,7 +154,6 @@ test('captures cards, model, samplers, formatting and macros before any preparat
     const fields = await prepareGenerationContext(inputs)
     expect(fields.cache.characterCounts.descriptionTokens).toBe('I speak to User One.'.length)
     expect(fields.cache.userCounts.descriptionTokens).toBe('I speak to Character One.'.length)
-    expect(fields.cache.instructCache.user_alignment_message_length).toBe('actual alignment'.length)
 })
 
 test('snapshot tokenizer keeps its model even when the selected tokenizer changes', async () => {
@@ -169,8 +167,8 @@ test('snapshot tokenizer keeps its model even when the selected tokenizer change
 test('uses the owning chat character and both participant names in stop sequences', () => {
     const inputs = captureGenerationInputs(10, 'remote')
     expect(Characters.db.live.card).toHaveBeenCalledWith(1)
-    expect(inputs.stopSequence).toEqual(['User One :', 'Character One :', 'END', 'COMMON'])
-    expect(inputs.instruct.system_prompt_format).toBe('{{system_prompt}} {{elephant}}')
+    expect(inputs.stopSequence).toEqual([])
+    expect(inputs.instruct.prompt_format).toBe('{{system_prompt}} {{elephant}}')
     expect(getDataSources).toHaveBeenCalledWith(
         10,
         expect.objectContaining({ macros: inputs.macros })
@@ -259,3 +257,25 @@ test('preflight aggregates older cached counts instead of reading older message 
         expect.objectContaining({ throughId: 100, beforeId: 90 })
     )
 })
+
+test.each([
+    { mode: 'remote', embedded: false, chat: true, expected: [] },
+    { mode: 'remote', embedded: false, chat: false, expected: ['END'] },
+    { mode: 'local', embedded: true, chat: true, expected: [] },
+    { mode: 'local', embedded: false, chat: true, expected: ['END'] },
+] as const)(
+    'explicit stops follow the selected prompt mode: %j',
+    ({ mode, embedded, chat, expected }) => {
+        const original = template.request.completionType
+        try {
+            if (!chat) template.request.completionType = { type: 'textCompletions' }
+            jest.mocked(mmkv.getBoolean).mockImplementation(
+                (key) => key === AppSettings.UseModelTemplate && embedded
+            )
+            expect(captureGenerationInputs(10, mode).stopSequence).toEqual(expected)
+        } finally {
+            template.request.completionType = original
+            jest.mocked(mmkv.getBoolean).mockReturnValue(false)
+        }
+    }
+)

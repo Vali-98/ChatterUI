@@ -45,10 +45,9 @@
     "formatting.sections.stopSequence": "停止序列",
     "formatting.sections.systemPrefix": "系统前缀",
     "formatting.sections.systemPrompt": "系统提示",
-    "formatting.sections.systemPromptFormat": "系统提示格式",
+    "formatting.sections.promptFormat": "提示词格式",
     "formatting.sections.systemSuffix": "系统后缀",
     "formatting.sections.timestamp": "添加时间戳",
-    "formatting.sections.useCommonStopSequences": "使用公共停止序列",
     "formatting.sections.wrap": "换行",
     "formatting.selectConfig": "选择配置",
     "formatting.title": "格式化",
@@ -56,6 +55,7 @@
     "formatting.toast.configCreated": "配置已创建。",
     "formatting.toast.configNameExists": "配置名称已存在。",
     "formatting.toast.savedToDownloads": "已将 \"{{name}}\" 保存到下载",
-    "formatting.unused": "未被当前 QQmode 使用",
-    "formatting.sections.stopSequencePlaceholder": "添加停止序列…"
+    "formatting.sections.stopSequencePlaceholder": "添加停止序列…",
+    "formatting.sections.promptContent": "提示词内容",
+    "formatting.sections.completionTemplate": "补全模板"
 }

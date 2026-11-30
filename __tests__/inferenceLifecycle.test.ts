@@ -80,12 +80,9 @@ jest.mock('../lib/state/Instructs', () => ({
             getState: () => ({
                 replacedMacros: () => ({}),
                 getCache: async () => ({}),
-                getStopSequence: () => ['STOP'],
             }),
         },
     },
-    commonStopStrings: [],
-    outputPrefixes: [],
 }))
 jest.mock('../lib/state/samplerStore', () => ({
     getCurrentSampler: () => require('../lib/constants/SamplerData').defaultSamplerConfig,

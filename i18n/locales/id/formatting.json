@@ -45,10 +45,9 @@
     "formatting.sections.stopSequence": "Urutan Berhenti",
     "formatting.sections.systemPrefix": "Awal Sistem",
     "formatting.sections.systemPrompt": "Prompt Sistem",
-    "formatting.sections.systemPromptFormat": "Format Prompt Sistem",
+    "formatting.sections.promptFormat": "Format Prompt",
     "formatting.sections.systemSuffix": "Akhir Sistem",
     "formatting.sections.timestamp": "Tambahkan Stempel Waktu",
-    "formatting.sections.useCommonStopSequences": "Gunakan Urutan Berhenti Umum",
     "formatting.sections.wrap": "Bungkus dalam Baris Baru",
     "formatting.selectConfig": "Pilih Konfig",
     "formatting.title": "Pemformatan",
@@ -56,6 +55,7 @@
     "formatting.toast.configCreated": "Konfig dibuat.",
     "formatting.toast.configNameExists": "Nama konfig sudah ada.",
     "formatting.toast.savedToDownloads": "Disimpan \"{{name}}\" ke Unduhan",
-    "formatting.unused": "Tidak digunakan oleh {{mode}} sekarang",
-    "formatting.sections.stopSequencePlaceholder": "Tambah urutan penghenti…"
+    "formatting.sections.stopSequencePlaceholder": "Tambah urutan penghenti…",
+    "formatting.sections.promptContent": "Konten Prompt",
+    "formatting.sections.completionTemplate": "Templat Completion"
 }

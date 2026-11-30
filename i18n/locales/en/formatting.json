@@ -45,10 +45,9 @@
     "formatting.sections.stopSequence": "Stop Sequence",
     "formatting.sections.systemPrefix": "System Prefix",
     "formatting.sections.systemPrompt": "System Prompt",
-    "formatting.sections.systemPromptFormat": "System Prompt Format",
+    "formatting.sections.promptFormat": "Prompt Format",
     "formatting.sections.systemSuffix": "System Suffix",
     "formatting.sections.timestamp": "Add Timestamp",
-    "formatting.sections.useCommonStopSequences": "Use Common Stop Sequences",
     "formatting.sections.wrap": "Wrap In Newline",
     "formatting.selectConfig": "Select Config",
     "formatting.title": "Formatting",
@@ -56,6 +55,7 @@
     "formatting.toast.configCreated": "Config created.",
     "formatting.toast.configNameExists": "Config name already exists.",
     "formatting.toast.savedToDownloads": "Saved \"{{name}}\" to Downloads",
-    "formatting.unused": "Unused by current {{mode}}",
-    "formatting.sections.stopSequencePlaceholder": "Add a stop sequence…"
+    "formatting.sections.stopSequencePlaceholder": "Add a stop sequence…",
+    "formatting.sections.promptContent": "Prompt Content",
+    "formatting.sections.completionTemplate": "Completion Template"
 }

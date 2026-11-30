@@ -71,12 +71,11 @@ export const useContextAllocation = (generatedLength?: number) => {
         output_prefix_length: estimate(instruct.output_prefix),
         output_suffix_length: estimate(instruct.output_suffix),
         last_output_prefix_length: estimate(instruct.last_output_prefix),
-        user_alignment_message_length: estimate(instruct.user_alignment_message),
     }
-    const format = instruct.system_prompt_format ?? defaultSystemPromptFormat
+    const format = instruct.prompt_format ?? defaultSystemPromptFormat
     const prompt = format
         ? getSystemPrompt({
-              instruct: { ...instruct, system_prompt_format: format },
+              instruct: { ...instruct, prompt_format: format },
               character: character,
               user: user,
               characterCounts: {

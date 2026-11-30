@@ -203,18 +203,6 @@ const setKeepAwake = async () => {
     else KeepAwake.deactivateKeepAwake()
 }
 
-const setDefaultInstruct = () => {
-    Instructs.db.query.instructList().then(async (list) => {
-        if (!list) {
-            Logger.error('Instruct database Invalid, this should not happen! Please report this!')
-        } else if (list?.length === 0) {
-            Logger.warn('No Instructs exist, creating default Instruct')
-            const id = await Instructs.generateInitialDefaults()
-            Instructs.useInstruct.getState().load(id)
-        }
-    })
-}
-
 export const startupApp = async () => {
     await migrateData()
     console.log('[APP STARTED]: T1APT')
@@ -227,7 +215,7 @@ export const startupApp = async () => {
     // The default card now imports directly from its bundled Expo asset.
     deleteFile(`${AppDirectory.Assets}aibot.png`)
     await setDefaultUser()
-    setDefaultInstruct()
+    Instructs.initialize()
 
     // setup notifications
     setupNotifications()

@@ -34,7 +34,7 @@ jest.mock('../lib/state/chat', () => ({
 jest.mock('../lib/state/Instructs', () => ({
     Instructs: {
         useInstruct: (select: any) => select({}),
-        defaultInstruct: { system_prompt_format: '{{system_prompt}}', system_prompt: 'test' },
+        defaultInstruct: { prompt_format: '{{system_prompt}}', system_prompt: 'test' },
     },
 }))
 jest.mock('../lib/state/samplerStore', () => ({

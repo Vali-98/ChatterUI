@@ -5,12 +5,7 @@ import { useTextFilterStore } from '@lib/hooks/TextFilter'
 import { Characters } from '@lib/state/characters'
 import { countCharacterTokens, prepareCharacterTokenText } from '@lib/state/characters/tokenCache'
 import { Chats, type ChatMessage } from '@lib/state/chat'
-import {
-    commonStopStrings,
-    Instructs,
-    type InstructTokenCache,
-    type InstructType,
-} from '@lib/state/Instructs'
+import { Instructs, type InstructTokenCache, type InstructType } from '@lib/state/Instructs'
 import { getCurrentSampler } from '@lib/state/samplerStore'
 import { mmkv } from '@lib/storage/MMKV'
 import { summaryList } from '@lib/summaries/db'
@@ -81,16 +76,19 @@ export const captureGenerationInputs = (
     const instruct = Object.fromEntries(
         Object.entries(rawInstruct).map(([key, value]) => [
             key,
-            typeof value === 'string' && key !== 'system_prompt_format'
+            typeof value === 'string' && key !== 'prompt_format'
                 ? applyMacros(value, macros)
                 : value,
         ])
     ) as InstructType
-    const stopSequence = [
-        ...(instruct.names ? [`${user.name} :`, `${character.name} :`] : []),
-        ...instruct.stop_sequence.split(',').filter(Boolean),
-        ...(instruct.use_common_stop ? commonStopStrings : []),
-    ]
+    const useModelTemplate = !!mmkv.getBoolean(AppSettings.UseModelTemplate)
+    const rawCompletion =
+        mode === 'local'
+            ? !useModelTemplate
+            : template?.request.completionType.type === 'textCompletions'
+    const stopSequence = rawCompletion
+        ? instruct.stop_sequence.map((stop) => applyMacros(stop, macros)).filter(Boolean)
+        : []
     const { sendFilteredText, filter } = useTextFilterStore.getState()
     const model = Tokenizer.useTokenizerState.getState().model
     const remoteTokenizer = async (text: string, images: string[] = []) =>
@@ -153,7 +151,7 @@ export const captureGenerationInputs = (
         localModel: Llama.useLlamaModelStore.getState().model,
         lastLocalModel: Llama.useLlamaPreferencesStore.getState().lastModel,
         autoLoadLocal: !!mmkv.getBoolean(AppSettings.AutoLoadLocal),
-        useModelTemplate: !!mmkv.getBoolean(AppSettings.UseModelTemplate),
+        useModelTemplate,
         saveLocalKV: !!mmkv.getBoolean(AppSettings.SaveLocalKV),
         autoTitle: !!mmkv.getBoolean(AppSettings.AutoGenerateTitle),
         bypassContextLength: !!mmkv.getBoolean(AppSettings.BypassContextLength),
@@ -189,7 +187,6 @@ export const prepareGenerationContext = async (
         output_prefix_length: await tokenizer(instruct.output_prefix),
         last_output_prefix_length: await tokenizer(instruct.last_output_prefix),
         output_suffix_length: await tokenizer(instruct.output_suffix),
-        user_alignment_message_length: await tokenizer(instruct.user_alignment_message),
     }
     const textMode =
         inputs.mode === 'local'

@@ -2,7 +2,6 @@ import { JinjaFormattedChatResult } from 'cui-llama.rn'
 import { t } from 'i18next'
 
 import { SamplerConfigData, SamplerID, Samplers } from '@lib/constants/SamplerData'
-import { commonStopStrings, outputPrefixes } from '@lib/state/Instructs'
 import { Logger } from '@lib/state/Logger'
 
 import { Llama, LlamaConfig } from './LlamaLocal'
@@ -71,6 +70,7 @@ export const buildLocalPayload = async (
     const localPreset: LlamaConfig = inputs.localConfig
     let prompt: undefined | string = undefined
     let mediaPaths: string[] = []
+    const continuationSuffixes: string[] = []
     const context = Llama.useLlamaModelStore.getState().context
 
     const fields = await obtainFields(inputs, options.recordStats)
@@ -107,11 +107,20 @@ export const buildLocalPayload = async (
                     .context?.getFormattedChat(messages, null, {
                         jinja: true,
                         enable_thinking: reasoning,
+                        add_generation_prompt: !bufferExists,
                     })
                 if (typeof result === 'string') prompt = result
                 else if (typeof result === 'object') {
                     prompt = result.prompt
                     mediaPaths = result.media_paths ?? []
+                    if (result.type === 'jinja') {
+                        const formatted = result as JinjaFormattedChatResult
+                        continuationSuffixes.push(...(formatted.additional_stops ?? []))
+                        if (formatted.generation_prompt)
+                            continuationSuffixes.push(formatted.generation_prompt)
+                        if (formatted.thinking_start_tag)
+                            continuationSuffixes.push(formatted.thinking_start_tag)
+                    }
                     if (reasoning && result.type === 'jinja') {
                         const jinjaResult = result as JinjaFormattedChatResult
                         const thinking_end_tag = jinjaResult.thinking_end_tag
@@ -139,16 +148,18 @@ export const buildLocalPayload = async (
         // this is a continue sequence
         // we need to remove the trailing <close_tag> and <think> tags
         if (bufferExists && prompt) {
-            const removalList = ['<think>', ...outputPrefixes, ...commonStopStrings]
+            const metadata = context?.model?.metadata as Record<string, unknown> | undefined
+            for (const name of ['eos', 'eot', 'eom']) {
+                const token = Number(metadata?.[`tokenizer.ggml.${name}_token_id`])
+                if (Number.isInteger(token) && token >= 0 && context)
+                    continuationSuffixes.push(await context.detokenize([token]))
+            }
+            const removalList = continuationSuffixes.map((suffix) => suffix.trim()).filter(Boolean)
             let trimmedInput = prompt.trim()
-            for (const removal of removalList) {
-                const test = removal.trim()
-                if (trimmedInput.endsWith(test)) {
-                    const matchIndex = trimmedInput.lastIndexOf(test)
-                    if (matchIndex !== -1) {
-                        trimmedInput = trimmedInput.slice(0, matchIndex).trim()
-                    }
-                }
+            let suffix = removalList.find((ending) => trimmedInput.endsWith(ending))
+            while (suffix) {
+                trimmedInput = trimmedInput.slice(0, -suffix.length).trimEnd()
+                suffix = removalList.find((ending) => trimmedInput.endsWith(ending))
             }
             prompt = trimmedInput
         }
@@ -169,7 +180,8 @@ export const buildLocalPayload = async (
         penalize_nl: typeof rep_pen === 'number' && rep_pen > 1,
         n_threads: localPreset.threads,
         prompt: prompt ?? '',
-        stop: inputs.stopSequence,
+        ...(!inputs.useModelTemplate &&
+            inputs.stopSequence.length > 0 && { stop: inputs.stopSequence }),
         emit_partial_completion: true,
         ...finalMediaPaths,
         ...thinkTags,
@@ -221,7 +233,7 @@ const localAPIConfig: APIConfiguration = {
         authHeader: 'Authorization',
         authPrefix: 'Bearer ',
         responseParsePattern: 'choices.0.delta.content',
-        useStop: true,
+        useStop: false,
         stopKey: 'stop',
         promptKey: 'messages',
         removeLength: true,

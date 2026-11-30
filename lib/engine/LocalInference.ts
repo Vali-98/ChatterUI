@@ -167,7 +167,7 @@ const runLocalCompletion = async (
     }
     if (thinking.thinking_forced_open && thinking.thinking_end_tag)
         primeGenerationReasoning(generationId, thinking.thinking_end_tag)
-    const filter = createStopFilter(inputs.stopSequence)
+    const filter = createStopFilter(inputs.useModelTemplate ? [] : inputs.stopSequence)
     const appendOutput = (cleaned: string) => {
         if (!current() || !cleaned) return
         appendGeneration(generationId, cleaned)

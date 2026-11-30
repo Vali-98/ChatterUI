@@ -28,8 +28,8 @@ export const buildRequest = async ({
     prompt,
     stopSequence,
 }: RequestBuilderParams) => {
-    const limit = apiConfig.request.stopSequenceLimit
-    const requestStops = limit === undefined ? stopSequence : stopSequence.slice(0, limit)
+    const requestStops =
+        apiConfig.request.completionType.type === 'textCompletions' ? stopSequence : []
     const samplerFields = getSamplerFields(apiConfig, apiValues, samplers)
     const fields = await buildFields(apiConfig, apiValues, samplerFields, requestStops, prompt)
 
@@ -221,7 +221,12 @@ const buildFields = async (
           }
         : {}
     // Stop Sequence
-    const stop = config.request.useStop ? { [config.request.stopKey]: stopSeq } : {}
+    const stop =
+        config.request.completionType.type === 'textCompletions' &&
+        config.request.useStop &&
+        stopSeq.length > 0
+            ? { [config.request.stopKey]: stopSeq }
+            : {}
 
     // Seed Data
     const seedObject = config.request.samplerFields.filter(

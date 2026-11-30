@@ -68,7 +68,7 @@ const parameters = (): ContextBuilderParams & { mode: 'chat' } => ({
     character: { name: 'Character' } as CharacterCard,
     user: { name: 'User' } as CharacterCard,
     instruct: {
-        system_prompt_format: '',
+        prompt_format: '',
         system_prompt: '',
         timestamp: false,
         names: false,
@@ -105,7 +105,6 @@ const parameters = (): ContextBuilderParams & { mode: 'chat' } => ({
             output_prefix_length: 0,
             output_suffix_length: 0,
             last_output_prefix_length: 0,
-            user_alignment_message_length: 0,
         },
     },
 })
@@ -178,7 +177,7 @@ test('a source cannot exceed the remaining budget', async () => {
 
 test('budgeting accounts for macro-expanded message text and literal system text', async () => {
     const params = parameters()
-    params.instruct.system_prompt_format = 'literal'
+    params.instruct.prompt_format = 'literal'
     params.messages = [message('{{char}}', 1)]
     params.maxLength = 15 // 7 literal characters + 9 expanded name characters do not fit.
     expect((await collectContext(params)).messages).toEqual([])
@@ -186,7 +185,7 @@ test('budgeting accounts for macro-expanded message text and literal system text
 
 test('system prompt cache counts only referenced slots, including repeated slots', () => {
     const params = parameters()
-    params.instruct.system_prompt_format = '{{system_prompt}}{{system_prompt}}'
+    params.instruct.prompt_format = '{{system_prompt}}{{system_prompt}}'
     params.instruct.system_prompt = 'system'
     const result = getSystemPrompt({
         ...params,
@@ -200,7 +199,7 @@ test('system prompt cache counts only referenced slots, including repeated slots
 
 test('system allocation reports only card fields included by the prompt format', () => {
     const params = parameters()
-    params.instruct.system_prompt_format =
+    params.instruct.prompt_format =
         '{{system_prompt}}{{character_desc}}{{user_desc}}{{personality}}'
     params.instruct.personality = false
     const result = getSystemPrompt({
@@ -236,9 +235,9 @@ test('chat payloads honor the configured provider role names', async () => {
 test('an oversized system prompt warns and still produces a payload', async () => {
     const params = parameters()
     params.maxLength = 1
-    params.instruct.system_prompt_format = 'A system prompt longer than the budget'
+    params.instruct.prompt_format = 'A system prompt longer than the budget'
     const result = await buildChatCompletionContext(params)
-    expect(result?.[0].content).toBe(params.instruct.system_prompt_format)
+    expect(result?.[0].content).toBe(params.instruct.prompt_format)
     expect(Logger.warnToast).toHaveBeenCalledWith('generation.warn.systemPromptExceedsContext')
 })
 

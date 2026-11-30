@@ -45,10 +45,9 @@
     "formatting.sections.stopSequence": "Последовательность остановки",
     "formatting.sections.systemPrefix": "Префикс системы",
     "formatting.sections.systemPrompt": "Системная подсказка",
-    "formatting.sections.systemPromptFormat": "Формат системной подсказки",
+    "formatting.sections.promptFormat": "Формат промпта",
     "formatting.sections.systemSuffix": "Суффикс системы",
     "formatting.sections.timestamp": "Добавить временную метку",
-    "formatting.sections.useCommonStopSequences": "Использовать обычные последовательности остановки",
     "formatting.sections.wrap": "Обернуть новой строкой",
     "formatting.selectConfig": "Выберите конфигурацию",
     "formatting.title": "Форматирование",
@@ -56,6 +55,7 @@
     "formatting.toast.configCreated": "Конфигурация создана.",
     "formatting.toast.configNameExists": "Имя конфигурации уже существует.",
     "formatting.toast.savedToDownloads": "\"{{name}}\" сохранен в загрузки",
-    "formatting.unused": "Не используется текущим режимом",
-    "formatting.sections.stopSequencePlaceholder": "Добавить стоп-последовательность…"
+    "formatting.sections.stopSequencePlaceholder": "Добавить стоп-последовательность…",
+    "formatting.sections.promptContent": "Содержимое промпта",
+    "formatting.sections.completionTemplate": "Шаблон генерации"
 }

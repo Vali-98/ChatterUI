@@ -302,7 +302,7 @@ const runSummary = async (
             ],
             instruct: {
                 ...inputs.instruct,
-                system_prompt_format: '{{system_prefix}}{{system_prompt}}',
+                prompt_format: '{{system_prefix}}{{system_prompt}}',
                 system_prompt: settings.prompt,
                 examples: false,
                 hide_think_tags: true,

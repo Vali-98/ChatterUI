@@ -6,7 +6,6 @@ import { useMMKVBoolean } from 'react-native-mmkv'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useShallow } from 'zustand/react/shallow'
 
-import IconButton from '@components/buttons/IconButton'
 import DropdownSheet from '@components/input/DropdownSheet'
 import ListEditorSheet from '@components/input/ListEditorSheet'
 import ThemedCheckbox from '@components/input/ThemedCheckbox'
@@ -14,7 +13,6 @@ import ThemedSwitchRow from '@components/input/ThemedSwitchRow'
 import ThemedTextInput from '@components/input/ThemedTextInput'
 import ThemedMarkdown from '@components/text/markdown/ThemedMarkdown'
 import SectionTitle from '@components/text/SectionTitle'
-import Accordion from '@components/views/Accordion'
 import Alert from '@components/views/Alert'
 import { useBottomSheetRef } from '@components/views/BottomSheet'
 import ContextMenu from '@components/views/ContextMenu'
@@ -23,9 +21,7 @@ import HeaderButton from '@components/views/HeaderButton'
 import HeaderTitle from '@components/views/HeaderTitle'
 import InputSheet from '@components/views/InputSheet'
 import { AppSettings } from '@lib/constants/appSettings'
-import useAutosave from '@lib/hooks/AutoSave'
 import { useCompletionMode } from '@lib/hooks/CompletionMode'
-import { useLiveQueryAsync } from '@lib/hooks/liveQuery'
 import { useTextFilterStore } from '@lib/hooks/TextFilter'
 import { useAppMode } from '@lib/state/AppMode'
 import { Instructs, InstructType } from '@lib/state/Instructs'
@@ -97,12 +93,8 @@ const FormattingManager = () => {
     )
     const instructID = currentInstruct?.id
     const { color, spacing, borderRadius } = Theme.useTheme()
-    const { data } = useLiveQueryAsync(Instructs.db.query.instructListQuery(), {
-        key: ['instruct-list'],
-        watch: [{ table: 'instructs' }],
-    })
-    const instructList = data
-    const selectedItem = data.filter((item) => item.id === instructID)?.[0]
+    const instructList = Instructs.useInstruct((state) => state.presets)
+    const selectedItem = instructList.find((item) => item.id === instructID)
     const newInstructInputRef = useBottomSheetRef()
     const { textFilter, setTextFilter, sendFilteredText, setSendFilteredText } = useTextFilterStore(
         useShallow((state) => ({
@@ -112,11 +104,6 @@ const FormattingManager = () => {
             setTextFilter: state.setFilter,
         }))
     )
-
-    const handleSaveInstruct = () => {
-        if (currentInstruct && instructID)
-            Instructs.db.mutate.updateInstruct(instructID, currentInstruct)
-    }
 
     const handleRegenerateDefaults = () => {
         Alert.alert({
@@ -159,13 +146,12 @@ const FormattingManager = () => {
                     label: t('formatting.alert.deleteConfig.confirm'),
                     onPress: async () => {
                         if (!instructID) return
-                        const leftover = data.filter((item) => item.id !== instructID)
+                        const leftover = instructList.filter((item) => item.id !== instructID)
                         if (leftover.length === 0) {
                             Logger.warnToast(t('formatting.toast.cannotDeleteLastPreset'))
                             return
                         }
-                        Instructs.db.mutate.deleteInstruct(instructID)
-                        loadInstruct(leftover[0].id)
+                        await Instructs.useInstruct.getState().remove(instructID)
                     },
                     type: 'warning',
                 },
@@ -209,8 +195,6 @@ const FormattingManager = () => {
             </ContextMenu.Body>
         </ContextMenu>
     )
-
-    useAutosave({ data: currentInstruct, onSave: () => handleSaveInstruct(), interval: 1000 })
 
     if (!currentInstruct) return
 
@@ -272,12 +256,11 @@ const FormattingManager = () => {
                     }
                     if (!currentInstruct) return
 
-                    Instructs.db.mutate
-                        .createInstruct({ ...currentInstruct, name: text })
-                        .then(async (newid) => {
-                            Logger.infoToast(t('formatting.toast.configCreated'))
-                            await loadInstruct(newid)
-                        })
+                    const id = Instructs.useInstruct
+                        .getState()
+                        .add({ ...currentInstruct, name: text })
+                    loadInstruct(id)
+                    Logger.infoToast(t('formatting.toast.configCreated'))
                 }}
             />
 
@@ -291,35 +274,20 @@ const FormattingManager = () => {
                     paddingHorizontal: spacing.xl,
                     paddingBottom: 32,
                 }}>
-                <View
-                    style={{
-                        marginTop: spacing.xl,
-                        paddingBottom: spacing.l,
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        columnGap: spacing.m,
-                    }}>
-                    <DropdownSheet
-                        keyExtractor={(item) => item.id}
-                        containerStyle={{ flex: 1 }}
-                        selected={selectedItem}
-                        data={instructList}
-                        labelExtractor={(item) => item.name}
-                        onChangeValue={(item) => {
-                            if (item.id === instructID) return
-                            loadInstruct(item.id)
-                        }}
-                        modalTitle={t('formatting.selectConfig')}
-                        search
-                    />
-                    <IconButton
-                        iconName="save"
-                        iconSize={28}
-                        variant="tertiary"
-                        onPress={() => handleSaveInstruct()}
-                    />
-                </View>
-                <SectionTitle>{t('instruct.formatting')}</SectionTitle>
+                <DropdownSheet
+                    keyExtractor={(item) => item.id}
+                    containerStyle={{ flex: 1 }}
+                    selected={selectedItem}
+                    data={instructList}
+                    labelExtractor={(item) => item.name}
+                    onChangeValue={(item) => {
+                        if (item.id === instructID) return
+                        loadInstruct(item.id)
+                    }}
+                    modalTitle={t('formatting.selectConfig')}
+                    search
+                />
+                <SectionTitle>{t('formatting.sections.promptContent')}</SectionTitle>
                 <ThemedTextInput
                     label={t('formatting.sections.systemPrompt')}
                     value={currentInstruct.system_prompt}
@@ -331,59 +299,13 @@ const FormattingManager = () => {
                 />
 
                 <ThemedTextInput
-                    label={t('formatting.sections.systemPromptFormat')}
-                    value={currentInstruct.system_prompt_format}
+                    label={t('formatting.sections.promptFormat')}
+                    value={currentInstruct.prompt_format}
                     onChangeText={(text) => {
-                        handleUpdateInstructText('system_prompt_format', text)
+                        handleUpdateInstructText('prompt_format', text)
                     }}
                     numberOfLines={3}
                     multiline
-                />
-
-                {completionType === 'chatCompletions' ? (
-                    <Accordion
-                        label={t('formatting.unused', {
-                            mode:
-                                appMode === 'local'
-                                    ? t('common.labels.model')
-                                    : t('common.labels.api'),
-                        })}>
-                        {AffixGrid()}
-                    </Accordion>
-                ) : (
-                    AffixGrid()
-                )}
-
-                <ListEditorSheet
-                    title={t('formatting.sections.stopSequence')}
-                    placeholder={t('formatting.sections.stopSequencePlaceholder')}
-                    keyExtractor={(item) => item}
-                    labelExtractor={(item) => item}
-                    createItem={(text) => text}
-                    multiline
-                    commitMode="confirm"
-                    value={
-                        currentInstruct.stop_sequence
-                            ? currentInstruct.stop_sequence.split(',')
-                            : []
-                    }
-                    onChangeValue={(data) => {
-                        setCurrentInstruct({
-                            ...currentInstruct,
-                            stop_sequence: data.join(','),
-                        })
-                    }}
-                />
-
-                <ThemedCheckbox
-                    label={t('formatting.sections.useCommonStopSequences')}
-                    value={currentInstruct.use_common_stop}
-                    onChangeValue={(b) => {
-                        setCurrentInstruct({
-                            ...currentInstruct,
-                            use_common_stop: b,
-                        })
-                    }}
                 />
 
                 <SectionTitle>{t('instruct.macros')}</SectionTitle>
@@ -423,6 +345,36 @@ const FormattingManager = () => {
                     }}
                 />
 
+                {(appMode === 'local' || completionType === 'textCompletions') && (
+                    <SectionTitle>{t('formatting.sections.completionTemplate')}</SectionTitle>
+                )}
+                {appMode === 'local' && (
+                    <ThemedSwitchRow
+                        label={t('instruct.localtemplate.label')}
+                        description={t('instruct.localtemplate.description')}
+                        value={useTemplate}
+                        onChangeValue={setUseTemplate}
+                    />
+                )}
+                {completionType === 'textCompletions' && (
+                    <>
+                        {AffixGrid()}
+                        <ListEditorSheet
+                            title={t('formatting.sections.stopSequence')}
+                            placeholder={t('formatting.sections.stopSequencePlaceholder')}
+                            keyExtractor={(item) => item}
+                            labelExtractor={(item) => item}
+                            createItem={(text) => text}
+                            multiline
+                            commitMode="confirm"
+                            value={currentInstruct.stop_sequence}
+                            onChangeValue={(stop_sequence) =>
+                                setCurrentInstruct({ ...currentInstruct, stop_sequence })
+                            }
+                        />
+                    </>
+                )}
+
                 <View style={{ rowGap: 8 }}>
                     <SectionTitle>{t('instruct.textformatter.title')}</SectionTitle>
                     <Text
@@ -460,9 +412,10 @@ const FormattingManager = () => {
                         ))}
                     </View>
                 </View>
-
+                <SectionTitle>{t('instruct.hiddentext.title')}</SectionTitle>
                 <ListEditorSheet
                     title={t('instruct.hiddentext.title')}
+                    showLabel={false}
                     description={t('instruct.hiddentext.description')}
                     placeholder={t('instruct.hiddentext.placeholder')}
                     value={textFilter}
@@ -479,15 +432,6 @@ const FormattingManager = () => {
                     description={t('instruct.filteredtext.description')}
                     value={sendFilteredText}
                     onChangeValue={setSendFilteredText}
-                />
-
-                <SectionTitle>{t('instruct.localtemplate.title')}</SectionTitle>
-
-                <ThemedSwitchRow
-                    label={t('instruct.localtemplate.label')}
-                    description={t('instruct.localtemplate.description')}
-                    value={useTemplate}
-                    onChangeValue={setUseTemplate}
                 />
             </KeyboardAwareScrollView>
         </SafeAreaView>

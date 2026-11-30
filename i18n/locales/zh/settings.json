@@ -125,7 +125,7 @@
     "settings.backup.description": "将应用数据备份为 ZIP 文件。不包含模型。",
     "settings.backup.includeKeys": "包含 API 密钥",
     "settings.backup.keyWarning": "备份未经加密。任何拥有文件的人都能读取内容。除非启用此选项，否则不包含连接的 API 密钥字段；请自行移除手动写入模板或自定义字段的机密信息。",
-    "settings.backup.export": "将备份保存到下载目录",
+    "settings.backup.export": "创建备份",
     "settings.backup.restore": "恢复备份",
     "settings.backup.replaceWarning": "这将替换聊天、角色、设置和媒体，然后重启应用。此设备上的模型文件将保留。请先备份当前数据。",
     "settings.backup.failed": "备份或恢复失败",

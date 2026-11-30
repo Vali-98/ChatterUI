@@ -331,6 +331,7 @@ export const mediaAttachmentsRelations = relations(chatAttachments, ({ one }) =>
 const defaultSystemPrompt =
     '{{system_prefix}}{{system_prompt}}\n{{character_desc}}\n{{personality}}\n{{scenario}}\n{{user_desc}}{{system_suffix}}'
 
+// Deprecated: legacy formatting presets, read only by the MMKV migration.
 export const instructs = sqliteTable('instructs', {
     id: integer('id', { mode: 'number' }).primaryKey(),
     name: text('name').notNull(),

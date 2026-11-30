@@ -87,7 +87,7 @@ const RouteList = () => {
         // eslint-disable-next-line i18next/no-literal-string -- Developer-only test menu.
         name: '[DEV] Test Screens',
         path: '/testScreens',
-        icon: 'experiment',
+        icon: 'bug',
     }
     return (
         <EdgeFadeFlatList
@@ -126,7 +126,7 @@ const getPaths = (remote: boolean, t: (input: string) => string): ButtonData[] =
         ? {
               name: t('navigation.api'),
               path: '/connections',
-              icon: 'link',
+              icon: 'cloud-server',
           }
         : {
               name: t('navigation.models'),
@@ -136,12 +136,12 @@ const getPaths = (remote: boolean, t: (input: string) => string): ButtonData[] =
     {
         name: t('navigation.sampler'),
         path: '/samplers',
-        icon: 'control',
+        icon: 'experiment',
     },
     {
         name: t('navigation.formatting'),
         path: '/formatting',
-        icon: 'profile',
+        icon: 'font-colors',
     },
     {
         name: t('navigation.dataSources'),

@@ -39,10 +39,7 @@ const useActiveCharacterLinks = (characterId: number): LinkCollection[] => {
             watch: [{ table: 'characters' }],
         }
     )
-    const { data: instructList } = useLiveQuerySync(Instructs.db.query.instructListQuery(), {
-        key: ['instruct-list'],
-        watch: [{ table: 'instructs' }],
-    })
+    const instructList = Instructs.useInstruct((state) => state.presets)
     const { data: modelList } = useLiveQuerySync(Model.getModelListQuery(), {
         key: ['model-list'],
         watch: [{ table: 'model_data' }, { table: 'model_mmproj_links' }],

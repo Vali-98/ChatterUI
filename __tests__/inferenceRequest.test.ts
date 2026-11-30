@@ -51,6 +51,7 @@ test('removeSeedifNegative retains positive and zero seeds', async () => {
 
 test('custom payload substitutes the supplied snapshot in one pass', async () => {
     const template = config()
+    template.request.completionType = { type: 'textCompletions' }
     template.request.samplerFields = [
         { samplerID: SamplerID.TEMPERATURE, externalName: 'temperature' },
     ]
@@ -94,40 +95,24 @@ test('Claude receives the assembled system prompt including card content', async
     })
 })
 
-test.each([
-    { limit: 5, count: 5 },
-    { limit: undefined, count: 7 },
-    { limit: 0, count: 0 },
-])(
-    'request payload applies stopSequenceLimit=$limit for every generation flow',
-    async ({ limit, count }) => {
+test.each(['chatCompletions', 'textCompletions'] as const)(
+    '%s requests only include explicit stops for raw text completions',
+    async (type) => {
         const template = config()
-        template.request.stopSequenceLimit = limit
+        template.request.completionType =
+            type === 'textCompletions' ? { type } : template.request.completionType
+        template.request.useStop = true
         const stops = ['a', 'b', 'c', 'd', 'e', 'f', 'g']
         const result = await buildRequest({
             apiConfig: template,
             apiValues: values,
             samplers,
             instruct: {} as InstructType,
-            prompt: 'summarize this history',
+            prompt: type === 'textCompletions' ? 'history' : [{ role: 'user', content: 'hi' }],
             stopSequence: stops,
         })
-        expect(result).toHaveProperty(template.request.stopKey, stops.slice(0, count))
-        expect(stops).toHaveLength(7)
+        if (type === 'textCompletions')
+            expect(result).toHaveProperty(template.request.stopKey, stops)
+        else expect(result).not.toHaveProperty(template.request.stopKey)
     }
 )
-
-test('custom payload stop macros also respect the provider limit', async () => {
-    const template = config()
-    template.request.stopSequenceLimit = 2
-    template.payload = { type: 'custom', customPayload: '{"stop": {{stop}}}' }
-    const result = await buildRequest({
-        apiConfig: template,
-        apiValues: values,
-        samplers,
-        instruct: {} as InstructType,
-        prompt: 'summary',
-        stopSequence: ['a', 'b', 'c'],
-    })
-    expect(JSON.parse(result as string)).toEqual({ stop: ['a', 'b'] })
-})

@@ -568,7 +568,7 @@ export const getSystemPrompt = ({
     useSuffix?: boolean
     macroValues?: MacroValues
 }) => {
-    let systemPrompt = instruct.system_prompt_format
+    let systemPrompt = instruct.prompt_format
     if (systemPrompt === undefined) {
         Logger.warn('System Prompt Format is undefined, falling back to default')
         systemPrompt = defaultSystemPromptFormat
