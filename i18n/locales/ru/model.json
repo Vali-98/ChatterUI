@@ -79,5 +79,16 @@
     "model.warnKVMismatchDescription": "Спрашивать перед восстановлением кэша, который может не соответствовать текущему разговору.",
     "model.cacheMismatchTitle": "Несовпадение кэша",
     "model.cacheMismatchDescription": "Кэш KV может не соответствовать текущему запросу. Совпало {{matched}} из {{cached}} токенов. Всё равно загрузить?",
-    "model.loadAnyway": "Всё равно загрузить"
+    "model.loadAnyway": "Всё равно загрузить",
+    "model.maxDraftTokens": "Максимум черновых токенов",
+    "model.speculation.enabled": "Спекулятивное декодирование",
+    "model.speculation.builtin": "Встроенный MTP",
+    "model.speculation.head": "Голова MTP",
+    "model.speculation.selectDraft": "Выбрать черновую модель",
+    "model.speculation.unlinkDraft": "Отвязать черновую модель",
+    "model.speculation.combinedSize": "Общий размер файлов моделей: {{size}}",
+    "model.speculation.inspecting": "Чтение возможностей модели…",
+    "model.speculation.updateFailed": "Не удалось обновить спекулятивное декодирование",
+    "model.speculation.loadFailed": "Не удалось загрузить модель",
+    "model.sidecars": "Вспомогательные модели"
 }

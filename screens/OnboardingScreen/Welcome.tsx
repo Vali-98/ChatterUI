@@ -10,6 +10,7 @@ import Animated, {
     withTiming,
 } from 'react-native-reanimated'
 
+import RestoreBackupButton from '@components/backup/RestoreBackupButton'
 import ThemedButton from '@components/buttons/ThemedButton'
 import TText from '@components/text/TText'
 import { Theme } from '@lib/theme/ThemeManager'
@@ -136,6 +137,21 @@ const Welcome = ({ onStart, disabled = false }: { onStart: () => void; disabled?
                         borderTopRightRadius: 0,
                     }}
                     labelStyle={{ fontSize: 20, fontWeight: '600' }}
+                />
+            </Animated.View>
+            <Animated.View style={[{ alignSelf: 'flex-start' }, startStyle]}>
+                <RestoreBackupButton
+                    variant="tertiary"
+                    level="muted"
+                    disabled={disabled || !introFinished}
+                    viewStyle={{
+                        paddingHorizontal: 20,
+                        paddingVertical: 12,
+                        borderRadius: 20,
+                        borderTopLeftRadius: 0,
+                    }}
+                    labelStyle={{ color: color.text._500 }}
+                    iconStyle={{ color: color.text._500 }}
                 />
             </Animated.View>
         </View>

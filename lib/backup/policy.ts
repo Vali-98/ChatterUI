@@ -43,6 +43,7 @@ export const exportPreferences = (values: Preferences, includeApiKeys: boolean):
 // Only modify backup/staging databases. Model files are rediscovered on the destination.
 export const excludeModelData = (database: Pick<SQLiteDatabase, 'execAsync'>) =>
     database.execAsync(`
+        DELETE FROM model_draft_links;
         DELETE FROM model_mmproj_links;
         DELETE FROM characterLinks WHERE type = 'model_id';
         DELETE FROM model_data;

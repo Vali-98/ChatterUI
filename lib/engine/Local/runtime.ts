@@ -4,14 +4,21 @@ import {
     RNLLAMA_MTMD_DEFAULT_MEDIA_MARKER,
     type CompletionParams,
     type LlamaContext,
+    NativeSpeculativeParams,
 } from 'cui-llama.rn'
-import { create } from 'zustand'
 
 import { fileExists } from '@lib/utils/File'
 
 import { checkGGMLDeprecated } from './GGML'
-import { getLocalModel, recordModelLoaded, type LocalModel } from './models'
+import {
+    getLocalModel,
+    recordModelLoaded,
+    refreshModelCapabilities,
+    validateDraftPair,
+    type LocalModel,
+} from './models'
 import type { LocalConfig } from './preferences'
+import { useLocalRuntime, type LocalSession } from './state'
 import { isDeferredTaskRunning, useDeferredTaskState } from '../generation/deferredState'
 import {
     runLocalModelOperation,
@@ -21,17 +28,10 @@ import {
 import { isActiveGeneration, useGenerationState } from '../generation/state'
 
 export type LocalOwner = { generationId?: number; taskId?: number }
-export type LocalSession = {
-    context: LlamaContext
-    model: LocalModel
-    projector?: LocalModel
-    config: LocalConfig
-}
-
-// Reactive data only. Native operations are ordinary functions below.
-export const useLocalRuntime = create<{ session?: LocalSession }>(() => ({}))
+export { useLocalRuntime, type LocalSession } from './state'
 let modelFd: string | undefined
 let projectorFd: string | undefined
+let draftFd: string | undefined
 
 function assertAccess(owner: LocalOwner) {
     const active = Object.values(useGenerationState.getState().generations).some(
@@ -64,8 +64,9 @@ async function releaseSession() {
     if (session.projector) await session.context.releaseMultimodal()
     await session.context.release()
     if (projectorFd) closeFd(projectorFd)
+    if (draftFd) closeFd(draftFd)
     if (modelFd) closeFd(modelFd)
-    projectorFd = modelFd = undefined
+    projectorFd = modelFd = draftFd = undefined
     useLocalRuntime.setState({ session: undefined })
 }
 
@@ -74,6 +75,25 @@ async function load(model: LocalModel, config: LocalConfig, owner: LocalOwner = 
         assertAccess(owner)
         const current = useLocalRuntime.getState().session
         if (current?.model.id === model.id) return current
+        if (model.model_type === null) model = await refreshModelCapabilities(model.id)
+        if (model.model_type === 'mtp_head' || model.model_type === 'projector')
+            throw new Error('Load this auxiliary file through its target model')
+        let draft: LocalModel | undefined
+        let speculation: NativeSpeculativeParams | undefined
+        if (model.speculation_enabled) {
+            if (model.model_type === 'main_with_nextn') {
+                speculation = { type: 'draft-mtp', n_max: model.draft_tokens }
+            } else {
+                if (!model.draftLink)
+                    throw new Error('Select a draft model before enabling speculative decoding')
+                draft = await refreshModelCapabilities(model.draftLink.draft_id)
+                await validateDraftPair(model, draft)
+                speculation = {
+                    type: draft.model_type === 'mtp_head' ? 'draft-mtp' : 'draft-simple',
+                    n_max: model.draft_tokens,
+                }
+            }
+        }
         if (checkGGMLDeprecated(Number(model.quantization)))
             throw new Error('This quantization is no longer supported')
         if (!fileExists(model.file_path)) throw new Error('The model file does not exist')
@@ -87,7 +107,10 @@ async function load(model: LocalModel, config: LocalConfig, owner: LocalOwner = 
         const source = await nativePath(model.file_path)
         let context: LlamaContext | undefined
         let projectionFd: string | undefined
+        let draftingFd: string | undefined
         try {
+            const draftSource = draft ? await nativePath(draft.file_path) : undefined
+            draftingFd = draftSource?.fd
             context = await initLlama(
                 {
                     model: source.path,
@@ -99,6 +122,12 @@ async function load(model: LocalModel, config: LocalConfig, owner: LocalOwner = 
                     devices: config.devices,
                     use_mlock: true,
                     use_mmap: true,
+                    speculative: speculation
+                        ? {
+                              ...speculation,
+                              ...(draftSource ? { draft: { model: draftSource.path } } : {}),
+                          }
+                        : false,
                 },
                 (progress) => {
                     useLocalModelResourceState.setState((state) =>
@@ -117,9 +146,10 @@ async function load(model: LocalModel, config: LocalConfig, owner: LocalOwner = 
                     throw new Error('The projector did not initialize')
             }
             await recordModelLoaded(model.id)
-            const session = { context, model, projector, config }
+            const session = { context, model, projector, draft, speculation, config }
             modelFd = source.fd
             projectorFd = projectionFd
+            draftFd = draftingFd
             useLocalRuntime.setState({ session })
             return session
         } catch (error) {
@@ -127,6 +157,7 @@ async function load(model: LocalModel, config: LocalConfig, owner: LocalOwner = 
                 await context?.release()
             } finally {
                 if (projectionFd) closeFd(projectionFd)
+                if (draftingFd) closeFd(draftingFd)
                 if (source.fd) closeFd(source.fd)
             }
             throw error
@@ -167,9 +198,16 @@ async function complete(
     }
     options.signal.addEventListener('abort', stop)
     try {
-        return await session.context.completion(payload, (data) => {
-            if (!options.signal.aborted) options.onToken(data.token)
-        })
+        return await session.context.completion(
+            {
+                ...payload,
+                // Speculative decoding is currently text-only in the installed native binding.
+                speculative: payload.media_paths?.length ? false : (session.speculation ?? false),
+            },
+            (data) => {
+                if (!options.signal.aborted) options.onToken(data.token)
+            }
+        )
     } finally {
         options.signal.removeEventListener('abort', stop)
         await stopping

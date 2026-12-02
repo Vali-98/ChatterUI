@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, SectionList, View } from 'react-native'
+import Animated from 'react-native-reanimated'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import IconButton from '@components/buttons/IconButton'
@@ -11,8 +12,10 @@ import TText from '@components/text/TText'
 import ContextMenu from '@components/views/ContextMenu'
 import HeaderButton from '@components/views/HeaderButton'
 import HeaderTitle from '@components/views/HeaderTitle'
+import { ExpandHeightIn, ShrinkHeightOut } from '@lib/animations/transitions'
 import { useLocalModelResourceState } from '@lib/engine/generation/localResource'
 import { Model } from '@lib/engine/Local/Model'
+import { fileSidecar } from '@lib/engine/Local/GGML'
 import { useLiveQueryAsync } from '@lib/hooks/liveQuery'
 import { useModelSortStore } from '@lib/state/modelSortStore'
 import { Theme } from '@lib/theme/ThemeManager'
@@ -29,17 +32,37 @@ const ModelManagerScreen = () => {
     const { t } = useTranslation()
     const router = useRouter()
     const { spacing, color } = Theme.useTheme()
-    const { data: modelList } = useLiveQueryAsync(Model.getModelListQuery(), {
-        key: ['model-list'],
-        watch: [{ table: 'model_data' }, { table: 'model_mmproj_links' }],
-    })
+    const { data: allModels } = useLiveQueryAsync(
+        Model.getModelListQuery({ includeMTPHeads: true }),
+        {
+            key: ['model-list'],
+            watch: [
+                { table: 'model_data' },
+                { table: 'model_mmproj_links' },
+                { table: 'model_draft_links' },
+            ],
+        }
+    )
     const { data: mmprojList } = useLiveQueryAsync(Model.getMMPROJListQuery(), {
         key: ['mmproj-list'],
-        watch: [{ table: 'model_data' }, { table: 'model_mmproj_links' }],
+        watch: [
+            { table: 'model_data' },
+            { table: 'model_mmproj_links' },
+            { table: 'model_draft_links' },
+        ],
     })
+    const modelList = allModels.filter(
+        (item) => item.model_type !== 'mtp_head' && fileSidecar(item.file) !== 'mtp'
+    )
+    const sidecars = [
+        ...mmprojList,
+        ...allModels.filter(
+            (item) => item.model_type === 'mtp_head' || fileSidecar(item.file) === 'mtp'
+        ),
+    ]
     const modelLoading = useLocalModelResourceState((state) => state.operations > 0)
     const [modelImporting, setModelImporting] = useState(false)
-    const [showProjectors, setShowProjectors] = useState(false)
+    const [showSidecars, setShowSidecars] = useState(false)
     const sortBy = useModelSortStore((state) => state.sortBy)
     const ascending = useModelSortStore((state) => state.ascending)
     const setSortBy = useModelSortStore((state) => state.setSortBy)
@@ -68,10 +91,10 @@ const ModelManagerScreen = () => {
     const sections = [
         { key: 'models', title: t('model.title'), data: sortedModels, count: modelList.length },
         {
-            key: 'projectors',
-            title: t('model.mtmd'),
-            data: showProjectors ? mmprojList : [],
-            count: mmprojList.length,
+            key: 'sidecars',
+            title: t('model.sidecars'),
+            data: [],
+            count: sidecars.length,
         },
     ].filter((section) => section.count > 0)
 
@@ -111,18 +134,38 @@ const ModelManagerScreen = () => {
                     <ModelItem
                         item={item}
                         mmprojList={mmprojList}
+                        draftModels={allModels}
                         modelLoading={modelLoading}
                         modelImporting={modelImporting}
                     />
                 )}
+                renderSectionFooter={({ section }) =>
+                    section.key === 'sidecars' && showSidecars ? (
+                        <Animated.View
+                            entering={ExpandHeightIn}
+                            exiting={ShrinkHeightOut}
+                            style={{ overflow: 'hidden', gap: 8 }}>
+                            {sidecars.map((item) => (
+                                <ModelItem
+                                    key={item.id}
+                                    item={item}
+                                    mmprojList={mmprojList}
+                                    draftModels={allModels}
+                                    modelLoading={modelLoading}
+                                    modelImporting={modelImporting}
+                                />
+                            ))}
+                        </Animated.View>
+                    ) : null
+                }
                 stickySectionHeadersEnabled={false}
                 renderSectionHeader={({ section }) => {
-                    if (section.key === 'projectors')
+                    if (section.key === 'sidecars')
                         return (
                             <Pressable
                                 accessibilityRole="button"
-                                accessibilityState={{ expanded: showProjectors }}
-                                onPress={() => setShowProjectors((previous) => !previous)}
+                                accessibilityState={{ expanded: showSidecars }}
+                                onPress={() => setShowSidecars((previous) => !previous)}
                                 style={{
                                     flexDirection: 'row',
                                     alignItems: 'center',
@@ -131,9 +174,9 @@ const ModelManagerScreen = () => {
                                     paddingBottom: 16,
                                 }}>
                                 <TText size={18} style={{ flex: 1, fontWeight: '500' }}>
-                                    {section.title} ({section.count})
+                                    {section.title}
                                 </TText>
-                                <ThemedIcon iconName={showProjectors ? 'up' : 'down'} size={16} />
+                                <ThemedIcon iconName={showSidecars ? 'up' : 'down'} size={16} />
                             </Pressable>
                         )
                     return (

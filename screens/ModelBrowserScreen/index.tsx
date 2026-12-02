@@ -30,7 +30,7 @@ import {
 import { startDownload } from '@lib/downloads/manager'
 import { downloadModel, getDeviceMemory } from '@lib/downloads/models'
 import { useDownloadStore } from '@lib/downloads/store'
-import { GGMLNameMap, GGMLType } from '@lib/engine/Local/GGML'
+import { GGMLNameMap, GGMLType, fileSidecar } from '@lib/engine/Local/GGML'
 import { Logger } from '@lib/state/Logger'
 import { Theme } from '@lib/theme/ThemeManager'
 import { AppDirectory, fileExists, readableFileSize } from '@lib/utils/File'
@@ -167,7 +167,7 @@ const ModelBrowserScreen = () => {
                     fileExists(destination) ||
                     downloads.some((item) => item.destination === destination)
                 )
-                    filename = `${randomUUID()}-${filename}`
+                    filename = `${filename.slice(0, -5)}-${randomUUID()}.gguf`
                 downloadModel(url, filename)
             }
             sheet.current?.close()
@@ -200,7 +200,7 @@ const ModelBrowserScreen = () => {
         file.name.toLowerCase().includes(fileSearch.trim().toLowerCase())
     )
     const preferred = (file: BrowserFile) =>
-        !/mmproj/i.test(file.name) &&
+        !fileSidecar(file.name) &&
         [
             GGMLNameMap[GGMLType.LLAMA_FTYPE_MOSTLY_Q4_0],
             GGMLNameMap[GGMLType.LLAMA_FTYPE_MOSTLY_Q4_K_M],
@@ -403,6 +403,20 @@ const ModelBrowserScreen = () => {
                             <View style={{ flex: 1, gap: 6 }}>
                                 <TText>{item.name}</TText>
                                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                                    {fileSidecar(item.name) && (
+                                        <TText
+                                            size={12}
+                                            color="400"
+                                            style={{
+                                                borderRadius: 999,
+                                                borderWidth: 1,
+                                                borderColor: color.neutral._400,
+                                                paddingHorizontal: 8,
+                                                paddingVertical: 3,
+                                            }}>
+                                            {fileSidecar(item.name)?.toUpperCase()}
+                                        </TText>
+                                    )}
                                     {fileQuant(item.name) && (
                                         <TText
                                             size={12}

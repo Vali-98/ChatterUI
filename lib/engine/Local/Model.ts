@@ -1,12 +1,11 @@
-import { copyFileSAF, getContentFd, persistContentPermission } from '@vali98/react-native-fs'
-import { loadLlamaModelInfo } from 'cui-llama.rn'
-import { eq, inArray, notInArray } from 'drizzle-orm'
+import { copyFileSAF, persistContentPermission } from '@vali98/react-native-fs'
+import { and, eq, inArray, isNull, notInArray, or } from 'drizzle-orm'
 import { getDocumentAsync } from 'expo-document-picker'
 import { t } from 'i18next'
 import { Platform } from 'react-native'
 
 import { db } from '@db/db'
-import { model_data, model_mmproj_links, ModelDataType } from '@db/schema'
+import { model_data, model_mmproj_links, model_draft_links, ModelDataType } from '@db/schema'
 import { CharacterLinks } from '@lib/state/characters/links'
 import { Logger } from '@lib/state/Logger'
 import {
@@ -21,10 +20,19 @@ import {
 } from '@lib/utils/File'
 
 import { GGMLNameMap, GGMLType } from './GGML'
+import { modelCapabilities, readModelMetadata } from './metadata'
+import { assertModelEditable } from './state'
 
 export type ModelData = Omit<
     ModelDataType,
-    'id' | 'create_date' | 'last_modified' | 'last_loaded_at'
+    | 'id'
+    | 'create_date'
+    | 'last_modified'
+    | 'last_loaded_at'
+    | 'model_type'
+    | 'tokenizer_model'
+    | 'speculation_enabled'
+    | 'draft_tokens'
 >
 export type ModelListQueryType = Awaited<ReturnType<typeof Model.getModelListQuery>>[0]
 
@@ -36,11 +44,24 @@ export namespace Model {
     }
 
     export const deleteModelById = async (id: number) => {
+        assertModelEditable(id)
         const modelInfo = await db.query.model_data.findFirst({ where: eq(model_data.id, id) })
         if (!modelInfo) return
         // some models may be external
         if (modelInfo.file_path.startsWith(AppDirectory.ModelPath))
             await deleteModelFile(modelInfo.file)
+        await db
+            .update(model_data)
+            .set({ speculation_enabled: false })
+            .where(
+                inArray(
+                    model_data.id,
+                    db
+                        .select({ id: model_draft_links.model_id })
+                        .from(model_draft_links)
+                        .where(eq(model_draft_links.draft_id, id))
+                )
+            )
         await db.delete(model_data).where(eq(model_data.id, id))
         await CharacterLinks.db.delete.linksByTarget({ type: 'model_id', value: id })
     }
@@ -112,7 +133,7 @@ export namespace Model {
     export const getModelWithMMProj = async (modelId: number) => {
         const result = await db.query.model_data.findFirst({
             where: eq(model_data.id, modelId),
-            with: { mmprojLink: true },
+            with: { mmprojLink: true, draftLink: true },
         })
         return result
     }
@@ -166,20 +187,36 @@ export namespace Model {
         return setModelDataInternal(filename, newdir, deleteOnFailure)
     }
 
-    export const getModelListQuery = () => {
+    export const getModelListQuery = (options: { includeMTPHeads?: boolean } = {}) => {
         return db.query.model_data.findMany({
-            where: notInArray(model_data.architecture, mmprojArchs),
+            where: and(
+                notInArray(model_data.architecture, mmprojArchs),
+                or(
+                    isNull(model_data.model_type),
+                    inArray(
+                        model_data.model_type,
+                        options.includeMTPHeads
+                            ? ['main', 'main_with_nextn', 'mtp_head']
+                            : ['main', 'main_with_nextn']
+                    )
+                )
+            ),
             with: {
                 mmprojLink: true,
+                draftLink: true,
             },
         })
     }
 
     export const getMMPROJListQuery = () => {
         return db.query.model_data.findMany({
-            where: inArray(model_data.architecture, mmprojArchs),
+            where: or(
+                eq(model_data.model_type, 'projector'),
+                inArray(model_data.architecture, mmprojArchs)
+            ),
             with: {
                 mmprojLink: true,
+                draftLink: true,
             },
         })
     }
@@ -190,7 +227,7 @@ export namespace Model {
 
     export const createMMPROJLink = async (
         model: ModelListQueryType,
-        mmproj: Omit<ModelListQueryType, 'mmprojLink'>
+        mmproj: Pick<ModelDataType, 'id'>
     ) => {
         await db.insert(model_mmproj_links).values({ model_id: model.id, mmproj_id: mmproj.id })
     }
@@ -200,6 +237,7 @@ export namespace Model {
     }
 
     export const updateName = async (name: string, id: number) => {
+        assertModelEditable(id)
         await db.update(model_data).set({ name: name }).where(eq(model_data.id, id))
     }
 
@@ -248,30 +286,28 @@ export namespace Model {
 
             // This will load GGUF KV-pairs
             // refer to https://github.com/ggml-org/ggml/blob/master/docs/gguf.md#standardized-key-value-pairs
-            let loadable_path = file_path
+            const loadable_path = file_path
 
             const magicInfo = readFileMagic(loadable_path)
 
             Logger.info(t('model.magic', magicInfo))
 
-            if (loadable_path.includes('content://'))
-                loadable_path = (await getContentFd(loadable_path)) ?? loadable_path
-
-            const modelInfo: any = await loadLlamaModelInfo(loadable_path)
+            const modelInfo = await readModelMetadata(loadable_path)
             let fileSize = 0
             const fileResult = fileInfo(file_path)
             if (fileResult.exists) {
                 fileSize = fileResult.size ?? 0
             }
-            const modelType = modelInfo?.['general.architecture']
+            const modelType = String(modelInfo?.['general.architecture'] ?? '')
             const modelDataEntry = {
-                context_length: modelInfo?.[modelType + '.context_length'] ?? 0,
+                ...modelCapabilities(modelInfo, filename),
+                context_length: Number(modelInfo?.[modelType + '.context_length'] ?? 0),
                 file: filename,
                 file_path: file_path,
-                name: modelInfo?.['general.name'] ?? 'N/A',
+                name: String(modelInfo?.['general.name'] ?? 'N/A'),
                 file_size: fileSize,
-                params: modelInfo?.['general.size_label'] ?? filename ?? 'N/A',
-                quantization: modelInfo?.['general.file_type'] ?? '-1',
+                params: String(modelInfo?.['general.size_label'] ?? filename ?? 'N/A'),
+                quantization: String(modelInfo?.['general.file_type'] ?? '-1'),
                 architecture: modelType ?? 'N/A',
             }
             Logger.info(`New Model Data:\n${modelDataText(modelDataEntry)}`)

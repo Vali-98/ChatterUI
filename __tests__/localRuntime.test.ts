@@ -6,7 +6,11 @@ import {
     saveLocalSession,
     useLocalSessionState,
 } from '../lib/engine/Local/sessions'
-import { recordModelLoaded } from '../lib/engine/Local/models'
+import {
+    recordModelLoaded,
+    refreshModelCapabilities,
+    validateDraftPair,
+} from '../lib/engine/Local/models'
 
 let mockFileExists = true
 jest.mock('cui-llama.rn', () => ({
@@ -31,6 +35,8 @@ jest.mock('expo-file-system', () => ({
 jest.mock('../lib/engine/Local/models', () => ({
     getLocalModel: jest.fn(),
     recordModelLoaded: jest.fn(),
+    refreshModelCapabilities: jest.fn(),
+    validateDraftPair: jest.fn(),
 }))
 jest.mock('../lib/engine/generation/state', () => ({
     useGenerationState: { getState: () => ({ generations: {} }) },
@@ -135,4 +141,78 @@ test('failed session saving leaves the last successful token metadata intact', a
     native.saveSession.mockRejectedValueOnce(new Error('disk full'))
     await expect(saveLocalSession(session(native), 'prompt', [])).rejects.toThrow('disk full')
     expect(useLocalSessionState.getState().tokens).toEqual([9, 9])
+})
+
+test('embedded MTP is configured at initialization and carried to text completions', async () => {
+    const native = context()
+    jest.mocked(initLlama).mockResolvedValueOnce(native as any)
+    const loaded = await localRuntime.load(
+        { ...model, model_type: 'main_with_nextn', speculation_enabled: true, draft_tokens: 3 },
+        config
+    )
+    expect(initLlama).toHaveBeenLastCalledWith(
+        expect.objectContaining({ speculative: { type: 'draft-mtp', n_max: 3 } }),
+        expect.any(Function)
+    )
+    await localRuntime.complete(loaded, { prompt: 'text' } as never, {
+        owner: {},
+        signal: new AbortController().signal,
+        onToken: jest.fn(),
+    })
+    expect(native.completion).toHaveBeenLastCalledWith(
+        expect.objectContaining({ speculative: { type: 'draft-mtp', n_max: 3 } }),
+        expect.any(Function)
+    )
+})
+
+test.each(['main', 'mtp_head'] as const)(
+    'a linked %s selects its native decoding implementation',
+    async (modelType) => {
+        const draft = {
+            ...model,
+            id: 2,
+            file_path: 'file:///draft.gguf',
+            model_type: modelType,
+        } as LocalSession['model']
+        jest.mocked(refreshModelCapabilities).mockResolvedValueOnce(draft)
+        jest.mocked(initLlama).mockResolvedValueOnce(context() as any)
+        const loaded = await localRuntime.load(
+            {
+                ...model,
+                model_type: 'main',
+                speculation_enabled: true,
+                draft_tokens: 4,
+                draftLink: { model_id: 1, draft_id: 2 },
+            },
+            config
+        )
+        expect(validateDraftPair).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }), draft)
+        expect(initLlama).toHaveBeenLastCalledWith(
+            expect.objectContaining({
+                speculative: {
+                    type: modelType === 'mtp_head' ? 'draft-mtp' : 'draft-simple',
+                    n_max: 4,
+                    draft: { model: 'file:///draft.gguf' },
+                },
+            }),
+            expect.any(Function)
+        )
+        expect(loaded.draft?.id).toBe(2)
+    }
+)
+
+test('media requests disable speculation without removing the model configuration', async () => {
+    const native = context()
+    const loaded = { ...session(native), speculation: { type: 'draft-mtp' as const, n_max: 3 } }
+    useLocalRuntime.setState({ session: loaded })
+    await localRuntime.complete(loaded, { prompt: 'image', media_paths: ['image.png'] } as never, {
+        owner: {},
+        signal: new AbortController().signal,
+        onToken: jest.fn(),
+    })
+    expect(native.completion).toHaveBeenLastCalledWith(
+        expect.objectContaining({ speculative: false }),
+        expect.any(Function)
+    )
+    expect(loaded.speculation.type).toBe('draft-mtp')
 })

@@ -79,5 +79,16 @@
     "model.warnKVMismatchDescription": "Tanyakan sebelum memulihkan cache yang mungkin tidak cocok dengan percakapan saat ini.",
     "model.cacheMismatchTitle": "Cache Tidak Cocok",
     "model.cacheMismatchDescription": "Cache KV mungkin tidak cocok dengan prompt saat ini. {{matched}} dari {{cached}} token cocok. Tetap muat?",
-    "model.loadAnyway": "Tetap Muat"
+    "model.loadAnyway": "Tetap Muat",
+    "model.maxDraftTokens": "Token draf maksimum",
+    "model.speculation.enabled": "Decoding spekulatif",
+    "model.speculation.builtin": "MTP bawaan",
+    "model.speculation.head": "Head MTP",
+    "model.speculation.selectDraft": "Pilih model draf",
+    "model.speculation.unlinkDraft": "Lepaskan model draf",
+    "model.speculation.combinedSize": "Gabungan file model: {{size}}",
+    "model.speculation.inspecting": "Membaca kemampuan model…",
+    "model.speculation.updateFailed": "Tidak dapat memperbarui decoding spekulatif",
+    "model.speculation.loadFailed": "Gagal memuat model",
+    "model.sidecars": "Sidecar"
 }

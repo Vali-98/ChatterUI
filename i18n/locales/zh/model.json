@@ -79,5 +79,16 @@
     "model.warnKVMismatchDescription": "恢复可能与当前对话不匹配的缓存前询问。",
     "model.cacheMismatchTitle": "缓存不匹配",
     "model.cacheMismatchDescription": "KV 缓存可能与当前提示不匹配。{{cached}} 个词元中有 {{matched}} 个匹配。仍然加载吗？",
-    "model.loadAnyway": "仍然加载"
+    "model.loadAnyway": "仍然加载",
+    "model.maxDraftTokens": "最大草稿词元数",
+    "model.speculation.enabled": "推测解码",
+    "model.speculation.builtin": "内置 MTP",
+    "model.speculation.head": "MTP 预测头",
+    "model.speculation.selectDraft": "选择草稿模型",
+    "model.speculation.unlinkDraft": "解除草稿模型关联",
+    "model.speculation.combinedSize": "模型文件总大小：{{size}}",
+    "model.speculation.inspecting": "正在读取模型能力…",
+    "model.speculation.updateFailed": "无法更新推测解码设置",
+    "model.speculation.loadFailed": "模型加载失败",
+    "model.sidecars": "辅助模型"
 }

@@ -98,3 +98,13 @@ export const checkGGMLDeprecated = (type: number): boolean => {
         type === GGMLType.LLAMA_FTYPE_MOSTLY_Q4_0_8_8
     )
 }
+
+// Filename hints are used when GGUF metadata does not declare a sidecar role.
+export function fileSidecar(name: string): 'mmproj' | 'mtp' | undefined {
+    const prefix = name
+        .split('/')
+        .pop()
+        ?.match(/^(mmproj|mtp)-.*\.gguf$/i)?.[1]
+        .toLowerCase()
+    return prefix === 'mmproj' || prefix === 'mtp' ? prefix : undefined
+}

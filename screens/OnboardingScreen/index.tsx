@@ -11,6 +11,7 @@ import TText from '@components/text/TText'
 import { AppSettings } from '@lib/constants/appSettings'
 import { useConnectionStore } from '@lib/engine/API/connectionStore'
 import { defaultTemplates } from '@lib/engine/API/DefaultAPI'
+import { fileSidecar } from '@lib/engine/Local/GGML'
 import { Model } from '@lib/engine/Local/Model'
 import { useLocalPreferences } from '@lib/engine/Local/preferences'
 import { useLiveQueryAsync } from '@lib/hooks/liveQuery'
@@ -74,10 +75,17 @@ const OnboardingScreen = () => {
     const [error, setError] = useState('')
     const { data: models } = useLiveQueryAsync(Model.getModelListQuery(), {
         key: ['onboarding-models'],
-        watch: [{ table: 'model_data' }, { table: 'model_mmproj_links' }],
+        watch: [
+            { table: 'model_data' },
+            { table: 'model_mmproj_links' },
+            { table: 'model_draft_links' },
+        ],
     })
     const availableModels = models.filter(
-        (item) => !Model.isInitialEntry(item) && Model.getModelExists(item.file_path)
+        (item) =>
+            !Model.isInitialEntry(item) &&
+            fileSidecar(item.file) !== 'mtp' &&
+            Model.getModelExists(item.file_path)
     )
     const step = onboarding.step
     // Subscribe to template changes while keeping the connection draft local.

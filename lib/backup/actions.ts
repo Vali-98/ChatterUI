@@ -196,9 +196,11 @@ export const restoreBackup = async (uri: string, report: BackupProgress) => {
             )
             if (check?.integrity_check !== 'ok') throw new Error('Backup database is damaged')
             const timestamp = await schemaTimestamp(restored)
+            // Recovery must work even when the installed database cannot finish migrations.
+            // Compare against this build's supported schema, not the broken live database.
             if (
                 timestamp !== manifest.schemaTimestamp ||
-                timestamp > (await schemaTimestamp(sqliteDB))
+                timestamp > migrations.journal.entries[migrations.journal.entries.length - 1].when
             )
                 throw new Error('This backup needs a newer version of ChatterUI.')
             await restored.execAsync('PRAGMA foreign_keys = ON;')
@@ -242,6 +244,8 @@ export const restoreBackup = async (uri: string, report: BackupProgress) => {
         new File(root, 'ready').create()
         scheduled = true
         report('restarting')
+        // Release Expo SQLite's cached connection before startup replaces the database file.
+        await sqliteDB.closeAsync()
         await reloadAppAsync()
     } catch (error) {
         // If reload fails, leave the validated restore for the next launch.

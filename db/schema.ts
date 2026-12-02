@@ -465,6 +465,12 @@ export const characterLorebooksRelations = relations(characterLorebooks, ({ one 
 // Model Data
 
 export const model_data = sqliteTable('model_data', {
+    model_type: text('model_type', { enum: ['main', 'main_with_nextn', 'projector', 'mtp_head'] }),
+    tokenizer_model: text('tokenizer_model'),
+    speculation_enabled: integer('speculation_enabled', { mode: 'boolean' })
+        .notNull()
+        .default(false),
+    draft_tokens: integer('draft_tokens').notNull().default(3),
     last_loaded_at: integer('last_loaded_at', { mode: 'number' }),
     id: integer('id', { mode: 'number' }).primaryKey({ autoIncrement: true }),
     file: text('file').notNull().unique(),
@@ -498,7 +504,28 @@ export const model_mmproj_links = sqliteTable(
     (table) => [primaryKey({ columns: [table.model_id, table.mmproj_id] })]
 )
 
+export const model_draft_links = sqliteTable(
+    'model_draft_links',
+    {
+        model_id: integer('model_id')
+            .primaryKey()
+            .references(() => model_data.id, { onDelete: 'cascade' }),
+        draft_id: integer('draft_id')
+            .notNull()
+            .references(() => model_data.id, { onDelete: 'cascade' }),
+    },
+    (table) => [
+        index('model_draft_links_draft_idx').on(table.draft_id),
+        check('model_draft_not_self', sql`${table.model_id} != ${table.draft_id}`),
+    ]
+)
+
 export const modelDataRelations = relations(model_data, ({ one }) => ({
+    draftLink: one(model_draft_links, {
+        relationName: 'model_to_draft',
+        fields: [model_data.id],
+        references: [model_draft_links.model_id],
+    }),
     mmprojLink: one(model_mmproj_links, {
         relationName: 'model_to_mmproj',
         fields: [model_data.id],

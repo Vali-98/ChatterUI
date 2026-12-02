@@ -240,14 +240,17 @@ test('model cleanup removes device-specific records and links while preserving o
                 model_id INTEGER REFERENCES model_data(id),
                 mmproj_id INTEGER REFERENCES model_data(id)
             );
+            CREATE TABLE model_draft_links (model_id INTEGER REFERENCES model_data(id), draft_id INTEGER REFERENCES model_data(id));
             CREATE TABLE characterLinks (id INTEGER PRIMARY KEY, type TEXT, value INTEGER);
             INSERT INTO model_data VALUES (1, 'file:///old/models/model.gguf'), (2, 'content://linked-projector');
             INSERT INTO model_mmproj_links VALUES (1, 2);
+            INSERT INTO model_draft_links VALUES (1, 2);
             INSERT INTO characterLinks VALUES (1, 'model_id', 1), (2, 'connection_id', 7);
         `)
         await excludeModelData({ execAsync: async (sql: string) => database.exec(sql) })
         expect(database.prepare('SELECT * FROM model_data').all()).toEqual([])
         expect(database.prepare('SELECT * FROM model_mmproj_links').all()).toEqual([])
+        expect(database.prepare('SELECT * FROM model_draft_links').all()).toEqual([])
         expect(database.prepare('SELECT type, value FROM characterLinks').all()).toEqual([
             { type: 'connection_id', value: 7 },
         ])

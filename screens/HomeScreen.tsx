@@ -3,8 +3,9 @@ import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator'
 import { SplashScreen, Stack } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 
+import RestoreBackupButton from '@components/backup/RestoreBackupButton'
 import ThemedButton from '@components/buttons/ThemedButton'
 import HeaderTitle from '@components/views/HeaderTitle'
 import { db } from '@db/db'
@@ -82,12 +83,20 @@ const Home = () => {
     const onboardingStatus = useOnboardingStore((state) => state.status)
     if (error)
         return (
-            <View style={styles.centeredContainer}>
+            <ScrollView
+                style={{ flex: 1 }}
+                contentContainerStyle={{
+                    flexGrow: 1,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    paddingVertical: 24,
+                    gap: 12,
+                }}>
                 <HeaderTitle />
                 <Text style={styles.title}>{t('db.migrationerror.title')}</Text>
                 <Text style={styles.errorLog}>{error.message}</Text>
                 <Text style={styles.subtitle}>{t('db.migrationerror.description')}</Text>
-                <Text style={styles.subtitle} />
+                <RestoreBackupButton />
                 <ThemedButton
                     variant="secondary"
                     label="Github"
@@ -97,7 +106,7 @@ const Home = () => {
                         Linking.openURL('https://github.com/Vali-98/ChatterUI')
                     }}
                 />
-            </View>
+            </ScrollView>
         )
 
     if (!authorized)

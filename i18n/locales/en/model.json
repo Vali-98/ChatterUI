@@ -79,5 +79,16 @@
     "model.warnKVMismatchDescription": "Ask before restoring a cache that may not match the current conversation.",
     "model.cacheMismatchTitle": "Cache Mismatch",
     "model.cacheMismatchDescription": "KV cache may not match the current prompt. {{matched}} of {{cached}} tokens match. Load it anyway?",
-    "model.loadAnyway": "Load Anyway"
+    "model.loadAnyway": "Load Anyway",
+    "model.maxDraftTokens": "Maximum draft tokens",
+    "model.speculation.enabled": "Speculative decoding",
+    "model.speculation.builtin": "Built-in MTP",
+    "model.speculation.head": "MTP head",
+    "model.speculation.selectDraft": "Select draft model",
+    "model.speculation.unlinkDraft": "Unlink draft model",
+    "model.speculation.combinedSize": "Combined model files: {{size}}",
+    "model.speculation.inspecting": "Reading model capabilities…",
+    "model.speculation.updateFailed": "Could not update speculative decoding",
+    "model.speculation.loadFailed": "Failed to load model",
+    "model.sidecars": "Sidecars"
 }
