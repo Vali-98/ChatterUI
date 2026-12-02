@@ -8,7 +8,7 @@ import {
     estimateGenerationContext,
     prepareGenerationContext,
 } from '../lib/engine/generation/inputs'
-import { Llama } from '../lib/engine/Local/LlamaLocal'
+import { useLocalRuntime } from '../lib/engine/Local/runtime'
 import { Tokenizer } from '../lib/engine/Tokenizer'
 import { useTextFilterStore } from '../lib/hooks/TextFilter'
 import { Characters } from '../lib/state/characters'
@@ -36,13 +36,13 @@ jest.mock('../lib/engine/API/connectionStore', () => ({
     useConnectionStore: { getState: jest.fn() },
 }))
 jest.mock('../lib/engine/DataSources', () => ({ getDataSources: jest.fn(async () => []) }))
-jest.mock('../lib/engine/Local/LlamaLocal', () => ({
-    Llama: {
-        useLlamaPreferencesStore: {
-            getState: () => ({ config: { context_length: 4096, threads: 2 } }),
-        },
-        useLlamaModelStore: { getState: jest.fn(() => ({ tokenLength: async () => 1 })) },
-    },
+jest.mock('../lib/engine/Local/preferences', () => ({
+    useLocalPreferences: { getState: () => ({ config: { context_length: 4096, threads: 2 } }) },
+}))
+jest.mock('../lib/engine/Local/runtime', () => ({
+    useLocalRuntime: { getState: jest.fn(() => ({})) },
+    countLocalTokens: async (session: any, text: string) =>
+        (await session.context.tokenize(text)).tokens.length,
 }))
 jest.mock('../lib/engine/Tokenizer', () => ({
     Tokenizer: { useTokenizerState: { getState: jest.fn() } },
@@ -190,12 +190,12 @@ test('local tokenization waits for model loading and then stays bound to that co
     })
     await Promise.resolve()
     expect(resolved).toBe(false)
-    jest.mocked(Llama.useLlamaModelStore.getState).mockReturnValue({
-        context: { tokenize: async () => ({ tokens: [1, 2, 3] }) },
+    jest.mocked(useLocalRuntime.getState).mockReturnValue({
+        session: { context: { tokenize: async () => ({ tokens: [1, 2, 3] }) } },
     } as any)
     inputs.activateLocalTokenizer()
-    jest.mocked(Llama.useLlamaModelStore.getState).mockReturnValue({
-        context: { tokenize: async () => ({ tokens: [] }) },
+    jest.mocked(useLocalRuntime.getState).mockReturnValue({
+        session: { context: { tokenize: async () => ({ tokens: [] }) } },
     } as any)
     expect(await pending).toBe(3)
 })

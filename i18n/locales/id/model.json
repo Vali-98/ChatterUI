@@ -74,5 +74,10 @@
     "model.browser.splitUnsupported": "Unduhan GGUF terbagi belum didukung. Pilih model satu file.",
     "model.browser.largeDownloadTitle": "Unduh Model Besar",
     "model.browser.largeDownloadDescription": "Model yang Anda unduh mungkin terlalu besar untuk perangkat Anda.",
-    "model.browser.downloadAnyway": "Tetap Unduh"
+    "model.browser.downloadAnyway": "Tetap Unduh",
+    "model.warnKVMismatch": "Peringatkan ketidakcocokan cache",
+    "model.warnKVMismatchDescription": "Tanyakan sebelum memulihkan cache yang mungkin tidak cocok dengan percakapan saat ini.",
+    "model.cacheMismatchTitle": "Cache Tidak Cocok",
+    "model.cacheMismatchDescription": "Cache KV mungkin tidak cocok dengan prompt saat ini. {{matched}} dari {{cached}} token cocok. Tetap muat?",
+    "model.loadAnyway": "Tetap Muat"
 }

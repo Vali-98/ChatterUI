@@ -74,5 +74,10 @@
     "model.browser.splitUnsupported": "暂不支持分片 GGUF 下载。请选择单文件模型。",
     "model.browser.largeDownloadTitle": "下载大型模型",
     "model.browser.largeDownloadDescription": "您正在下载的模型可能超出设备的内存容量。",
-    "model.browser.downloadAnyway": "仍然下载"
+    "model.browser.downloadAnyway": "仍然下载",
+    "model.warnKVMismatch": "缓存不匹配时警告",
+    "model.warnKVMismatchDescription": "恢复可能与当前对话不匹配的缓存前询问。",
+    "model.cacheMismatchTitle": "缓存不匹配",
+    "model.cacheMismatchDescription": "KV 缓存可能与当前提示不匹配。{{cached}} 个词元中有 {{matched}} 个匹配。仍然加载吗？",
+    "model.loadAnyway": "仍然加载"
 }

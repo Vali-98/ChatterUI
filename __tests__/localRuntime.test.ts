@@ -1,0 +1,138 @@
+import { initLlama } from 'cui-llama.rn'
+
+import { localRuntime, useLocalRuntime, type LocalSession } from '../lib/engine/Local/runtime'
+import {
+    restoreLocalSession,
+    saveLocalSession,
+    useLocalSessionState,
+} from '../lib/engine/Local/sessions'
+import { recordModelLoaded } from '../lib/engine/Local/models'
+
+let mockFileExists = true
+jest.mock('cui-llama.rn', () => ({
+    initLlama: jest.fn(),
+    RNLLAMA_MTMD_DEFAULT_MEDIA_MARKER: '<media>',
+}))
+jest.mock('@vali98/react-native-fs', () => ({ closeFd: jest.fn(), getContentFd: jest.fn() }))
+jest.mock('../lib/storage/MMKV', () => ({
+    createMMKVStorage: () => ({ getItem: jest.fn(), setItem: jest.fn(), removeItem: jest.fn() }),
+}))
+jest.mock('../lib/utils/File', () => ({
+    AppDirectory: { SessionPath: 'file:///sessions/' },
+    fileExists: () => mockFileExists,
+    deleteFile: jest.fn(),
+    fileInfo: () => ({ size: 0 }),
+}))
+jest.mock('expo-file-system', () => ({
+    Directory: class {
+        create() {}
+    },
+}))
+jest.mock('../lib/engine/Local/models', () => ({
+    getLocalModel: jest.fn(),
+    recordModelLoaded: jest.fn(),
+}))
+jest.mock('../lib/engine/generation/state', () => ({
+    useGenerationState: { getState: () => ({ generations: {} }) },
+    isActiveGeneration: () => false,
+}))
+jest.mock('../lib/engine/generation/deferredState', () => ({
+    useDeferredTaskState: { getState: () => ({ tasks: {} }) },
+    isDeferredTaskRunning: () => false,
+}))
+
+const model = {
+    id: 1,
+    name: 'Model',
+    file_path: 'file:///model.gguf',
+    quantization: '2',
+} as LocalSession['model']
+const config = {
+    context_length: 4096,
+    threads: 4,
+    gpu_layers: 0,
+    batch: 512,
+    ctx_shift: true,
+    devices: [],
+}
+const context = () => ({
+    release: jest.fn(async () => {}),
+    tokenize: jest.fn(async () => ({ tokens: [1, 2] })),
+    loadSession: jest.fn(async () => ({ tokens_loaded: 2, prompt: '' })),
+    saveSession: jest.fn(async () => 2),
+    completion: jest.fn(async () => ({ text: 'done', timings: {} })),
+    stopCompletion: jest.fn(async () => {}),
+})
+const session = (native: ReturnType<typeof context>): LocalSession => ({
+    model,
+    config,
+    context: native as unknown as LocalSession['context'],
+})
+
+beforeEach(() => {
+    jest.clearAllMocks()
+    mockFileExists = true
+    useLocalRuntime.setState({ session: undefined })
+    useLocalSessionState.setState({ tokens: [], restoredContext: undefined })
+})
+
+test('failed native initialization rejects without publishing a loaded model or timestamp', async () => {
+    jest.mocked(initLlama).mockRejectedValueOnce(new Error('allocation failed'))
+    await expect(localRuntime.load(model, config)).rejects.toThrow('allocation failed')
+    expect(useLocalRuntime.getState().session).toBeUndefined()
+    expect(recordModelLoaded).not.toHaveBeenCalled()
+})
+
+test('completion cancellation stops the captured native context and suppresses late tokens', async () => {
+    const native = context()
+    const loaded = session(native)
+    useLocalRuntime.setState({ session: loaded })
+    const controller = new AbortController()
+    const onToken = jest.fn()
+    native.completion.mockImplementationOnce(async (...args: unknown[]) => {
+        controller.abort()
+        const receive = args[1] as (data: { token: string }) => void
+        receive({ token: 'late output' })
+        return { text: '', timings: {} }
+    })
+    await localRuntime.complete(loaded, { prompt: 'hello' } as never, {
+        owner: {},
+        signal: controller.signal,
+        onToken,
+    })
+    expect(native.stopCompletion).toHaveBeenCalledTimes(1)
+    expect(onToken).not.toHaveBeenCalled()
+})
+
+test('disabling mismatch warnings skips JS token comparison but still uses native restoration', async () => {
+    const native = context()
+    const confirmMismatch = jest.fn(async () => true)
+    await restoreLocalSession(session(native), 'prompt', [], {
+        signal: new AbortController().signal,
+        warnOnMismatch: false,
+        confirmMismatch,
+    })
+    expect(native.tokenize).not.toHaveBeenCalled()
+    expect(confirmMismatch).not.toHaveBeenCalled()
+    expect(native.loadSession).toHaveBeenCalledWith('/sessions/llama-session.bin')
+})
+
+test('declining a mismatch does not load the checkpoint', async () => {
+    const native = context()
+    useLocalSessionState.setState({ tokens: [9, 9] })
+    const proceed = await restoreLocalSession(session(native), 'prompt', [], {
+        signal: new AbortController().signal,
+        warnOnMismatch: true,
+        confirmMismatch: async () => false,
+    })
+    expect(proceed).toBe(false)
+    expect(native.loadSession).not.toHaveBeenCalled()
+})
+
+test('failed session saving leaves the last successful token metadata intact', async () => {
+    const native = context()
+    useLocalSessionState.setState({ tokens: [9, 9] })
+    native.saveSession.mockRejectedValueOnce(new Error('disk full'))
+    await expect(saveLocalSession(session(native), 'prompt', [])).rejects.toThrow('disk full')
+    expect(useLocalSessionState.getState().tokens).toEqual([9, 9])
+})

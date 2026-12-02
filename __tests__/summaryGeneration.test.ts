@@ -9,7 +9,8 @@ import {
     type GenerationInputs,
 } from '../lib/engine/generation/inputs'
 import { cancelDeferredTask } from '../lib/engine/generation/scheduler'
-import { Llama } from '../lib/engine/Local/LlamaLocal'
+import { localRuntime, useLocalRuntime } from '../lib/engine/Local/runtime'
+import { saveLocalSession } from '../lib/engine/Local/sessions'
 import { buildLocalPayload } from '../lib/engine/Local/payload'
 import {
     generateSummary,
@@ -48,9 +49,11 @@ jest.mock('../lib/summaries/settingsStore', () => ({
 }))
 jest.mock('../lib/engine/API/ContextBuilder', () => ({ buildContext: jest.fn() }))
 jest.mock('../lib/engine/API/APIBuilder', () => ({ buildAndSendRequest: jest.fn() }))
-jest.mock('../lib/engine/Local/LlamaLocal', () => ({
-    Llama: { useLlamaModelStore: { getState: jest.fn() } },
+jest.mock('../lib/engine/Local/runtime', () => ({
+    useLocalRuntime: { getState: jest.fn() },
+    localRuntime: { requireSession: jest.fn(), complete: jest.fn() },
 }))
+jest.mock('../lib/engine/Local/sessions', () => ({ saveLocalSession: jest.fn() }))
 jest.mock('../lib/engine/Local/payload', () => ({ buildLocalPayload: jest.fn() }))
 jest.mock('../lib/engine/generation/inputs', () => ({
     captureGenerationInputs: jest.fn(),
@@ -286,16 +289,16 @@ test.each([false, true])(
     async (cancel) => {
         const controller = new AbortController()
         const stopCompletion = jest.fn(async () => {})
-        const completion = jest.fn(async (_payload, onText, onComplete, _options) => {
-            onText('<think>reasoning</think>Short memory')
-            if (cancel) controller.abort()
-            onComplete('Short memory', { predicted_n: 10 })
-        })
-        jest.mocked(Llama.useLlamaModelStore.getState).mockReturnValue({
-            context: { stopCompletion },
-            model: { id: 1 },
-            completion,
-        } as any)
+        const session = { context: { stopCompletion }, model: { id: 1 } } as any
+        jest.mocked(useLocalRuntime.getState).mockReturnValue({ session })
+        jest.mocked(localRuntime.requireSession).mockReturnValue(session)
+        const completion = jest
+            .mocked(localRuntime.complete)
+            .mockImplementationOnce(async (_session, _payload, options) => {
+                options.onToken('<think>reasoning</think>Short memory')
+                if (cancel) controller.abort()
+                return { text: 'Short memory', timings: { predicted_n: 10 } } as any
+            })
         jest.mocked(buildLocalPayload).mockResolvedValue({
             prompt: 'summary',
             n_predict: 128,
@@ -312,12 +315,12 @@ test.each([false, true])(
         else await mockRuns[0](controller.signal)
         expect(getSummary(1)?.content).toBe('Short memory')
         expect(getSummary(1)?.status).toBe(cancel ? 'draft' : 'accepted')
-        expect(completion.mock.calls[0][3]).toEqual({ saveKV: false })
+        expect(saveLocalSession).not.toHaveBeenCalled()
         expect(buildLocalPayload).toHaveBeenLastCalledWith(
             expect.objectContaining({ saveLocalKV: false }),
+            session,
             { continuing: false, recordStats: false }
         )
-        if (cancel) expect(stopCompletion).toHaveBeenCalledTimes(1)
     }
 )
 
@@ -429,15 +432,15 @@ test('continuation refuses to silently shrink coverage when formatted overhead n
 })
 
 test('local summaries fit the native formatted prompt before recording coverage', async () => {
-    const completion = jest.fn(async (_payload, onText, onComplete) => {
-        onText('Short memory')
-        onComplete('Short memory', { predicted_n: 10 })
-    })
-    jest.mocked(Llama.useLlamaModelStore.getState).mockReturnValue({
-        context: { stopCompletion: jest.fn(async () => {}) },
-        model: { id: 1 },
-        completion,
-    } as any)
+    const session = { context: {}, model: { id: 1 } } as any
+    jest.mocked(useLocalRuntime.getState).mockReturnValue({ session })
+    jest.mocked(localRuntime.requireSession).mockReturnValue(session)
+    const completion = jest
+        .mocked(localRuntime.complete)
+        .mockImplementationOnce(async (_session, _payload, options) => {
+            options.onToken('Short memory')
+            return { text: 'Short memory', timings: { predicted_n: 10 } } as any
+        })
     inputs = {
         ...inputs,
         mode: 'local',
@@ -457,9 +460,9 @@ test('local summaries fit the native formatted prompt before recording coverage'
     generateSummary(1, { inputs })
     await mockRuns[0](new AbortController().signal)
     expect(getSummary(1)?.end_entry_id).toBeLessThan(5)
-    expect(await inputs.tokenizer((completion.mock.calls[0] as any)[0].prompt)).toBeLessThanOrEqual(
-        1100 - settings.maxOutputTokens
-    )
+    expect(
+        await inputs.tokenizer((completion.mock.calls.at(-1) as any)[1].prompt)
+    ).toBeLessThanOrEqual(1100 - settings.maxOutputTokens)
     expect(getSummary(1)?.status).toBe('accepted')
 })
 

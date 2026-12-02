@@ -3,16 +3,16 @@ import { initLlama } from 'cui-llama.rn'
 import { useDeferredTaskState } from '../lib/engine/generation/deferredState'
 import { useLocalModelResourceState } from '../lib/engine/generation/localResource'
 import { useGenerationState } from '../lib/engine/generation/state'
-import { Llama } from '../lib/engine/Local/LlamaLocal'
-import { Model } from '../lib/engine/Local/Model'
+import { localRuntime, useLocalRuntime } from '../lib/engine/Local/runtime'
+import { getLocalModel } from '../lib/engine/Local/models'
 
 jest.mock('cui-llama.rn', () => ({ initLlama: jest.fn() }))
 jest.mock('@vali98/react-native-fs', () => ({ closeFd: jest.fn(), getContentFd: jest.fn() }))
 jest.mock('i18next', () => ({ t: (key: string) => key }))
 jest.mock('../lib/engine/Local/GGML', () => ({ checkGGMLDeprecated: () => false }))
-jest.mock('../lib/engine/Local/Model', () => ({
-    Model: { getModelExists: jest.fn(), getModel: jest.fn(), verifyModelList: jest.fn() },
-    KV: { useKVStore: { getState: () => ({ setKvCacheLoaded: jest.fn() }) } },
+jest.mock('../lib/engine/Local/models', () => ({
+    getLocalModel: jest.fn(),
+    recordModelLoaded: jest.fn(),
 }))
 jest.mock('../lib/state/Logger', () => ({
     Logger: { info: jest.fn(), error: jest.fn(), warnToast: jest.fn(), errorToast: jest.fn() },
@@ -21,7 +21,15 @@ jest.mock('../lib/storage/MMKV', () => ({
     mmkv: { getBoolean: jest.fn() },
     createMMKVStorage: () => ({ getItem: () => null, setItem: jest.fn(), removeItem: jest.fn() }),
 }))
-jest.mock('../lib/utils/File', () => ({ AppDirectory: { SessionPath: '/session/' } }))
+jest.mock('../lib/utils/File', () => ({ fileExists: () => true }))
+const config = {
+    context_length: 4096,
+    threads: 4,
+    gpu_layers: 0,
+    batch: 512,
+    ctx_shift: true,
+    devices: [],
+}
 const tick = async () => {
     for (let i = 0; i < 30; i++) await Promise.resolve()
 }
@@ -44,28 +52,25 @@ beforeEach(() => {
     jest.clearAllMocks()
     useDeferredTaskState.setState({ tasks: {} })
     useGenerationState.setState({ generations: {} })
-    Llama.useLlamaModelStore.setState({ model: undefined, context: undefined, mmproj: undefined })
-    jest.mocked(Model.getModelExists).mockReturnValue(true)
+    useLocalRuntime.setState({ session: undefined })
 })
 
 test('a model switch unloads the previous model and loads its linked projector inside one queue entry', async () => {
     const events: string[] = []
     const previous = context(events)
     const next = context(events)
-    Llama.useLlamaModelStore.setState({
-        model: model(1),
-        context: previous as any,
-        mmproj: model(3),
+    useLocalRuntime.setState({
+        session: { model: model(1), context: previous as any, projector: model(3), config },
     })
     jest.mocked(initLlama).mockImplementationOnce(async () => {
         events.push('load model')
         return next as any
     })
-    jest.mocked(Model.getModel).mockResolvedValue(model(4))
-    await Llama.useLlamaModelStore.getState().load({ ...model(2), mmprojLink: { mmproj_id: 4 } })
+    jest.mocked(getLocalModel).mockResolvedValue(model(4))
+    await localRuntime.load({ ...model(2), mmprojLink: { mmproj_id: 4 } }, config)
     expect(events).toEqual(['release projector', 'release model', 'load model', 'load projector'])
-    expect(Llama.useLlamaModelStore.getState().model?.id).toBe(2)
-    expect(Llama.useLlamaModelStore.getState().mmproj?.id).toBe(4)
+    expect(useLocalRuntime.getState().session?.model?.id).toBe(2)
+    expect(useLocalRuntime.getState().session?.projector?.id).toBe(4)
     expect(useLocalModelResourceState.getState().operations).toBe(0)
 })
 
@@ -79,23 +84,23 @@ test('a queued model load waits for native unloading to finish', async () => {
                 release = resolve
             })
     )
-    Llama.useLlamaModelStore.setState({ model: model(1), context: previous as any })
+    useLocalRuntime.setState({ session: { model: model(1), context: previous as any, config } })
     jest.mocked(initLlama).mockResolvedValueOnce(context(events) as any)
-    const unload = Llama.useLlamaModelStore.getState().unload()
-    const load = Llama.useLlamaModelStore.getState().load(model(2))
+    const unload = localRuntime.unload()
+    const load = localRuntime.load(model(2), config)
     await tick()
     expect(initLlama).not.toHaveBeenCalled()
     expect(useLocalModelResourceState.getState().operations).toBe(2)
     release()
     await Promise.all([unload, load])
     expect(initLlama).toHaveBeenCalledTimes(1)
-    expect(Llama.useLlamaModelStore.getState().model?.id).toBe(2)
+    expect(useLocalRuntime.getState().session?.model?.id).toBe(2)
     expect(useLocalModelResourceState.getState().operations).toBe(0)
 })
 
 test('model unloading is blocked until a deferred local summary has settled', async () => {
     const previous = context([])
-    Llama.useLlamaModelStore.setState({ model: model(1), context: previous as any })
+    useLocalRuntime.setState({ session: { model: model(1), context: previous as any, config } })
     useDeferredTaskState.setState({
         tasks: {
             1: {
@@ -108,10 +113,10 @@ test('model unloading is blocked until a deferred local summary has settled', as
             },
         },
     })
-    await expect(Llama.useLlamaModelStore.getState().unload()).rejects.toThrow()
+    await expect(localRuntime.unload()).rejects.toThrow()
     expect(previous.release).not.toHaveBeenCalled()
     useDeferredTaskState.setState({ tasks: {} })
-    await Llama.useLlamaModelStore.getState().unload()
+    await localRuntime.unload()
     expect(previous.release).toHaveBeenCalledTimes(1)
 })
 
@@ -123,7 +128,7 @@ test('native load progress is exposed until the model is ready', async () => {
             ready = () => resolve(context([]) as any)
         })
     })
-    const loading = Llama.useLlamaModelStore.getState().load(model(2))
+    const loading = localRuntime.load(model(2), config)
     await tick()
     expect(useLocalModelResourceState.getState().activity).toEqual({
         kind: 'loading',
@@ -134,32 +139,35 @@ test('native load progress is exposed until the model is ready', async () => {
     ready()
     await loading
     expect(useLocalModelResourceState.getState().activity).toBeUndefined()
-    expect(Llama.useLlamaModelStore.getState().model?.id).toBe(2)
+    expect(useLocalRuntime.getState().session?.model?.id).toBe(2)
 })
 
 test('failed native loading leaves a dismissible error and releases local capacity', async () => {
     jest.mocked(initLlama).mockRejectedValueOnce(new Error('out of memory'))
-    await Llama.useLlamaModelStore.getState().load(model(2))
+    await expect(localRuntime.load(model(2), config)).rejects.toThrow('out of memory')
     expect(useLocalModelResourceState.getState()).toMatchObject({
         operations: 0,
         activity: { kind: 'loading', error: 'out of memory' },
     })
-    expect(Llama.useLlamaModelStore.getState().model).toBeUndefined()
+    expect(useLocalRuntime.getState().session?.model).toBeUndefined()
     useLocalModelResourceState.getState().dismissNotice()
     expect(useLocalModelResourceState.getState().activity).toBeUndefined()
     jest.mocked(initLlama).mockResolvedValueOnce(context([]) as any)
-    await Llama.useLlamaModelStore.getState().load(model(2))
-    expect(Llama.useLlamaModelStore.getState().model?.id).toBe(2)
+    await localRuntime.load(model(2), config)
+    expect(useLocalRuntime.getState().session?.model?.id).toBe(2)
 })
 
 test('a failed projector load is reported without marking the projector loaded', async () => {
     const nativeContext = context([])
     nativeContext.initMultimodal.mockRejectedValueOnce(new Error('unsupported projector'))
     jest.mocked(initLlama).mockResolvedValueOnce(nativeContext as any)
-    jest.mocked(Model.getModel).mockResolvedValueOnce(model(3))
-    await Llama.useLlamaModelStore.getState().load({ ...model(2), mmprojLink: { mmproj_id: 3 } })
-    expect(Llama.useLlamaModelStore.getState().model?.id).toBe(2)
-    expect(Llama.useLlamaModelStore.getState().mmproj).toBeUndefined()
+    jest.mocked(getLocalModel).mockResolvedValueOnce(model(3))
+    await expect(
+        localRuntime.load({ ...model(2), mmprojLink: { mmproj_id: 3 } }, config)
+    ).rejects.toThrow('unsupported projector')
+    expect(useLocalRuntime.getState().session).toBeUndefined()
+    expect(nativeContext.release).toHaveBeenCalledTimes(1)
+    expect(useLocalRuntime.getState().session?.projector).toBeUndefined()
     expect(useLocalModelResourceState.getState()).toMatchObject({
         operations: 0,
         activity: { kind: 'projector', error: 'unsupported projector' },

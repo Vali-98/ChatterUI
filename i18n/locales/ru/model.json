@@ -74,5 +74,10 @@
     "model.browser.splitUnsupported": "Скачивание GGUF из нескольких частей пока не поддерживается. Выберите модель в одном файле.",
     "model.browser.largeDownloadTitle": "Скачивание большой модели",
     "model.browser.largeDownloadDescription": "Скачиваемая модель может быть слишком большой для вашего устройства.",
-    "model.browser.downloadAnyway": "Всё равно скачать"
+    "model.browser.downloadAnyway": "Всё равно скачать",
+    "model.warnKVMismatch": "Предупреждать о несовпадении кэша",
+    "model.warnKVMismatchDescription": "Спрашивать перед восстановлением кэша, который может не соответствовать текущему разговору.",
+    "model.cacheMismatchTitle": "Несовпадение кэша",
+    "model.cacheMismatchDescription": "Кэш KV может не соответствовать текущему запросу. Совпало {{matched}} из {{cached}} токенов. Всё равно загрузить?",
+    "model.loadAnyway": "Всё равно загрузить"
 }

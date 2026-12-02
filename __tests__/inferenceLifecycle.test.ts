@@ -17,7 +17,8 @@ import {
     regenerateResponse,
     submitMessage,
 } from '../lib/engine/Inference'
-import { Llama } from '../lib/engine/Local/LlamaLocal'
+import { localRuntime } from '../lib/engine/Local/runtime'
+import { restoreLocalSession } from '../lib/engine/Local/sessions'
 import { localInference } from '../lib/engine/LocalInference'
 import { prepareAutomaticSummary } from '../lib/engine/summaries/actions'
 import { useAppModeStore } from '../lib/state/AppMode'
@@ -162,44 +163,30 @@ jest.mock('../lib/engine/generation/lifecycle', () => ({
         require('../lib/engine/generation/runtime').releaseGenerationRuntime(id)
     }),
 }))
-jest.mock('../lib/engine/Local/LlamaLocal', () => {
-    const modelState = {
-        model: { name: 'model' },
+jest.mock('../lib/engine/Local/runtime', () => {
+    const session = {
+        model: { id: 1, name: 'model' },
         context: {
             isMultimodalEnabled: jest.fn(),
             getMultimodalSupport: jest.fn(),
             getFormattedChat: jest.fn(),
         },
-        load: jest.fn(),
-        completion: jest.fn(),
-        stopCompletion: jest.fn(),
-        tokenize: jest.fn(),
-        loadKV: jest.fn(),
-        tokenLength: async () => 1,
     }
     return {
-        Llama: {
-            useLlamaModelStore: { getState: () => modelState },
-            useLlamaPreferencesStore: {
-                getState: () => ({ config: { context_length: 4096, threads: 2 } }),
-            },
-        },
+        useLocalRuntime: { getState: () => ({ session }) },
+        localRuntime: { requireSession: () => session, load: jest.fn(), complete: jest.fn() },
     }
 })
-jest.mock('../lib/engine/Local/Model', () => ({
-    Model: {},
-    KV: {
-        useKVStore: {
-            getState: () => ({
-                kvCacheLoaded: false,
-                verifyKVCache: () => ({ match: false, matchLength: 1, cachedLength: 2 }),
-                setKvCacheLoaded: jest.fn(),
-            }),
-        },
-    },
+jest.mock('../lib/engine/Local/models', () => ({
+    selectLocalModel: jest.fn(async ({ loaded }) => loaded),
 }))
-
-const model = Llama.useLlamaModelStore.getState()
+jest.mock('../lib/engine/Local/sessions', () => ({
+    restoreLocalSession: jest.fn(async (_session, _prompt, _media, options) =>
+        options.confirmMismatch({ match: false, matchLength: 1, cachedLength: 2 }, options.signal)
+    ),
+    saveLocalSession: jest.fn(async () => {}),
+}))
+const model = { ...localRuntime.requireSession(), completion: localRuntime.complete }
 const tickUntil = async (predicate: () => boolean) => {
     for (let i = 0; i < 100 && !predicate(); i++) await Promise.resolve()
     expect(predicate()).toBe(true)
@@ -231,9 +218,7 @@ beforeEach(() => {
     jest.mocked(buildChatCompletionContext).mockResolvedValue([])
     jest.mocked(getDataSources).mockResolvedValue([])
     jest.mocked(model.context!.isMultimodalEnabled).mockResolvedValue(false)
-    jest.mocked(model.completion).mockResolvedValue(undefined)
-    jest.mocked(model.loadKV).mockResolvedValue(true)
-    jest.mocked(model.tokenize).mockResolvedValue({ tokens: [1] })
+    jest.mocked(model.completion).mockResolvedValue({ text: '', timings: {} } as any)
     jest.mocked(buildAndSendRequest).mockImplementation((params) => ({
         abort: jest.fn(),
         done: Promise.resolve().then(async () => {
@@ -295,8 +280,8 @@ test('local completion waits for native completion', async () => {
     let finish!: () => void
     jest.mocked(model.completion).mockImplementationOnce(
         () =>
-            new Promise<void>((resolve) => {
-                finish = resolve
+            new Promise<any>((resolve) => {
+                finish = () => resolve({ text: '', timings: {} })
             })
     )
     const { pending } = startLocal({ saveLocalKV: false })
@@ -323,7 +308,7 @@ test('KV mismatch waits for a decision', async () => {
     expect(model.completion).not.toHaveBeenCalled()
     Alert.alert.mock.calls[0][0].buttons[1].onPress()
     await pending
-    expect(model.loadKV).toHaveBeenCalledTimes(1)
+    expect(restoreLocalSession).toHaveBeenCalledTimes(1)
     expect(model.completion).toHaveBeenCalledTimes(1)
 })
 
@@ -338,9 +323,10 @@ test('abort dismisses pending KV choice without starting completion', async () =
 })
 
 test('local split stops are removed without dropping ordinary suffixes', async () => {
-    jest.mocked(model.completion).mockImplementationOnce(async (_payload, callback) => {
-        callback!('hello ST')
-        callback!('OP world S')
+    jest.mocked(model.completion).mockImplementationOnce(async (_session, _payload, options) => {
+        options.onToken('hello ST')
+        options.onToken('OP world S')
+        return { text: 'hello STOP world S', timings: {} } as any
     })
     const { generation, pending } = startLocal({ saveLocalKV: false })
     await pending

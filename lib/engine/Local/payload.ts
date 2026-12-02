@@ -4,7 +4,8 @@ import { t } from 'i18next'
 import { SamplerConfigData, SamplerID, Samplers } from '@lib/constants/SamplerData'
 import { Logger } from '@lib/state/Logger'
 
-import { Llama, LlamaConfig } from './LlamaLocal'
+import type { LocalConfig } from './preferences'
+import type { LocalSession } from './runtime'
 import { APIConfiguration, APISampler, APIValues } from '../API/APIBuilder.types'
 import {
     buildChatCompletionContext,
@@ -60,6 +61,7 @@ const getSamplerFields = (preset: SamplerConfigData, max_length?: number) => {
 
 export const buildLocalPayload = async (
     inputs: GenerationInputs,
+    session: LocalSession,
     options: { continuing?: boolean; recordStats?: boolean } = {}
 ) => {
     const bufferExists = !!options.continuing
@@ -67,16 +69,16 @@ export const buildLocalPayload = async (
     const rep_pen = payloadFields?.['penalty_repeat']
     const reasoning = payloadFields?.['enable_thinking'] as boolean
     let thinkTags = {}
-    const localPreset: LlamaConfig = inputs.localConfig
+    const localPreset: LocalConfig = inputs.localConfig
     let prompt: undefined | string = undefined
     let mediaPaths: string[] = []
     const continuationSuffixes: string[] = []
-    const context = Llama.useLlamaModelStore.getState().context
+    const context = session.context
 
     const fields = await obtainFields(inputs, options.recordStats)
 
     if (!fields) {
-        return Logger.error('Failed to build fields')
+        throw new Error('Failed to build fields')
     }
 
     const { apiConfig, ...rest } = fields
@@ -87,7 +89,7 @@ export const buildLocalPayload = async (
         completionType.supportsAudio = false
         completionType.supportsImages = false
     }
-    if (context && (await context.isMultimodalEnabled())) {
+    if (await context.isMultimodalEnabled()) {
         const mtmdSupport = await context.getMultimodalSupport()
         if (completionType.type === 'chatCompletions') {
             completionType.supportsAudio = mtmdSupport?.audio
@@ -102,13 +104,11 @@ export const buildLocalPayload = async (
         const messages = await buildChatCompletionContext({ apiConfig, ...rest })
         try {
             if (messages) {
-                const result = await Llama.useLlamaModelStore
-                    .getState()
-                    .context?.getFormattedChat(messages, null, {
-                        jinja: true,
-                        enable_thinking: reasoning,
-                        add_generation_prompt: !bufferExists,
-                    })
+                const result = await context.getFormattedChat(messages, null, {
+                    jinja: true,
+                    enable_thinking: reasoning,
+                    add_generation_prompt: !bufferExists,
+                })
                 if (typeof result === 'string') prompt = result
                 else if (typeof result === 'object') {
                     prompt = result.prompt
@@ -140,8 +140,8 @@ export const buildLocalPayload = async (
                     }
                 }
             }
-        } catch (e) {
-            Logger.error(`Failed to use template: ${e}`)
+        } catch (error) {
+            throw new Error(`Failed to use the model template: ${String(error)}`)
         }
 
         // we assume that if the buffer is filled during completion
@@ -169,8 +169,7 @@ export const buildLocalPayload = async (
     }
 
     if (!prompt) {
-        Logger.errorToast(t('generation.errors.failedToBuildPrompt'))
-        return
+        throw new Error(t('generation.errors.failedToBuildPrompt'))
     }
 
     const finalMediaPaths = hasAudio || hasImage ? { media_paths: mediaPaths } : {}

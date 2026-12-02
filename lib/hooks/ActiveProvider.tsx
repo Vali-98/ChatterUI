@@ -1,14 +1,14 @@
 import { useMMKVBoolean } from 'react-native-mmkv'
 
 import { AppSettings } from '@lib/constants/appSettings'
-import { Llama } from '@lib/engine/Local/LlamaLocal'
+import { useLocalRuntime } from '@lib/engine/Local/runtime'
 import { useAppMode } from '@lib/state/AppMode'
 
 import { useActiveConnection } from './ActiveConnection'
 
 export const useActiveProvider = () => {
     const { appMode } = useAppMode()
-    const { model } = Llama.useLlamaModelStore()
+    const model = useLocalRuntime((state) => state.session?.model)
     const { activeConnection } = useActiveConnection()
     const [autoLoad] = useMMKVBoolean(AppSettings.AutoLoadLocal)
 

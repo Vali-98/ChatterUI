@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
 import IconButton from '@components/buttons/IconButton'
-import ThemedButton from '@components/buttons/ThemedButton'
 import TText from '@components/text/TText'
 import ListCard from '@components/views/ListCard'
 import ProgressBar from '@components/views/ProgressBar'
@@ -52,13 +51,10 @@ const DownloadItem = ({ item }: { item: Download }) => {
                     justifyContent: 'space-between',
                     alignItems: 'center',
                 }}>
-                <ThemedButton
+                <IconButton
                     variant="tertiary"
-                    label={t(
-                        item.status === 'completed'
-                            ? 'common.actions.clear'
-                            : 'common.actions.cancel'
-                    )}
+                    level="error"
+                    iconName={item.status === 'completed' ? 'check' : 'close'}
                     disabled={waiting}
                     onPress={() => {
                         void removeDownload(item.id)
@@ -66,7 +62,7 @@ const DownloadItem = ({ item }: { item: Download }) => {
                 />
                 {item.status !== 'completed' && (
                     <IconButton
-                        variant="secondary"
+                        variant="tertiary"
                         iconName={downloading ? 'pause' : resumeFailed ? 'reload' : 'caret-right'}
                         accessibilityLabel={t(
                             downloading

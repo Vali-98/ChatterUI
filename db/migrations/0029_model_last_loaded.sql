@@ -1,0 +1,1 @@
+ALTER TABLE `model_data` ADD `last_loaded_at` integer;

@@ -7,16 +7,14 @@ import IconButton from '@components/buttons/IconButton'
 import TText from '@components/text/TText'
 import ListCard from '@components/views/ListCard'
 import { useLocalModelResourceState } from '@lib/engine/generation/localResource'
-import { Llama } from '@lib/engine/Local/LlamaLocal'
+import { localRuntime, useLocalRuntime } from '@lib/engine/Local/runtime'
 import { Logger } from '@lib/state/Logger'
 import { Theme } from '@lib/theme/ThemeManager'
 
 const CurrentModelCard = ({ importing }: { importing: boolean }) => {
     const { t } = useTranslation()
     const { color } = Theme.useTheme()
-    const { model, unload } = Llama.useLlamaModelStore(
-        useShallow((state) => ({ model: state.model, unload: state.unload }))
-    )
+    const model = useLocalRuntime((state) => state.session?.model)
     const { activity, operations, dismiss } = useLocalModelResourceState(
         useShallow((state) => ({
             activity: state.activity,
@@ -50,7 +48,7 @@ const CurrentModelCard = ({ importing }: { importing: boolean }) => {
                         disabled={busy || importing}
                         onPress={async () => {
                             try {
-                                await unload()
+                                await localRuntime.unload()
                             } catch (error) {
                                 Logger.error(error)
                             }

@@ -465,6 +465,7 @@ export const characterLorebooksRelations = relations(characterLorebooks, ({ one 
 // Model Data
 
 export const model_data = sqliteTable('model_data', {
+    last_loaded_at: integer('last_loaded_at', { mode: 'number' }),
     id: integer('id', { mode: 'number' }).primaryKey({ autoIncrement: true }),
     file: text('file').notNull().unique(),
     name: text('name').notNull(),

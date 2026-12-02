@@ -5,7 +5,7 @@ import { Storage } from '@lib/constants/storageKeys'
 import { createMMKVStorage } from '@lib/storage/MMKV'
 
 type ModelSortState = {
-    sortBy: 'created' | 'name'
+    sortBy: 'created' | 'recent' | 'name'
     ascending: boolean
     setSortBy: (sortBy: ModelSortState['sortBy']) => void
     toggleDirection: () => void

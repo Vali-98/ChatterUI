@@ -4,12 +4,12 @@ import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, TouchableOpacity, View } from 'react-native'
 
-import { Llama } from '@lib/engine/Local/LlamaLocal'
+import { useLocalRuntime } from '@lib/engine/Local/runtime'
 import { Theme } from '@lib/theme/ThemeManager'
 
 const ChatModelName = () => {
     const { t } = useTranslation()
-    const model = Llama.useLlamaModelStore((state) => state.model)
+    const model = useLocalRuntime((state) => state.session?.model)
     const { color, spacing, borderRadius } = Theme.useTheme()
 
     const router = useRouter()

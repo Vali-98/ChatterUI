@@ -27,7 +27,7 @@ import {
     updateGeneration,
     useGenerationState,
 } from './generation/state'
-import { localInference, verifyModelLoaded } from './LocalInference'
+import { localInference, ensureLocalModel } from './LocalInference'
 import { prepareAutomaticSummary } from './summaries/actions'
 
 const beginGeneration = (swipeId: number, text = '', reasoning = '') => {
@@ -174,10 +174,7 @@ const startGenerationTask = async (generationId: number) => {
                 const summarySettings = useSummarySettingsStore.getState()
                 if (summarySettings.enabled && summarySettings.autoGenerate) {
                     if (inputs.mode === 'local') {
-                        if (!(await verifyModelLoaded(inputs, generationId))) {
-                            await finishGeneration(generationId, 'failed')
-                            return
-                        }
+                        await ensureLocalModel(inputs, generationId)
                         inputs.activateLocalTokenizer()
                     }
                     try {

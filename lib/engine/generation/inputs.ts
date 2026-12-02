@@ -1,5 +1,3 @@
-import { RNLLAMA_MTMD_DEFAULT_MEDIA_MARKER } from 'cui-llama.rn'
-
 import { AppSettings } from '@lib/constants/appSettings'
 import { useTextFilterStore } from '@lib/hooks/TextFilter'
 import { Characters } from '@lib/state/characters'
@@ -24,7 +22,8 @@ import { useConnectionStore } from '../API/connectionStore'
 import { collectContext } from '../API/ContextBuilder'
 import { defaultTemplates } from '../API/DefaultAPI'
 import { getDataSources } from '../DataSources'
-import { Llama } from '../Local/LlamaLocal'
+import { useLocalPreferences } from '../Local/preferences'
+import { countLocalTokens, useLocalRuntime } from '../Local/runtime'
 import { Tokenizer } from '../Tokenizer'
 
 // Configuration/database payloads contain plain values and Dates. Keep this portable to Hermes.
@@ -94,22 +93,15 @@ export const captureGenerationInputs = (
     const remoteTokenizer = async (text: string, images: string[] = []) =>
         (model ? (await model.tokenize(text)).tokens.length : 0) + images.length * 512
     let activateLocalTokenizer = () => {}
-    let localTokenizer = Llama.useLlamaModelStore.getState().tokenLength
+    let localTokenizer: (text: string, media?: string[]) => Promise<number> = async () => 0
     const tokenizerReady =
         mode === 'local'
             ? new Promise<void>((resolve) => {
                   activateLocalTokenizer = () => {
-                      const { context, mmproj } = Llama.useLlamaModelStore.getState()
-                      localTokenizer = async (text: string, images: string[] = []) => {
-                          const paths = mmproj ? images : []
-                          const result = await context?.tokenize(
-                              text + paths.map(() => RNLLAMA_MTMD_DEFAULT_MEDIA_MARKER).join(),
-                              {
-                                  media_paths: paths.map((path) => path.replace('file://', '')),
-                              }
-                          )
-                          return result?.tokens.length ?? 0
-                      }
+                      const session = useLocalRuntime.getState().session
+                      localTokenizer = session
+                          ? (text, media = []) => countLocalTokens(session, text, media)
+                          : async () => 0
                       resolve()
                   }
               })
@@ -147,9 +139,10 @@ export const captureGenerationInputs = (
         textFilter: { sendFilteredText: sendFilteredText, filter: [...filter] },
         tokenizer: tokenizer,
         activateLocalTokenizer: activateLocalTokenizer,
-        localConfig: copyInputs(Llama.useLlamaPreferencesStore.getState().config),
-        localModel: Llama.useLlamaModelStore.getState().model,
-        lastLocalModel: Llama.useLlamaPreferencesStore.getState().lastModel,
+        localConfig: copyInputs(useLocalPreferences.getState().config),
+        localModel: useLocalRuntime.getState().session?.model,
+        fallbackLocalModelId: useLocalPreferences.getState().fallbackModelId,
+        warnOnKVMismatch: useLocalPreferences.getState().warnOnKVMismatch,
         autoLoadLocal: !!mmkv.getBoolean(AppSettings.AutoLoadLocal),
         useModelTemplate,
         saveLocalKV: !!mmkv.getBoolean(AppSettings.SaveLocalKV),

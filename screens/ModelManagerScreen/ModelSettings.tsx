@@ -1,5 +1,5 @@
 import { getThreads } from '@vali98/react-native-cpu-info'
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Platform, ScrollView } from 'react-native'
 import { useMMKVBoolean } from 'react-native-mmkv'
@@ -15,8 +15,8 @@ import Alert from '@components/views/Alert'
 import HeaderTitle from '@components/views/HeaderTitle'
 import { AppSettings } from '@lib/constants/appSettings'
 import { useLocalModelResourceState } from '@lib/engine/generation/localResource'
-import { Llama } from '@lib/engine/Local/LlamaLocal'
-import { KV } from '@lib/engine/Local/Model'
+import { useLocalPreferences } from '@lib/engine/Local/preferences'
+import { deleteLocalSession, localSessionSize } from '@lib/engine/Local/sessions'
 import useBackendDevices from '@lib/hooks/BackendDevices'
 import { Logger } from '@lib/state/Logger'
 import { Theme } from '@lib/theme/ThemeManager'
@@ -28,10 +28,10 @@ const ModelSettings = () => {
     const { spacing } = Theme.useTheme()
     const modelLoading = useLocalModelResourceState((state) => state.operations > 0)
     const { t } = useTranslation()
-    const { config, setConfig } = Llama.useLlamaPreferencesStore(
+    const { config, setConfig } = useLocalPreferences(
         useShallow((state) => ({
             config: state.config,
-            setConfig: state.setConfiguration,
+            setConfig: state.setConfig,
         }))
     )
 
@@ -41,17 +41,10 @@ const ModelSettings = () => {
     const [autoloadLocal, setAutoloadLocal] = useMMKVBoolean(AppSettings.AutoLoadLocal)
     const [showModelInChat, setShowModelInChat] = useMMKVBoolean(AppSettings.ShowModelInChat)
 
-    const [kvSize, setKVSize] = useState(0)
+    const [kvSize, setKVSize] = useState(localSessionSize)
 
-    const getKVSize = async () => {
-        const size = await KV.getKVSize()
-        setKVSize(size)
-    }
-
-    useEffect(() => {
-        KV.getKVSize().then(setKVSize)
-    }, [])
-
+    const warnOnKVMismatch = useLocalPreferences((state) => state.warnOnKVMismatch)
+    const setWarnOnKVMismatch = useLocalPreferences((state) => state.setWarnOnKVMismatch)
     const handleDeleteKV = () => {
         Alert.alert({
             title: t('model.alert.deletekv.title'),
@@ -61,9 +54,9 @@ const ModelSettings = () => {
                 {
                     label: t('model.alert.deletekv.title'),
                     onPress: async () => {
-                        await KV.deleteKV()
+                        deleteLocalSession()
                         Logger.info(t('model.toast.deletekv'))
-                        getKVSize()
+                        setKVSize(localSessionSize())
                     },
                     type: 'warning',
                 },
@@ -170,6 +163,14 @@ const ModelSettings = () => {
                     onChangeValue={setSaveKV}
                     description={t('model.savekvdesc')}
                 />
+                {saveKV && (
+                    <ThemedSwitchRow
+                        label={t('model.warnKVMismatch')}
+                        description={t('model.warnKVMismatchDescription')}
+                        value={warnOnKVMismatch}
+                        onChangeValue={setWarnOnKVMismatch}
+                    />
+                )}
                 {saveKV && (
                     <ThemedButton
                         viewStyle={{ marginTop: 8 }}

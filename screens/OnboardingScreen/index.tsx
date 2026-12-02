@@ -11,8 +11,8 @@ import TText from '@components/text/TText'
 import { AppSettings } from '@lib/constants/appSettings'
 import { useConnectionStore } from '@lib/engine/API/connectionStore'
 import { defaultTemplates } from '@lib/engine/API/DefaultAPI'
-import { Llama } from '@lib/engine/Local/LlamaLocal'
 import { Model } from '@lib/engine/Local/Model'
+import { useLocalPreferences } from '@lib/engine/Local/preferences'
 import { useLiveQueryAsync } from '@lib/hooks/liveQuery'
 import { isConnectionReady } from '@lib/onboarding/connection'
 import { useOnboardingStore } from '@lib/onboarding/store'
@@ -44,8 +44,8 @@ const OnboardingScreen = () => {
     const addConnection = useConnectionStore((state) => state.addConnection)
     const updateConnection = useConnectionStore((state) => state.updateConnection)
     const setActiveConnection = useConnectionStore((state) => state.setActiveConnection)
-    const setLastModel = Llama.useLlamaPreferencesStore((state) => state.setLastModelLoaded)
-    const lastModel = Llama.useLlamaPreferencesStore((state) => state.lastModel)
+    const setFallbackModel = useLocalPreferences((state) => state.setFallbackModelId)
+    const fallbackModelId = useLocalPreferences((state) => state.fallbackModelId)
     const themes = Theme.useColorState()
     const system = useColorScheme()
     const [initialPersona] = useState({
@@ -132,8 +132,11 @@ const OnboardingScreen = () => {
                 } else onboarding.setConnectionId(addConnection(connection))
             }
             if (step === 3 && mode === 'local' && availableModels.length) {
-                setLastModel(
-                    availableModels.find((item) => item.id === lastModel?.id) ?? availableModels[0]
+                setFallbackModel(
+                    (
+                        availableModels.find((item) => item.id === fallbackModelId) ??
+                        availableModels[0]
+                    ).id
                 )
                 mmkv.set(AppSettings.AutoLoadLocal, true)
             }

@@ -23,6 +23,7 @@ const storageOverrides: Partial<
     [Storage.EngineData]: (value) => {
         const envelope = JSON.parse(value)
         delete envelope.state.lastModel
+        delete envelope.state.fallbackModelId
         if (envelope.state.config) envelope.state.config.devices = []
         return JSON.stringify(envelope)
     },

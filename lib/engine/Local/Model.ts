@@ -4,15 +4,11 @@ import { eq, inArray, notInArray } from 'drizzle-orm'
 import { getDocumentAsync } from 'expo-document-picker'
 import { t } from 'i18next'
 import { Platform } from 'react-native'
-import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
 
 import { db } from '@db/db'
 import { model_data, model_mmproj_links, ModelDataType } from '@db/schema'
-import { Storage } from '@lib/constants/storageKeys'
 import { CharacterLinks } from '@lib/state/characters/links'
 import { Logger } from '@lib/state/Logger'
-import { createMMKVStorage } from '@lib/storage/MMKV'
 import {
     AppDirectory,
     copyFile,
@@ -26,7 +22,10 @@ import {
 
 import { GGMLNameMap, GGMLType } from './GGML'
 
-export type ModelData = Omit<ModelDataType, 'id' | 'create_date' | 'last_modified'>
+export type ModelData = Omit<
+    ModelDataType,
+    'id' | 'create_date' | 'last_modified' | 'last_loaded_at'
+>
 export type ModelListQueryType = Awaited<ReturnType<typeof Model.getModelListQuery>>[0]
 
 const mmprojArchs = ['clip', 'llava']
@@ -298,82 +297,5 @@ export namespace Model {
     const deleteModelFile = async (name: string) => {
         if (!(await modelExists(name))) return
         return deleteFile(`${AppDirectory.ModelPath}${name}`)
-    }
-}
-
-type KvVerifyResult = {
-    match: boolean
-    matchLength: number
-    inputLength: number
-    cachedLength: number
-}
-
-type KVStateProps = {
-    kvCacheLoaded: boolean
-    kvCacheTokens: number[]
-    setKvCacheLoaded: (b: boolean) => void
-    setKvCacheTokens: (na: number[]) => void
-    verifyKVCache: (na: number[]) => KvVerifyResult
-}
-
-export namespace KV {
-    export const useKVStore = create<KVStateProps>()(
-        persist(
-            (set, get) => ({
-                kvCacheLoaded: false,
-                kvCacheTokens: [],
-                setKvCacheLoaded: (b: boolean) => {
-                    set({ kvCacheLoaded: b })
-                },
-                setKvCacheTokens: (tokens: number[]) => {
-                    set({ kvCacheTokens: tokens })
-                },
-                verifyKVCache: (tokens: number[]) => {
-                    const cachedTokens = get().kvCacheTokens
-                    let matched = 0
-                    const [a, b] =
-                        cachedTokens.length <= tokens.length
-                            ? [cachedTokens, tokens]
-                            : [tokens, cachedTokens]
-                    a.forEach((v, i) => {
-                        if (v === b[i]) matched++
-                    })
-                    return {
-                        match: matched === a.length,
-                        cachedLength: cachedTokens.length,
-                        inputLength: tokens.length,
-                        matchLength: matched,
-                    }
-                },
-            }),
-            {
-                name: Storage.KV,
-                partialize: (state) => ({
-                    kvCacheTokens: state.kvCacheTokens,
-                }),
-                storage: createMMKVStorage(),
-                version: 1,
-            }
-        )
-    )
-
-    export const sessionFile = `${AppDirectory.SessionPath}llama-session.bin`
-
-    export const getKVSize = async () => {
-        const data = fileInfo(sessionFile)
-        return data.size ?? 0
-    }
-
-    export const deleteKV = async () => {
-        deleteFile(sessionFile)
-    }
-
-    export const kvInfo = async () => {
-        const data = fileInfo(sessionFile)
-        if (!data.exists) {
-            Logger.warn('No KV Cache found')
-            return
-        }
-        Logger.info(`Size of KV cache: ${Math.floor(data.size ?? 0 * 0.000001)} MB`)
     }
 }

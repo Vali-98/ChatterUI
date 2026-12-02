@@ -16,8 +16,8 @@ import {
 } from '@lib/downloads/models'
 import { useDownloadStore } from '@lib/downloads/store'
 import { GGMLNameMap } from '@lib/engine/Local/GGML'
-import { Llama } from '@lib/engine/Local/LlamaLocal'
 import { Model, ModelListQueryType } from '@lib/engine/Local/Model'
+import { useLocalPreferences } from '@lib/engine/Local/preferences'
 import { Logger } from '@lib/state/Logger'
 import { Theme } from '@lib/theme/ThemeManager'
 import { readableFileSize, AppDirectory } from '@lib/utils/File'
@@ -29,7 +29,7 @@ const LocalSetup = ({ models }: { models: ModelListQueryType[] }) => {
     const [memory] = useState(getDeviceMemory)
     const recommendations = getRecommendedModels(memory)
     const [downloadId, setDownloadId] = useState<string>()
-    const lastModelId = Llama.useLlamaPreferencesStore((state) => state.lastModel?.id)
+    const lastModelId = useLocalPreferences((state) => state.fallbackModelId)
     const readyModel = models.find((model) => model.id === lastModelId) ?? models[0]
     const downloads = useDownloadStore((state) => state.downloads)
     const selectedDownload =

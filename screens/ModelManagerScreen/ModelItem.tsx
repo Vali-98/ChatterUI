@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import { useShallow } from 'zustand/react/shallow'
 
 import IconButton from '@components/buttons/IconButton'
 import DropdownSheet from '@components/input/DropdownSheet'
@@ -12,8 +11,9 @@ import InputSheet from '@components/views/InputSheet'
 import ListCard, { ListCardSection } from '@components/views/ListCard'
 import { ModelDataType } from '@db/schema'
 import { GGMLNameMap } from '@lib/engine/Local'
-import { Llama } from '@lib/engine/Local/LlamaLocal'
 import { Model, ModelListQueryType } from '@lib/engine/Local/Model'
+import { useLocalPreferences } from '@lib/engine/Local/preferences'
+import { localRuntime, useLocalRuntime } from '@lib/engine/Local/runtime'
 import { Logger } from '@lib/state/Logger'
 import { Theme } from '@lib/theme/ThemeManager'
 import { readableFileSize } from '@lib/utils/File'
@@ -36,19 +36,8 @@ const ModelItem: React.FC<ModelItemProps> = ({
     const { color } = Theme.useTheme()
     const [showMMPROJSelector, setShowMMPROJSelector] = useState(false)
     const [showInfo, setShowInfo] = useState(false)
-    const { loadModel, unloadModel, modelId, mmprojId } = Llama.useLlamaModelStore(
-        useShallow((state) => ({
-            loadModel: state.load,
-            unloadModel: state.unload,
-            modelId: state.model?.id,
-            mmprojId: state.mmproj?.id,
-        }))
-    )
-
-    const maybeClearLastLoaded = Llama.useLlamaPreferencesStore(
-        useShallow((state) => state.maybeClearLastLoaded)
-    )
-
+    const modelId = useLocalRuntime((state) => state.session?.model.id)
+    const mmprojId = useLocalRuntime((state) => state.session?.projector?.id)
     const editInputRef = useBottomSheetRef()
     //@ts-ignore
     const quant: string = item.quantization && GGMLNameMap[item.quantization]
@@ -71,10 +60,9 @@ const ModelItem: React.FC<ModelItemProps> = ({
                     label: t('model.alert.deletemodel.title'),
                     onPress: async () => {
                         if (modelId === item.id) {
-                            await unloadModel()
+                            await localRuntime.unload()
                         }
                         await Model.deleteModelById(item.id)
-                        maybeClearLastLoaded(item)
                     },
                     type: 'warning',
                 },
@@ -92,7 +80,7 @@ const ModelItem: React.FC<ModelItemProps> = ({
 
     const handleLoadModel = async () => {
         try {
-            await loadModel(item)
+            await localRuntime.load(item, useLocalPreferences.getState().config)
         } catch (error) {
             Logger.error(error)
         }

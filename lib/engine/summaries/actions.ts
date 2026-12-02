@@ -45,8 +45,8 @@ import {
     scheduleDeferredTask,
     type DeferredTaskHandle,
 } from '../generation/scheduler'
-import { Llama } from '../Local/LlamaLocal'
 import { buildLocalPayload } from '../Local/payload'
+import { localRuntime, useLocalRuntime, type LocalOwner } from '../Local/runtime'
 import { createReasoningParser } from '../reasoning/parser'
 import { createStopFilter } from '../stopSequenceFilter'
 
@@ -206,7 +206,8 @@ export const generateSummary = (
                     prefix,
                     signal,
                     consolidating,
-                    options.automaticMinimumTokens
+                    options.automaticMinimumTokens,
+                    { generationId: options.parentGenerationId, taskId: task.id }
                 )
             } finally {
                 unsubscribe()
@@ -230,7 +231,8 @@ const runSummary = async (
     prefix: string,
     signal: AbortSignal,
     consolidating = false,
-    minimumSourceTokens?: number
+    minimumSourceTokens: number | undefined,
+    owner: LocalOwner
 ) => {
     if (!getSummary(id)) return
     const transcript = (messages: typeof sources) =>
@@ -253,10 +255,9 @@ const runSummary = async (
     try {
         if (signal.aborted) throw new Error('Cancelled')
         if (inputs.mode === 'local') {
-            const state = Llama.useLlamaModelStore.getState()
-            if (!state.context || !state.model)
-                throw new Error('Load a local model before summarizing')
-            if (inputs.localModel && state.model.id !== inputs.localModel.id)
+            const session = useLocalRuntime.getState().session
+            if (!session) throw new Error('Load a local model before summarizing')
+            if (inputs.localModel && session.model.id !== inputs.localModel.id)
                 throw new Error('Local model changed before summarization')
             inputs.activateLocalTokenizer()
         }
@@ -319,13 +320,13 @@ const runSummary = async (
             // must not independently omit the transcript after its coverage has been saved.
             bypassContextLength: true,
         }
-        let payload: Awaited<ReturnType<typeof buildLocalPayload>> = undefined
+        let payload: Awaited<ReturnType<typeof buildLocalPayload>> | undefined
         let context: Awaited<ReturnType<typeof prepareGenerationContext>> | undefined
         while (true) {
             if (signal.aborted) throw new Error('Cancelled')
             let promptLength: number
             if (inputs.mode === 'local') {
-                payload = await buildLocalPayload(requestInputs, {
+                payload = await buildLocalPayload(requestInputs, localRuntime.requireSession(), {
                     continuing: !!prefix,
                     recordStats: false,
                 })
@@ -376,26 +377,14 @@ const runSummary = async (
             if (thinking.thinking_forced_open && thinking.thinking_end_tag)
                 parser.startReasoning(thinking.thinking_end_tag)
             const filter = createStopFilter(inputs.stopSequence)
-            const localContext = Llama.useLlamaModelStore.getState().context!
-            const stop = () => {
-                void localContext.stopCompletion().catch(Logger.stackTrace)
-            }
-            signal.addEventListener('abort', stop)
-            try {
-                if (signal.aborted) throw new Error('Cancelled')
-                await Llama.useLlamaModelStore.getState().completion(
-                    payload,
-                    (text) => receive(filter.push(text)),
-                    (_text, timings) => {
-                        reachedLimit = timings.predicted_n >= settings.maxOutputTokens
-                    },
-                    { saveKV: false }
-                )
-                receive(filter.flush())
-                successful = true
-            } finally {
-                signal.removeEventListener('abort', stop)
-            }
+            const result = await localRuntime.complete(localRuntime.requireSession(), payload, {
+                owner,
+                signal,
+                onToken: (text) => receive(filter.push(text)),
+            })
+            reachedLimit = result.timings.predicted_n >= settings.maxOutputTokens
+            receive(filter.flush())
+            successful = true
         } else {
             if (!context || !inputs.apiConfig || !inputs.apiValues)
                 throw new Error('Could not build summary prompt')

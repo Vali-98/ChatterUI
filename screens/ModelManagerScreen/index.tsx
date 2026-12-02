@@ -58,7 +58,9 @@ const ModelManagerScreen = () => {
                               numeric: true,
                               sensitivity: 'base',
                           })
-                        : a.create_date - b.create_date
+                        : sortBy === 'recent'
+                          ? (a.last_loaded_at ?? 0) - (b.last_loaded_at ?? 0)
+                          : a.create_date - b.create_date
                 return ascending ? result : -result
             }),
         [modelList, sortBy, ascending]
@@ -103,7 +105,7 @@ const ModelManagerScreen = () => {
             <CurrentModelCard importing={modelImporting} />
             <SectionList
                 style={{ flex: 1 }}
-                contentContainerStyle={{ flexGrow: 1 }}
+                contentContainerStyle={{ flexGrow: 1, rowGap: 8 }}
                 sections={sections}
                 renderItem={({ item }) => (
                     <ModelItem
@@ -172,15 +174,16 @@ const ModelManagerScreen = () => {
                                                 <ContextMenu.Button
                                                     key={option.value}
                                                     label={option.label}
-                                                    icon={
+                                                    style={
                                                         option.value === sortBy
-                                                            ? 'check'
-                                                            : undefined
+                                                            ? {
+                                                                  backgroundColor:
+                                                                      color.neutral._300,
+                                                              }
+                                                            : {}
                                                     }
-                                                    disabled={option.value === 'recent'}
                                                     onPress={() => {
-                                                        if (option.value !== 'recent')
-                                                            setSortBy(option.value)
+                                                        setSortBy(option.value)
                                                     }}
                                                 />
                                             ))}

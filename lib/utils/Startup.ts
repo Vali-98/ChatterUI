@@ -23,7 +23,7 @@ import { useTTSSettingsStore } from '@lib/tts/settingsStore'
 import { AppDirectory, deleteFile, listFiles, makeDirectory, readStringAsync } from './File'
 import { lockScreenOrientation } from './Screen'
 import { AppSettings, AppSettingsDefault } from '../constants/appSettings'
-import { Llama } from '../engine/Local/LlamaLocal'
+import { useLocalPreferences } from '../engine/Local/preferences'
 import { Characters } from '../state/characters'
 import { Chats } from '../state/chat'
 import { Logger } from '../state/Logger'
@@ -96,7 +96,7 @@ const migrateModelData_0_8_4_to_0_8_5 = () => {
         const data = JSON.parse(modelData)
         if (!data) return
         mmkv.remove(oldDef)
-        Llama.useLlamaPreferencesStore.getState().setLastModelLoaded(data)
+        useLocalPreferences.getState().setFallbackModelId(data.id)
     } catch (e) {
         Logger.error('migrateModelData_0_8_4_to_0_8_5 Failed')
         Logger.error(`${e}`)
