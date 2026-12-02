@@ -25,9 +25,6 @@ import ModelEmpty from './ModelEmpty'
 import ModelItem from './ModelItem'
 import ModelNewMenu from './ModelNewMenu'
 
-// Set false after checking the sort controls with a single installed model.
-const DEBUG_SHOW_MODEL_SORT = __DEV__
-
 const ModelManagerScreen = () => {
     const { t } = useTranslation()
     const router = useRouter()
@@ -190,7 +187,7 @@ const ModelManagerScreen = () => {
                             <TText size={20} style={{ flex: 1, fontWeight: '500' }}>
                                 {section.title}
                             </TText>
-                            {(modelList.length > 1 || DEBUG_SHOW_MODEL_SORT) && (
+                            {modelList.length > 1 && (
                                 <>
                                     <ContextMenu placement="bottom">
                                         <ContextMenu.Trigger

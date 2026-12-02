@@ -38,7 +38,6 @@ const ModelItem: React.FC<ModelItemProps> = ({
     const { t } = useTranslation()
     const styles = useStyles()
     const { color } = Theme.useTheme()
-    const [showMMPROJSelector, setShowMMPROJSelector] = useState(false)
     const [showInfo, setShowInfo] = useState(false)
     const modelId = useLocalRuntime((state) => state.session?.model.id)
     const draftId = useLocalRuntime((state) => state.session?.draft?.id)
@@ -76,8 +75,7 @@ const ModelItem: React.FC<ModelItemProps> = ({
     }
 
     const handleUnlinkMMPROJ = async () => {
-        if (item.mmprojLink) return await Model.removeMMPROJLink(item)
-        setShowMMPROJSelector(!showMMPROJSelector)
+        if (item.mmprojLink) await Model.removeMMPROJLink(item)
     }
 
     const isMMPROJ = item.model_type === 'projector' || Model.isMMPROJ(item.architecture)
@@ -148,12 +146,6 @@ const ModelItem: React.FC<ModelItemProps> = ({
                         )}
                         {showInfo && !isInvalid && (
                             <>
-                                {isInvalid && (
-                                    <View style={styles.tagContainer}>
-                                        <Text style={styles.tag}>{t('model.item.invalid')}</Text>
-                                    </View>
-                                )}
-
                                 {!isMMPROJ && (
                                     <Text style={styles.subtitle}>
                                         {t('model.item.contextlength')}: {item.context_length}
