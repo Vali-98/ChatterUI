@@ -194,7 +194,8 @@ async function complete(
     let stopping: Promise<void> | undefined
     const stop = () => {
         stopping = session.context.stopCompletion()
-        void stopping.catch(() => {}) // Awaited below after native execution settles.
+        // Some native builds return void despite the binding's Promise<void> declaration.
+        void stopping?.catch(() => {}) // Awaited below after native execution settles.
     }
     options.signal.addEventListener('abort', stop)
     try {

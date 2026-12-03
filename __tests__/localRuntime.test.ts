@@ -89,26 +89,30 @@ test('failed native initialization rejects without publishing a loaded model or 
     expect(recordModelLoaded).not.toHaveBeenCalled()
 })
 
-test('completion cancellation stops the captured native context and suppresses late tokens', async () => {
-    const native = context()
-    const loaded = session(native)
-    useLocalRuntime.setState({ session: loaded })
-    const controller = new AbortController()
-    const onToken = jest.fn()
-    native.completion.mockImplementationOnce(async (...args: unknown[]) => {
-        controller.abort()
-        const receive = args[1] as (data: { token: string }) => void
-        receive({ token: 'late output' })
-        return { text: '', timings: {} }
-    })
-    await localRuntime.complete(loaded, { prompt: 'hello' } as never, {
-        owner: {},
-        signal: controller.signal,
-        onToken,
-    })
-    expect(native.stopCompletion).toHaveBeenCalledTimes(1)
-    expect(onToken).not.toHaveBeenCalled()
-})
+test.each(['sync', 'async'])(
+    'completion cancellation handles a %s native stop and suppresses late tokens',
+    async (kind) => {
+        const native = context()
+        if (kind === 'sync') native.stopCompletion.mockReturnValueOnce(undefined as never)
+        const loaded = session(native)
+        useLocalRuntime.setState({ session: loaded })
+        const controller = new AbortController()
+        const onToken = jest.fn()
+        native.completion.mockImplementationOnce(async (...args: unknown[]) => {
+            controller.abort()
+            const receive = args[1] as (data: { token: string }) => void
+            receive({ token: 'late output' })
+            return { text: '', timings: {} }
+        })
+        await localRuntime.complete(loaded, { prompt: 'hello' } as never, {
+            owner: {},
+            signal: controller.signal,
+            onToken,
+        })
+        expect(native.stopCompletion).toHaveBeenCalledTimes(1)
+        expect(onToken).not.toHaveBeenCalled()
+    }
+)
 
 test('disabling mismatch warnings skips JS token comparison but still uses native restoration', async () => {
     const native = context()
