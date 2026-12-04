@@ -1,50 +1,49 @@
 import * as Notifications from 'expo-notifications'
 import { router } from 'expo-router'
-import { useCallback, useEffect } from 'react'
-import { AppState, Linking, Platform } from 'react-native'
+import { t } from 'i18next'
+import { useCallback, useEffect, useRef } from 'react'
+import { AppState, Linking } from 'react-native'
 import { useMMKVBoolean } from 'react-native-mmkv'
 
 import Alert from '@components/views/Alert'
-import { AppSettings } from '@lib/constants/GlobalValues'
-import { Characters } from '@lib/state/Characters'
-import { Chats } from '@lib/state/Chat'
+import { AppSettings } from '@lib/constants/appSettings'
+import { Characters } from '@lib/state/characters'
+import { Chats } from '@lib/state/chat'
 import { Logger } from '@lib/state/Logger'
+import { mmkv } from '@lib/storage/MMKV'
+
+import { ensureCompletionNotificationChannel } from './channels'
 
 export const setupNotifications = () => {
     Notifications.setNotificationHandler({
-        handleNotification: async () => ({
-            shouldPlaySound: false,
-            shouldSetBadge: false,
-            shouldShowAlert: false,
-            shouldShowBanner: false,
-            shouldShowList: false,
-        }),
+        handleNotification: async () => {
+            const background = AppState.currentState !== 'active'
+            return {
+                shouldPlaySound: background && !!mmkv.getBoolean(AppSettings.PlayNotificationSound),
+                shouldSetBadge: false,
+                shouldShowBanner: background,
+                shouldShowList: background,
+            }
+        },
     })
 }
 
 export async function registerForPushNotificationsAsync() {
-    if (Platform.OS === 'android') {
-        await Notifications.setNotificationChannelAsync('chatterUI', {
-            name: 'chatterUI',
-            importance: Notifications.AndroidImportance.DEFAULT,
-            vibrationPattern: [250, 0, 250, 250],
-            lightColor: '#7d6294',
-        })
+    await ensureCompletionNotificationChannel()
+    let permissions = await Notifications.getPermissionsAsync()
+    if (!permissions.granted && permissions.canAskAgain) {
+        permissions = await Notifications.requestPermissionsAsync()
     }
-
-    // @TODO: Figure this out
-    // const permissions = await Notifications.getPermissionsAsync()
-    let finalStatus = 'granted'
-    if (finalStatus !== 'granted') {
+    if (!permissions.granted) {
         Alert.alert({
-            title: 'Permission Required',
-            description: 'ChatterUI requires permissions to send you notifications.',
+            title: t('common.errors.permissionRequired'),
+            description: t('settings.notification.permissionDescription'),
             buttons: [
                 {
-                    label: 'Cancel',
+                    label: t('common.actions.cancel'),
                 },
                 {
-                    label: 'Open Permissions',
+                    label: t('common.actions.openSettings'),
                     onPress: () => {
                         Linking.openSettings()
                     },
@@ -58,43 +57,59 @@ export async function registerForPushNotificationsAsync() {
 }
 
 export function useAppStateNotificationObserver() {
-    const [autoLoad] = useMMKVBoolean(AppSettings.ChatOnStartup)
     const [useAuth] = useMMKVBoolean(AppSettings.LocallyAuthenticateUser)
-    const { chatId: chatActive, setId } = Chats.useChat()
-    const { setCard } = Characters.useCharacterStore()
+    const { setId } = Chats.useChat()
+    const opening = useRef(false)
+    const { setCard } = Characters.useCharacterState()
 
     const redirect = useCallback(
         async (notification: Notifications.Notification) => {
-            if (chatActive ?? autoLoad ?? useAuth) return
+            // Keep the existing app-lock restriction; an explicit tap overrides chat selection.
+            if (useAuth || opening.current) return
 
             const data = notification.request.content.data
-            const chatId = data?.chatId as number | undefined
-            const characterId = data?.characterId as number | undefined
+            const chatId = data?.chatId
+            const characterId = data?.characterId
 
-            if (chatId && characterId) {
+            if (typeof chatId === 'number' && typeof characterId === 'number') {
+                opening.current = true
                 Logger.info('Loading chat from notification')
                 try {
-                    await setId(chatId)
-                    await setCard(characterId)
-                    router.navigate('/screens/ChatScreen')
+                    if (!(await setId(chatId))) return
+                    setCard(characterId)
+                    router.navigate('/chat')
                     Notifications.clearLastNotificationResponse()
                 } catch (e) {
                     Logger.error('Failed to load chat: ' + e)
+                } finally {
+                    opening.current = false
                 }
             }
         },
-        [chatActive, autoLoad, useAuth, setId, setCard]
+        [useAuth, setId, setCard]
     )
 
     useEffect(() => {
+        const responseListener = Notifications.addNotificationResponseReceivedListener(
+            (response) => void redirect(response.notification)
+        )
         const listener = AppState.addEventListener('change', async (nextState) => {
             if (nextState !== 'active') return
 
             const response = Notifications.getLastNotificationResponse()
             if (!response?.notification) {
-                if ((await Notifications.getPresentedNotificationsAsync()).length > 0) {
-                    await Notifications.dismissAllNotificationsAsync()
-                }
+                const presented = await Notifications.getPresentedNotificationsAsync()
+                await Promise.all(
+                    presented
+                        .filter(
+                            (notification) =>
+                                typeof notification.request.content.data?.chatId === 'number' &&
+                                typeof notification.request.content.data?.characterId === 'number'
+                        )
+                        .map((notification) =>
+                            Notifications.dismissNotificationAsync(notification.request.identifier)
+                        )
+                )
                 return
             }
 
@@ -103,6 +118,7 @@ export function useAppStateNotificationObserver() {
 
         return () => {
             listener.remove()
+            responseListener.remove()
         }
     }, [redirect])
 }

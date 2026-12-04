@@ -1,12 +1,15 @@
 import { drizzle } from 'drizzle-orm/expo-sqlite'
-import { bundledExtensions, openDatabaseSync } from 'expo-sqlite'
+import { openDatabaseSync } from 'expo-sqlite'
+// enforce order - instance should be loaded first from recovery before db
+import '@lib/storage/MMKV'
 
 import * as schema from './schema'
 
-//deleteDatabaseAsync('db.db')
 export const sqliteDB = openDatabaseSync('db.db', { enableChangeListener: true })
-const extension = bundledExtensions['sqlite-vec']
-if (extension) sqliteDB.loadExtensionAsync(extension?.libPath, extension?.entryPoint)
+
+sqliteDB.execSync(`
+    PRAGMA foreign_keys = ON;
+`)
 export const db = drizzle(sqliteDB, { schema })
 
 export type TableNames = {
@@ -14,5 +17,3 @@ export type TableNames = {
         ? TName & string
         : never
 }[keyof typeof schema]
-
-sqliteDB.execAsync('PRAGMA foreign_keys = ON;')

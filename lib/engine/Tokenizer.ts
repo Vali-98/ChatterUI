@@ -1,12 +1,14 @@
 import { initLlama, LlamaContext } from 'cui-llama.rn'
 import { Asset } from 'expo-asset'
+import { useCallback } from 'react'
 import { create } from 'zustand'
 
+import { tokenizerFilename } from '@lib/constants/directories'
 import { useAppModeStore } from '@lib/state/AppMode'
 import { Logger } from '@lib/state/Logger'
 import { AppDirectory, copyFile, fileExists } from '@lib/utils/File'
 
-import { Llama } from './Local/LlamaLocal'
+import { countLocalTokens, useLocalRuntime } from './Local/runtime'
 
 type TokenizerState = {
     model?: LlamaContext
@@ -15,7 +17,7 @@ type TokenizerState = {
     loadModel: () => Promise<void>
 }
 
-const tokenizerModelDir = `${AppDirectory.Assets}llama3tokenizer.gguf`
+const tokenizerModelDir = `${AppDirectory.Assets}${tokenizerFilename}`
 
 export namespace Tokenizer {
     export const useTokenizerState = create<TokenizerState>()((set, get) => ({
@@ -56,20 +58,31 @@ export namespace Tokenizer {
         Logger.info('Importing Tokenizer')
         const [asset] = await Asset.loadAsync(require('./../../assets/models/llama3tokenizer.gguf'))
         await asset.downloadAsync()
-        if (asset.localUri) copyFile({ from: asset.localUri, to: tokenizerModelDir })
-        else throw new Error('Failed to import asset')
+        if (!asset.localUri) throw new Error('Failed to import asset')
+        const copied = await copyFile({ from: asset.localUri, to: tokenizerModelDir })
+        if (!copied) throw new Error('Failed to copy tokenizer asset')
     }
 
     export const getTokenizer = () => {
         return useAppModeStore.getState().appMode === 'local'
-            ? Llama.useLlamaModelStore.getState().tokenLength
+            ? localTokenCount
             : Tokenizer.useTokenizerState.getState().getTokenCount
     }
 
     export const useTokenizer = () => {
         const defaultTokenizer = useTokenizerState((state) => state.getTokenCount)
-        const llamaTokenizer = Llama.useLlamaModelStore((state) => state.tokenLength)
+        const session = useLocalRuntime((state) => state.session)
+        const llamaTokenizer = useCallback(
+            async (text: string, media: string[] = []) =>
+                session ? countLocalTokens(session, text, media) : 0,
+            [session]
+        )
         const appMode = useAppModeStore((state) => state.appMode)
         return appMode === 'local' ? llamaTokenizer : defaultTokenizer
     }
+}
+
+async function localTokenCount(text: string, media: string[] = []) {
+    const session = useLocalRuntime.getState().session
+    return session ? countLocalTokens(session, text, media) : 0
 }

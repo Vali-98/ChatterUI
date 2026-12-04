@@ -5,6 +5,7 @@ import { KeyboardProvider } from 'react-native-keyboard-controller'
 import { ReducedMotionConfig, ReduceMotion } from 'react-native-reanimated'
 
 import { AlertProvider } from '@components/views/Alert'
+import PlaybackPlayer from '@components/views/PlaybackPlayer'
 import { PortalHost } from '@components/views/Portal'
 import { useAppStateNotificationObserver } from '@lib/notifications/Notifications'
 import { Theme } from '@lib/theme/ThemeManager'
@@ -21,6 +22,12 @@ const Layout = () => {
     useAppStateNotificationObserver()
     return (
         <GestureHandlerRootView style={{ flex: 1 }}>
+            {/**
+             * `Transition Animation Scale` dev settings causes react-native-reanimated transitions to break
+             * when set to `off`. <ReducedMotionConfig /> allows us to ignore this setting.
+             *
+             * Refer to https://github.com/Vali-98/ChatterUI/issues/650
+             */}
             <ReducedMotionConfig mode={ReduceMotion.Never} />
             <KeyboardProvider>
                 <AlertProvider />
@@ -33,10 +40,11 @@ const Layout = () => {
                         contentStyle: { backgroundColor: color.neutral._100 },
                         headerShadowVisible: false,
                         headerTitleAlign: 'center',
-                        statusBarStyle: 'auto',
+                        statusBarStyle: color.mode === 'dark' ? 'light' : 'dark',
                     }}>
                     <Stack.Screen name="index" options={{ animation: 'fade' }} />
                 </Stack>
+                <PlaybackPlayer />
                 <PortalHost />
             </KeyboardProvider>
         </GestureHandlerRootView>

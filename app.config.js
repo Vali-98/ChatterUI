@@ -1,11 +1,12 @@
 const IS_DEV = process.env.APP_VARIANT === 'development'
+const DISTRIBUTION = process.env.EXPO_PUBLIC_DISTRIBUTION === 'googlePlay' ? 'googlePlay' : 'direct'
 
 module.exports = {
     expo: {
         name: IS_DEV ? 'ChatterUI (DEV)' : 'ChatterUI',
         newArchEnabled: true,
         slug: 'ChatterUI',
-        version: '0.10.1',
+        version: '0.11.0-beta2',
         orientation: 'default',
         icon: './assets/images/icon.png',
         scheme: 'chatterui',
@@ -30,6 +31,8 @@ module.exports = {
             },
             package: IS_DEV ? 'com.Vali98.ChatterUIDev' : 'com.Vali98.ChatterUI',
             userInterfaceStyle: 'dark',
+            blockedPermissions:
+                DISTRIBUTION === 'googlePlay' ? ['android.permission.SYSTEM_ALERT_WINDOW'] : [],
             permissions: [
                 'android.permission.FOREGROUND_SERVICE',
                 'android.permission.WAKE_LOCK',
@@ -54,7 +57,7 @@ module.exports = {
                     android: {
                         largeHeap: true,
                         usesCleartextTraffic: true,
-                        enableProguardInReleaseBuilds: true,
+                        enableMinifyInReleaseBuilds: true,
                         enableShrinkResourcesInReleaseBuilds: true,
                         useLegacyPackaging: true,
                         extraProguardRules: '-keep class com.rnllama.** { *; }',
@@ -88,7 +91,7 @@ module.exports = {
                     cameraPermission: 'Allow ChatterUI to access your camera',
                 },
             ],
-            ['expo-sqlite', { withSQLiteVecExtension: true }],
+            ['expo-sqlite', { withSQLiteVecExtension: false }],
             [
                 'expo-image-picker',
                 {
@@ -103,10 +106,19 @@ module.exports = {
                     },
                 },
             ],
+            [
+                'expo-audio',
+                {
+                    enableBackgroundPlayback: true,
+                    recordAudioAndroid: true,
+                    microphonePermission: 'Allow ChatterUI to access your microphone',
+                },
+            ],
             'expo-localization',
             'expo-router',
             'expo-font',
             'expo-image',
+            'expo-sharing',
             './expo-build-plugins/bgactions.plugin.js',
             './expo-build-plugins/usercert.plugin.js',
             './expo-build-plugins/rnllama.plugin.js',
@@ -124,6 +136,7 @@ module.exports = {
             reactCompiler: true,
         },
         extra: {
+            distribution: DISTRIBUTION,
             router: {
                 origin: false,
             },

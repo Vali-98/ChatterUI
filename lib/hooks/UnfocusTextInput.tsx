@@ -1,9 +1,14 @@
 import { useEffect, useRef } from 'react'
-import { Keyboard, TextInput } from 'react-native'
+import { Keyboard, type TextInputInstance } from 'react-native'
 
-export const useUnfocusTextInput = () => {
-    const ref = useRef<TextInput>(null)
+export const useUnfocusTextInput = <
+    T extends Pick<TextInputInstance, 'isFocused' | 'blur'> = TextInputInstance,
+>(
+    enabled = true
+) => {
+    const ref = useRef<T>(null)
     useEffect(() => {
+        if (!enabled) return
         const subscription = Keyboard.addListener('keyboardDidHide', () => {
             if (ref.current?.isFocused()) {
                 ref.current.blur()
@@ -12,6 +17,6 @@ export const useUnfocusTextInput = () => {
         return () => {
             subscription.remove()
         }
-    }, [ref])
+    }, [enabled, ref])
     return ref
 }

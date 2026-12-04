@@ -1,0 +1,12 @@
+{
+    "navigation.about": "Tentang",
+    "navigation.api": "API",
+    "navigation.dataSources": "Sumber Data",
+    "navigation.formatting": "Pemformatan",
+    "navigation.logs": "Log",
+    "navigation.lorebooks": "Lorebooks",
+    "navigation.models": "Model",
+    "navigation.sampler": "Sampler",
+    "navigation.settings": "Pengaturan",
+    "navigation.tts": "TTS"
+}

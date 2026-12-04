@@ -23,6 +23,15 @@ import m0018 from './0018_nice_loki.sql';
 import m0019 from './0019_youthful_captain_cross.sql';
 import m0020 from './0020_amusing_plazm.sql';
 import m0021 from './0021_productive_nebula.sql';
+import m0022 from './0022_connection_ids.sql';
+import m0023 from './0023_sampler_ids.sql';
+import m0024 from './0024_swipe_reasoning.sql';
+import m0025 from './0025_chat_summaries.sql';
+import m0026 from './0026_summary_draft_attempts.sql';
+import m0027 from './0027_summary_errors.sql';
+import m0028 from './0028_summary_consolidation.sql';
+import m0029 from './0029_model_last_loaded.sql';
+import m0030 from './0030_model_speculation.sql';
 
   export default {
     journal,
@@ -48,7 +57,16 @@ m0017,
 m0018,
 m0019,
 m0020,
-m0021
+m0021,
+m0022,
+m0023,
+m0024,
+m0025,
+m0026,
+m0027,
+m0028,
+m0029,
+m0030
     }
   }
   

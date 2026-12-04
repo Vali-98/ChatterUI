@@ -4,13 +4,7 @@ import { Directory, File, FileMode, Paths } from 'expo-file-system'
 
 import { Logger } from '../state/Logger'
 
-export const AppDirectory = {
-    ModelPath: `${Paths.document.uri}models/`,
-    SessionPath: `${Paths.document.uri}session/`,
-    CharacterPath: `${Paths.document.uri}characters/`,
-    Assets: `${Paths.document.uri}appAssets/`,
-    Attachments: `${Paths.document.uri}attachments/`,
-}
+export { AppDirectory } from '../constants/directories'
 
 export namespace FileUtils {
     export const getDocumentDir = (dir: string) => {
@@ -32,7 +26,7 @@ export namespace FileUtils {
         filename: string,
         encoding: 'base64' | `utf8`
     ) => {
-        new File(Paths.cache, filename).write(data, { encoding })
+        await new File(Paths.cache, filename).write(data, { encoding })
         await localDownload((Paths.cache.uri + filename).replace('file://', '')).catch((e) =>
             Logger.error('Failed to download: ' + e)
         )
@@ -50,7 +44,7 @@ export namespace FileUtils {
         }, params)
     }
 
-    export const pickJSON = async (params: { type?: string } = {}): Promise<PickerResult> => {
+    export const pickJSON = async (params: { type?: string } = {}): Promise<JSONPickerResult> => {
         const result = await pickText(params)
         if (!result.success) return result
         try {
@@ -83,7 +77,7 @@ export const saveStringToDownload = async (
     filename: string,
     encoding: 'base64' | `utf8`
 ) => {
-    new File(Paths.cache, filename).write(data, { encoding })
+    await new File(Paths.cache, filename).write(data, { encoding })
     await localDownload((Paths.cache.uri + filename).replace('file://', '')).catch((e) =>
         Logger.error('Failed to download: ' + e)
     )
@@ -92,42 +86,6 @@ export const saveStringToDownload = async (
 type PickerResult = { success: false } | { success: true; data: string }
 
 type JSONPickerResult = { success: false } | { success: true; data: any }
-
-/**@deprecated */
-export const pickJSONDocument = async (): Promise<JSONPickerResult> => {
-    const result = await pickStringDocument({ type: 'application/json' })
-    if (!result.success) return result
-    try {
-        const jsonData = JSON.parse(result.data)
-        return { success: true, data: jsonData }
-    } catch {
-        return { success: false }
-    }
-}
-
-/**@deprecated */
-export const pickStringDocument = async ({
-    encoding = 'utf8',
-    type = '*/*',
-}: {
-    encoding?: 'utf8' | 'base64'
-    type?: string
-} = {}): Promise<PickerResult> => {
-    const result = await getDocumentAsync({ type: type })
-    if (result.canceled) {
-        return { success: false }
-    }
-    const uri = result.assets[0].uri
-    const file = new File(uri)
-    let data = ''
-    if (encoding === 'utf8') data = await file.text()
-    else data = await file.base64()
-
-    if (!data) {
-        return { success: false }
-    }
-    return { success: true, data: data }
-}
 
 const gb = 1000 ** 3
 const mb = 1000 ** 2
@@ -168,7 +126,7 @@ export const directoryExists = (path: string) => {
 
 export const copyFile = async ({ from, to }: { from: string; to: string }) => {
     try {
-        new File(from).copy(new File(to))
+        await new File(from).copy(new File(to))
         return true
     } catch (e) {
         Logger.error('Failed to copy: ' + e)
@@ -208,13 +166,18 @@ export const makeDirectory = async (path: string) => {
 }
 
 export const readFileMagic = (path: string) => {
-    const magicBytes = new File(path).open(FileMode.ReadOnly).readBytes(4)
-    const magic = String.fromCharCode(...magicBytes)
-    const hex = Array.from(magic, (b) => `0x${b.toString().padStart(2, '0').toUpperCase()}`).join(
-        ' '
-    )
-
-    return { hex, magic }
+    const handle = new File(path).open(FileMode.ReadOnly)
+    try {
+        const bytes = handle.readBytesSync(4)
+        const magic = String.fromCharCode(...bytes)
+        const hex = Array.from(
+            bytes,
+            (byte) => `0x${byte.toString(16).padStart(2, '0').toUpperCase()}`
+        ).join(' ')
+        return { hex, magic }
+    } finally {
+        handle.close()
+    }
 }
 
 export const printFileMagic = (path: string) => {

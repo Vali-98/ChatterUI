@@ -1,0 +1,12 @@
+{
+    "navigation.about": "О приложении",
+    "navigation.api": "API",
+    "navigation.dataSources": "Источники данных",
+    "navigation.formatting": "Форматирование",
+    "navigation.logs": "Логи",
+    "navigation.lorebooks": "учебники",
+    "navigation.models": "Модели",
+    "navigation.sampler": "Семплер",
+    "navigation.settings": "Настройки",
+    "navigation.tts": "TTS"
+}

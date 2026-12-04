@@ -1,0 +1,30 @@
+import { View } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
+
+import Drawer from '@components/views/Drawer'
+
+import CharacterList from './CharacterList'
+import SettingsDrawer from '../../components/views/SettingsDrawer'
+
+const CharacterListScreen = () => {
+    return (
+        <Drawer.Gesture
+            config={[
+                { drawerID: Drawer.ID.SETTINGS, openDirection: 'right', closeDirection: 'left' },
+            ]}>
+            <SafeAreaView
+                edges={['bottom']}
+                style={{
+                    flex: 1,
+                    flexDirection: 'row',
+                }}>
+                <View style={{ flex: 1 }}>
+                    <CharacterList />
+                </View>
+                <SettingsDrawer />
+            </SafeAreaView>
+        </Drawer.Gesture>
+    )
+}
+
+export default CharacterListScreen

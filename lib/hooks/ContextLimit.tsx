@@ -1,16 +1,16 @@
 import { SamplerID } from '@lib/constants/SamplerData'
 import { APIConfiguration, APIValues } from '@lib/engine/API/APIBuilder.types'
-import { APIManager } from '@lib/engine/API/APIManagerState'
-import { Llama } from '@lib/engine/Local/LlamaLocal'
+import { useActiveConnectionTemplate } from '@lib/engine/API/connectionStore'
+import { useLocalPreferences } from '@lib/engine/Local/preferences'
 import { useAppMode } from '@lib/state/AppMode'
-import { SamplersManager } from '@lib/state/SamplerState'
+import { useCurrentSampler } from '@lib/state/samplerStore'
 
 export const useContextLimit = (): number => {
     const { appMode } = useAppMode()
-    const localLimit = Llama.useLlamaPreferencesStore((state) => state.config.context_length)
-    const sampler = SamplersManager.useCurrentSampler()
+    const localLimit = useLocalPreferences((state) => state.config.context_length)
+    const sampler = useCurrentSampler()
     const samplerLimit = sampler?.data?.[SamplerID.CONTEXT_LENGTH] ?? 4096
-    const { apiValue, apiConfig } = APIManager.useActiveValueTemplate()
+    const { apiValue, apiConfig } = useActiveConnectionTemplate()
 
     if (appMode === 'local') return localLimit
     if (apiConfig?.model.useModelContextLength && apiConfig && apiValue) {

@@ -4,8 +4,8 @@ import { persist } from 'zustand/middleware'
 import { useShallow } from 'zustand/react/shallow'
 
 import Alert from '@components/views/Alert'
-import { Llama } from '@lib/engine/Local/LlamaLocal'
-import { Storage } from '@lib/enums/Storage'
+import { Storage } from '@lib/constants/storageKeys'
+import { localRuntime, useLocalRuntime } from '@lib/engine/Local/runtime'
 import { createMMKVStorage } from '@lib/storage/MMKV'
 
 type AppMode = 'local' | 'remote'
@@ -39,7 +39,7 @@ export const useAppMode = () => {
             setAppMode: state.setAppMode,
         }))
     )
-    const { context, unload } = Llama.useLlamaModelStore()
+    const context = useLocalRuntime((state) => state.session?.context)
 
     const setAppMode = useCallback(
         (mode: AppMode) => {
@@ -60,7 +60,7 @@ export const useAppMode = () => {
                         {
                             label: 'Unload',
                             onPress: async () => {
-                                await unload()
+                                await localRuntime.unload()
                                 setAppModeInternal(mode)
                             },
                         },
@@ -70,7 +70,7 @@ export const useAppMode = () => {
                 setAppModeInternal(mode)
             }
         },
-        [context, setAppModeInternal, unload]
+        [context, setAppModeInternal]
     )
 
     return { appMode, setAppMode }

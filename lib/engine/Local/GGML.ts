@@ -5,8 +5,8 @@ export enum GGMLType {
     LLAMA_FTYPE_MOSTLY_Q4_0 = 2,
     LLAMA_FTYPE_MOSTLY_Q4_1 = 3,
     // LLAMA_FTYPE_MOSTLY_Q4_1_SOME_F16 = 4,
-    // LLAMA_FTYPE_MOSTLY_Q4_2       = 5,
-    // LLAMA_FTYPE_MOSTLY_Q4_3       = 6,
+    // LLAMA_FTYPE_MOSTLY_Q4_2 = 5,
+    // LLAMA_FTYPE_MOSTLY_Q4_3 = 6,
     LLAMA_FTYPE_MOSTLY_Q8_0 = 7,
     LLAMA_FTYPE_MOSTLY_Q5_0 = 8,
     LLAMA_FTYPE_MOSTLY_Q5_1 = 9,
@@ -38,9 +38,15 @@ export enum GGMLType {
     LLAMA_FTYPE_MOSTLY_Q4_0_8_8 = 35,
     LLAMA_FTYPE_MOSTLY_TQ1_0 = 36,
     LLAMA_FTYPE_MOSTLY_TQ2_0 = 37,
+    LLAMA_FTYPE_MOSTLY_MXFP4_MOE = 38,
+    LLAMA_FTYPE_MOSTLY_NVFP4 = 39,
+    LLAMA_FTYPE_MOSTLY_Q1_0 = 40,
+    LLAMA_FTYPE_MOSTLY_Q2_0 = 41,
+    LLAMA_FTYPE_MOSTLY_F8_E4M3 = 42,
+    LLAMA_FTYPE_GUESSED = 1024,
 }
 
-export const GGMLNameMap = {
+export const GGMLNameMap: Record<GGMLType, string> = {
     [GGMLType.UNKNOWN]: 'N/A',
     [GGMLType.LLAMA_FTYPE_ALL_F32]: 'F32',
     [GGMLType.LLAMA_FTYPE_MOSTLY_F16]: 'F16',
@@ -77,12 +83,28 @@ export const GGMLNameMap = {
     [GGMLType.LLAMA_FTYPE_MOSTLY_Q4_0_8_8]: 'Q4_0_8_8',
     [GGMLType.LLAMA_FTYPE_MOSTLY_TQ1_0]: 'TQ1_0',
     [GGMLType.LLAMA_FTYPE_MOSTLY_TQ2_0]: 'TQ2_0',
+    [GGMLType.LLAMA_FTYPE_MOSTLY_MXFP4_MOE]: 'MXFP4_MOE',
+    [GGMLType.LLAMA_FTYPE_MOSTLY_NVFP4]: 'NVFP4',
+    [GGMLType.LLAMA_FTYPE_MOSTLY_Q1_0]: 'Q1_0',
+    [GGMLType.LLAMA_FTYPE_MOSTLY_Q2_0]: 'Q2_0',
+    [GGMLType.LLAMA_FTYPE_MOSTLY_F8_E4M3]: 'F8_E4M3',
+    [GGMLType.LLAMA_FTYPE_GUESSED]: 'GUESSED',
 }
 
-export const checkGGMLDeprecated = (type: number) => {
+export const checkGGMLDeprecated = (type: number): boolean => {
     return (
         type === GGMLType.LLAMA_FTYPE_MOSTLY_Q4_0_4_4 ||
         type === GGMLType.LLAMA_FTYPE_MOSTLY_Q4_0_4_8 ||
         type === GGMLType.LLAMA_FTYPE_MOSTLY_Q4_0_8_8
     )
+}
+
+// Filename hints are used when GGUF metadata does not declare a sidecar role.
+export function fileSidecar(name: string): 'mmproj' | 'mtp' | undefined {
+    const prefix = name
+        .split('/')
+        .pop()
+        ?.match(/^(mmproj|mtp)-.*\.gguf$/i)?.[1]
+        .toLowerCase()
+    return prefix === 'mmproj' || prefix === 'mtp' ? prefix : undefined
 }
