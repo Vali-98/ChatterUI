@@ -354,6 +354,7 @@ module.exports = {
             'key',
             'id',
             'displayName',
+            'value',
         ],
     },
     'class-properties': {

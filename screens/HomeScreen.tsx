@@ -10,7 +10,7 @@ import ThemedButton from '@components/buttons/ThemedButton'
 import HeaderTitle from '@components/views/HeaderTitle'
 import { db } from '@db/db'
 import useLocalAuth from '@lib/hooks/LocalAuth'
-import { prepareOnboarding, useOnboardingStore } from '@lib/onboarding/store'
+import { OnboardingStep, prepareOnboarding, useOnboardingStore } from '@lib/onboarding/store'
 import { Theme } from '@lib/theme/ThemeManager'
 import { loadChatOnInit, startupApp, useTextIntentFocus } from '@lib/utils/Startup'
 import CharacterList from '@screens/CharacterListScreen'
@@ -38,7 +38,12 @@ const useStartupRoutine = () => {
     useEffect(() => {
         if (!ready) return
         // Welcome hides the native splash only after its matching black overlay is painted.
-        if (authorized && onboardingStatus === 'inProgress' && onboardingStep === 0) return
+        if (
+            authorized &&
+            onboardingStatus === 'inProgress' &&
+            onboardingStep === OnboardingStep.Welcome
+        )
+            return
         void SplashScreen.hideAsync()
     }, [ready, authorized, onboardingStatus, onboardingStep])
 

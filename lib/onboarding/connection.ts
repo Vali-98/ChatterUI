@@ -1,5 +1,7 @@
 import { APIConfiguration, APIValues } from '@lib/engine/API/APIBuilder.types'
 
+export type ConnectionDraft = APIValues & { friendlyName: string }
+
 export const requiresConnectionKey = (template: APIConfiguration) =>
     template.features.useKey && template.features.keyRequired === true
 

@@ -48,7 +48,7 @@ const WelcomeIntro = ({
     useEffect(() => {
         if (!imageLoaded) return
         let mounted = true
-        void SplashScreen.hideAsync().then(() => {
+        SplashScreen.hideAsync().then(() => {
             if (mounted) setSplashHidden(true)
         })
         return () => {
@@ -183,7 +183,7 @@ const WelcomeIntro = ({
                         iconStyle,
                     ]}>
                     <Animated.Image
-                        source={require('../../assets/images/adaptive-icon.png')}
+                        source={require('../../../assets/images/adaptive-icon.png')}
                         onLoad={() => setImageLoaded(true)}
                         style={[{ position: 'absolute' }, artworkStyle]}
                     />
