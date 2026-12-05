@@ -13,9 +13,8 @@ import migrations from '@db/migrations/migrations'
 import { stopAudio } from '@lib/audio/player'
 import { useAudioState } from '@lib/audio/state'
 import { useDownloadStore } from '@lib/downloads/store'
-import { useDeferredTaskState, isDeferredTaskActive } from '@lib/engine/generation/deferredState'
-import { useLocalModelResourceState } from '@lib/engine/generation/localResource'
-import { useGenerationState, isActiveGeneration } from '@lib/engine/generation/state'
+import { useGenerationQueue } from '@lib/engine/generation/store'
+import { useLocalModelResourceState } from '@lib/engine/Local/operations'
 import { useCharacterImportState } from '@lib/state/characters/importState'
 import { mmkv } from '@lib/storage/MMKV'
 import { stopTTS } from '@lib/tts/player'
@@ -33,8 +32,7 @@ const nativePath = (uri: string) => decodeURIComponent(uri.replace(/^file:\/\//,
 let busy = false
 const assertIdle = () => {
     if (
-        Object.values(useGenerationState.getState().generations).some(isActiveGeneration) ||
-        Object.values(useDeferredTaskState.getState().tasks).some(isDeferredTaskActive) ||
+        Object.keys(useGenerationQueue.getState().generations).length > 0 ||
         useLocalModelResourceState.getState().operations ||
         useCharacterImportState.getState().isImporting ||
         useAudioState.getState().recording ||

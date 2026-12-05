@@ -12,8 +12,8 @@ import { Chats } from '@lib/state/chat'
 import { Logger } from '@lib/state/Logger'
 import { Theme } from '@lib/theme/ThemeManager'
 import { jumpToTTSSource } from '@lib/tts/actions'
-import { observeGenerationTTS } from '@lib/tts/generationBridge'
 import { replayTTS, setTTSChatVisible, stopTTS } from '@lib/tts/player'
+import { observeTTSSettings } from '@lib/tts/settingsObserver'
 import { useTTSState } from '@lib/tts/state'
 
 import PlaybackOverlay from './PlaybackOverlay'
@@ -42,7 +42,7 @@ const PlaybackPlayer = () => {
         setAudioChatScope(isChat ? chatId : undefined)
     }, [isChat, chatId])
     useEffect(() => {
-        const unsubscribeTTS = observeGenerationTTS()
+        const unsubscribeTTS = observeTTSSettings()
         const unsubscribeAudio = observeAudioPlayback()
         return () => {
             unsubscribeTTS()

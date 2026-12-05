@@ -39,60 +39,6 @@ export const usableSummariesBefore = (cutoff: number | undefined, summaries: Cha
     return selected.sort((a, b) => a.start_entry_id - b.start_entry_id)
 }
 
-export const summarizeHistory = (
-    messages: ChatMessage[],
-    summaries: ChatSummary[],
-    cutoff = summaryCutoff(messages)
-): ChatMessage[] => {
-    const selected = usableSummariesBefore(cutoff, summaries)
-    if (!selected.length) return messages
-    const result: ChatMessage[] = []
-    let index = 0
-    const append = (summary: ChatSummary) =>
-        result.push(
-            summaryMessage(
-                -10_000 - summary.id,
-                `[Summary of earlier conversation]\n${summary.content}`
-            )
-        )
-    for (const message of messages) {
-        while (index < selected.length && selected[index].end_entry_id < message.id)
-            append(selected[index++])
-        const summary = selected[index]
-        if (summary && message.id >= summary.start_entry_id && message.id <= summary.end_entry_id) {
-            // Emit at the end of its range, even when some covered entries were deleted.
-            continue
-        }
-        result.push(message)
-    }
-    while (index < selected.length) append(selected[index++])
-    return result
-}
-
-export const summaryMessage = (id: number, text: string, isUser = true): ChatMessage => ({
-    id: id,
-    chat_id: -1,
-    name: '',
-    is_user: isUser,
-    order: 0,
-    swipe_id: 0,
-    attachments: [],
-    swipes: [
-        {
-            id: id,
-            entry_id: id,
-            swipe: text,
-            active: true,
-            send_date: new Date(),
-            gen_started: new Date(),
-            gen_finished: new Date(),
-            timings: null,
-            token_length: null,
-            reset_length: null,
-        },
-    ],
-})
-
 export const selectSummarySources = (
     messages: ChatMessage[],
     summaries: ChatSummary[],

@@ -1,15 +1,5 @@
-import { createReasoningParser, splitReasoning } from '../lib/engine/reasoning/parser'
 import { thinkTags } from '../lib/constants/thinkTags'
-import {
-    appendGeneration,
-    enableGenerationInlineReasoning,
-    createGeneration,
-    flushGenerationContent,
-    primeGenerationReasoning,
-    removeGenerationOutput,
-    updateGeneration,
-    useGenerationState,
-} from '../lib/engine/generation/state'
+import { createReasoningParser, splitReasoning } from '../lib/engine/reasoning/parser'
 
 test.each([
     ['<think>private</think>Answer', 'Answer', 'private'],
@@ -49,58 +39,6 @@ test.each(thinkTags)('reasoning tags survive every stream boundary: $close', (ta
     }
 })
 
-test('native and inline output accumulate in separate generation fields, including cancelled fragments', () => {
-    const generation = createGeneration({
-        chatId: 101,
-        swipeId: 101,
-        mode: 'remote',
-        text: 'Prefix',
-    })
-    enableGenerationInlineReasoning(generation.id)
-    appendGeneration(generation.id, 'Native reasoning', 'reasoning')
-    appendGeneration(generation.id, '<thi')
-    appendGeneration(generation.id, 'nk>Inline reasoning</think>Answer')
-    flushGenerationContent(generation.id)
-    expect(useGenerationState.getState().generations[generation.id]).toMatchObject({
-        text: 'PrefixAnswer',
-        reasoning: 'Native reasoningInline reasoning',
-        receivedOutput: true,
-    })
-    removeGenerationOutput(generation.id)
-})
-
-test('forced-open local reasoning and an incomplete closing tag are saved as reasoning', () => {
-    const generation = createGeneration({ chatId: 102, swipeId: 102, mode: 'local', text: '' })
-    primeGenerationReasoning(generation.id, '</think>')
-    expect(useGenerationState.getState().generations[generation.id].receivedOutput).toBe(false)
-    appendGeneration(generation.id, 'Partial thought</thi')
-    flushGenerationContent(generation.id)
-    expect(useGenerationState.getState().generations[generation.id]).toMatchObject({
-        text: '',
-        reasoning: 'Partial thought</thi',
-        receivedOutput: true,
-    })
-    removeGenerationOutput(generation.id)
-})
-
-test('saving seals the output and pending syntax alone does not replace an original swipe', () => {
-    const generation = createGeneration({ chatId: 103, swipeId: 103, mode: 'remote', text: '' })
-    enableGenerationInlineReasoning(generation.id)
-    appendGeneration(generation.id, '<think>')
-    expect(useGenerationState.getState().generations[generation.id].receivedOutput).toBe(false)
-    appendGeneration(generation.id, 'Private')
-    flushGenerationContent(generation.id)
-    expect(useGenerationState.getState().generations[generation.id]).toMatchObject({
-        text: '',
-        reasoning: 'Private',
-        receivedOutput: true,
-    })
-    updateGeneration(generation.id, { status: 'saving' })
-    appendGeneration(generation.id, 'Late callback', 'reasoning')
-    expect(useGenerationState.getState().generations[generation.id].reasoning).toBe('Private')
-    removeGenerationOutput(generation.id)
-})
-
 test.each([
     'Example:\n```xml\n<think>sample</think>\n```',
     'Use `<think>sample</think>` literally.',
@@ -128,19 +66,11 @@ test.each([
     expect(parts.map((part) => part.reasoning).join('')).toBe('')
 })
 
-test('raw parsing resumes after code, while structured answer text bypasses it entirely', () => {
+test('raw parsing resumes after code', () => {
     expect(splitReasoning('`<think>literal</think>`<think>Real thought</think>Answer')).toEqual({
         text: '`<think>literal</think>`Answer',
         reasoning: 'Real thought',
     })
-    const generation = createGeneration({ chatId: 105, swipeId: 105, mode: 'remote', text: '' })
-    appendGeneration(generation.id, '<think>Literal native answer text</think>')
-    appendGeneration(generation.id, 'Actual native reasoning', 'reasoning')
-    expect(useGenerationState.getState().generations[generation.id]).toMatchObject({
-        text: '<think>Literal native answer text</think>',
-        reasoning: 'Actual native reasoning',
-    })
-    removeGenerationOutput(generation.id)
 })
 
 test('an unmatched backtick in indented code does not hide later reasoning blocks', () => {

@@ -1,8 +1,7 @@
 import { fetch as streamFetch } from 'expo/fetch'
 import { TextEncoder, TextDecoder } from 'util'
 
-import { APIBuilderParams, buildAndSendRequest } from '../lib/engine/API/APIBuilder'
-import { buildContext } from '../lib/engine/API/ContextBuilder'
+import { APIRequestParams, executeRequest } from '../lib/engine/API/APIBuilder'
 import { defaultTemplates } from '../lib/engine/API/DefaultAPI'
 import { buildRequest } from '../lib/engine/API/RequestBuilder'
 import { Logger } from '../lib/state/Logger'
@@ -10,7 +9,6 @@ import { Logger } from '../lib/state/Logger'
 jest.mock('expo/fetch', () => ({ fetch: jest.fn() }))
 jest.mock('expo-application', () => ({ nativeApplicationVersion: 'test' }))
 jest.mock('i18next', () => ({ t: (key: string) => key }))
-jest.mock('../lib/engine/API/ContextBuilder', () => ({ buildContext: jest.fn() }))
 jest.mock('../lib/engine/API/RequestBuilder', () => ({ buildRequest: jest.fn() }))
 jest.mock('../lib/state/Logger', () => ({ Logger: { errorToast: jest.fn(), error: jest.fn() } }))
 jest.mock('../lib/storage/MMKV', () => ({ mmkv: { getBoolean: () => false } }))
@@ -23,12 +21,13 @@ const parameters = () =>
         signal: new AbortController().signal,
         stopSequence: [],
         onData: jest.fn(),
-        onEnd: jest.fn(),
-        stopGenerating: jest.fn(),
-    }) as unknown as APIBuilderParams & {
+        prompt: 'prompt',
+        onComplete: jest.fn(),
+        onCancel: jest.fn(),
+    }) as unknown as APIRequestParams & {
         onData: jest.Mock
-        onEnd: jest.Mock
-        stopGenerating: jest.Mock
+        onComplete: jest.Mock
+        onCancel: jest.Mock
     }
 
 const respond = (records: unknown[], status = 200) => {
@@ -52,7 +51,6 @@ const respond = (records: unknown[], status = 200) => {
 
 beforeEach(() => {
     jest.resetAllMocks()
-    jest.mocked(buildContext).mockResolvedValue('prompt')
     jest.mocked(buildRequest).mockResolvedValue({ model: 'test' })
 })
 
@@ -62,22 +60,20 @@ test('a record can emit reasoning and text, in reasoning-first order', async () 
     const params = parameters()
     params.apiConfig.request.reasoningParsePattern = 'choices.0.delta.reasoning'
     respond([{ choices: [{ delta: { content: 'answer', reasoning: 'thought' } }] }])
-    const request = await buildAndSendRequest(params)
-    await request.done
+    await executeRequest(params)
     expect(params.onData.mock.calls.map(([event]) => event)).toEqual([
         { type: 'reasoning', content: 'thought' },
         { type: 'text', content: 'answer' },
     ])
-    expect(params.stopGenerating).toHaveBeenCalledTimes(1)
-    expect(params.stopGenerating).toHaveBeenCalledWith('completed')
+    expect(params.onComplete).toHaveBeenCalledTimes(1)
+    expect(params.onCancel).not.toHaveBeenCalled()
 })
 
 test('stop strings spanning deltas are removed without dropping ordinary suffixes', async () => {
     const params = parameters()
     params.stopSequence = ['.END']
     respond(['hello .EN', 'D world .E'].map((content) => ({ choices: [{ delta: { content } }] })))
-    const request = await buildAndSendRequest(params)
-    await request.done
+    await executeRequest(params)
     expect(params.onData.mock.calls.map(([event]) => event.content).join('')).toBe(
         'hello  world .E'
     )
@@ -92,30 +88,36 @@ test.each(['http', 'provider', 'network'])(
             kind === 'http' ? 500 : 200
         )
         if (kind === 'network') jest.mocked(streamFetch).mockRejectedValue(new Error('offline'))
-        const request = await buildAndSendRequest(params)
-        await request.done
-        expect(params.stopGenerating).toHaveBeenCalledTimes(1)
-        expect(params.stopGenerating).toHaveBeenCalledWith('failed')
-        expect(params.onEnd).not.toHaveBeenCalled()
+        await expect(executeRequest(params)).rejects.toThrow()
+        expect(params.onComplete).not.toHaveBeenCalled()
+        expect(params.onCancel).not.toHaveBeenCalled()
     }
 )
 
-test('completion waits for persistence before invoking its successful follow-up', async () => {
+test('completion waits for its save callback', async () => {
     const params = parameters()
     let finishSave!: () => void
-    params.stopGenerating.mockReturnValue(
-        new Promise<void>((resolve) => {
+    let entered!: () => void
+    const saving = new Promise<void>((resolve) => {
+        entered = resolve
+    })
+    params.onComplete.mockImplementation(() => {
+        entered()
+        return new Promise<void>((resolve) => {
             finishSave = resolve
         })
-    )
+    })
     respond([])
-    const request = await buildAndSendRequest(params)
-    for (let i = 0; i < 8; i++) await Promise.resolve()
-    expect(params.stopGenerating).toHaveBeenCalledTimes(1)
-    expect(params.onEnd).not.toHaveBeenCalled()
+    let settled = false
+    const pending = executeRequest(params).then(() => {
+        settled = true
+    })
+    await saving
+    expect(settled).toBe(false)
     finishSave()
-    await request.done
-    expect(params.onEnd).toHaveBeenCalledTimes(1)
+    await pending
+    expect(settled).toBe(true)
+    expect(params.onComplete).toHaveBeenCalledTimes(1)
 })
 
 test.each([true, false])(
@@ -123,9 +125,8 @@ test.each([true, false])(
     async (showErrorToast) => {
         const params = parameters()
         respond([], 500)
-        await buildAndSendRequest({ ...params, showErrorToast }).done
-        expect(params.stopGenerating).toHaveBeenCalledWith('failed')
-        expect(params.onEnd).not.toHaveBeenCalled()
+        await expect(executeRequest({ ...params, showErrorToast })).rejects.toThrow()
+        expect(params.onComplete).not.toHaveBeenCalled()
         if (showErrorToast) expect(Logger.errorToast).toHaveBeenCalled()
         else {
             expect(Logger.errorToast).not.toHaveBeenCalled()
@@ -134,23 +135,24 @@ test.each([true, false])(
     }
 )
 
-test('cancellation during context building prevents a network request', async () => {
+test('cancellation while preparing the payload prevents a network request', async () => {
     const params = parameters()
     const controller = new AbortController()
     params.signal = controller.signal
-    let finishContext!: (prompt: string) => void
-    jest.mocked(buildContext).mockReturnValue(
+    let finish!: (payload: { model: string }) => void
+    jest.mocked(buildRequest).mockReturnValueOnce(
         new Promise((resolve) => {
-            finishContext = resolve
+            finish = resolve
         })
     )
-    const pending = buildAndSendRequest(params)
+    const pending = executeRequest(params)
+    const rejected = expect(pending).rejects.toThrow()
     controller.abort()
-    finishContext('prompt')
-    expect(pending.done).toBeInstanceOf(Promise)
-    await pending.done
+    finish({ model: 'test' })
+    await rejected
     expect(streamFetch).not.toHaveBeenCalled()
-    expect(params.stopGenerating).toHaveBeenCalledWith('cancelled')
+    expect(params.onCancel).toHaveBeenCalledTimes(1)
+    expect(params.onComplete).not.toHaveBeenCalled()
 })
 
 test('Horde failures settle their task and finalize once', async () => {
@@ -158,11 +160,9 @@ test('Horde failures settle their task and finalize once', async () => {
     params.apiConfig.request.requestType = 'horde'
     const nativeFetch = jest.spyOn(global, 'fetch').mockRejectedValueOnce(new Error('offline'))
     try {
-        const request = await buildAndSendRequest(params)
-        await request.done
-        expect(params.stopGenerating).toHaveBeenCalledWith('failed')
-        expect(params.stopGenerating).toHaveBeenCalledTimes(1)
-        expect(params.onEnd).not.toHaveBeenCalled()
+        await expect(executeRequest(params)).rejects.toThrow()
+        expect(params.onComplete).not.toHaveBeenCalled()
+        expect(params.onCancel).not.toHaveBeenCalled()
     } finally {
         nativeFetch.mockRestore()
     }
@@ -181,12 +181,11 @@ test('Horde success emits its result and invokes the completion follow-up', asyn
             json: async () => ({ done: true, generations: [{ text: 'answer' }] }),
         } as Response)
     try {
-        const request = await buildAndSendRequest(params)
+        const pending = executeRequest(params)
         await jest.advanceTimersByTimeAsync(5000)
-        await request.done
+        await pending
         expect(params.onData).toHaveBeenCalledWith({ type: 'text', content: 'answer' })
-        expect(params.stopGenerating).toHaveBeenCalledWith('completed')
-        expect(params.onEnd).toHaveBeenCalledTimes(1)
+        expect(params.onComplete).toHaveBeenCalledTimes(1)
     } finally {
         nativeFetch.mockRestore()
     }
@@ -195,59 +194,49 @@ test('Horde success emits its result and invokes the completion follow-up', asyn
 test('aborting Horde wakes polling immediately and deletes the known remote job', async () => {
     jest.useFakeTimers()
     const params = parameters()
+    const controller = new AbortController()
+    params.signal = controller.signal
     params.apiConfig.request.requestType = 'horde'
     const nativeFetch = jest
         .spyOn(global, 'fetch')
         .mockResolvedValueOnce({ status: 202, json: async () => ({ id: 'job' }) } as Response)
         .mockResolvedValue({ ok: true } as Response)
     try {
-        const request = await buildAndSendRequest(params)
+        const pending = executeRequest(params)
+        const rejected = expect(pending).rejects.toThrow()
         await jest.advanceTimersByTimeAsync(0)
-        request.abort()
-        await request.done
+        controller.abort()
+        await rejected
         expect(nativeFetch).toHaveBeenCalledWith(
             expect.stringContaining('/status/job'),
             expect.objectContaining({ method: 'DELETE' })
         )
-        expect(params.stopGenerating).toHaveBeenCalledWith('cancelled')
-        expect(params.onEnd).not.toHaveBeenCalled()
+        expect(params.onCancel).toHaveBeenCalledTimes(1)
+        expect(params.onComplete).not.toHaveBeenCalled()
         expect(jest.getTimerCount()).toBe(0)
     } finally {
         nativeFetch.mockRestore()
     }
 })
 
-test('the handle exists immediately and abort cancels pending preparation', async () => {
+test('a save failure cannot invoke cancellation or save twice', async () => {
     const params = parameters()
-    let complete!: (text: string) => void
-    jest.mocked(buildContext).mockReturnValueOnce(
-        new Promise((resolve) => {
-            complete = resolve
-        })
-    )
-    const request = buildAndSendRequest(params)
-    expect(typeof request.abort).toBe('function')
-    expect(request.done).toBeInstanceOf(Promise)
-    request.abort()
-    complete('prompt')
-    await request.done
-    expect(streamFetch).not.toHaveBeenCalled()
-    expect(params.stopGenerating).toHaveBeenCalledTimes(1)
-    expect(params.stopGenerating).toHaveBeenCalledWith('cancelled')
-})
-
-test('preparation failure settles the same required done promise', async () => {
-    const params = parameters()
-    jest.mocked(buildContext).mockResolvedValueOnce(undefined)
-    const request = buildAndSendRequest(params)
-    await request.done
-    expect(params.stopGenerating).toHaveBeenCalledTimes(1)
-    expect(params.stopGenerating).toHaveBeenCalledWith('failed')
-    expect(streamFetch).not.toHaveBeenCalled()
-})
-
-test('a request can omit hooks it does not need', async () => {
-    const params = parameters()
+    const controller = new AbortController()
+    params.signal = controller.signal
+    params.onComplete.mockImplementation(async () => {
+        controller.abort()
+        throw new Error('Save failed')
+    })
     respond([])
-    await buildAndSendRequest({ ...params, onEnd: undefined, stopGenerating: undefined }).done
+    await expect(executeRequest(params)).rejects.toThrow('Save failed')
+    expect(params.onComplete).toHaveBeenCalledTimes(1)
+    expect(params.onCancel).not.toHaveBeenCalled()
+})
+
+test('an unusable payload fails before starting transport', async () => {
+    const params = parameters()
+    jest.mocked(buildRequest).mockResolvedValueOnce(undefined)
+    await expect(executeRequest(params)).rejects.toThrow('Generation failed')
+    expect(params.onComplete).not.toHaveBeenCalled()
+    expect(streamFetch).not.toHaveBeenCalled()
 })

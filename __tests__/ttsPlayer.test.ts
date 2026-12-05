@@ -54,7 +54,7 @@ afterEach(async () => {
 })
 
 test('live sessions wait for text and own the queue one native utterance at a time', async () => {
-    const id = startTTSSession({ kind: 'live', chatId: 1, generationId: 1 }, { automatic: true })!
+    const id = startTTSSession({ kind: 'live', chatId: 1, swipeId: 1 }, { automatic: true })!
     await tick()
     expect(useTTSState.getState().session?.status).toBe('waiting')
     appendTTSText(id, 'First sentence. Second sentence. ')
@@ -69,14 +69,14 @@ test('live sessions wait for text and own the queue one native utterance at a ti
 })
 
 test('automatic sources cannot replace a player that is waiting or speaking', async () => {
-    const id = startTTSSession({ kind: 'live', generationId: 1 }, { automatic: true })!
+    const id = startTTSSession({ kind: 'live', swipeId: 1 }, { automatic: true })!
     expect(
-        startTTSSession({ kind: 'completion', generationId: 2 }, { automatic: true })
+        startTTSSession({ kind: 'completion', swipeId: 2 }, { automatic: true })
     ).toBeUndefined()
     appendTTSText(id, 'Hello. ')
     await tick()
-    expect(startTTSSession({ kind: 'live', generationId: 3 }, { automatic: true })).toBeUndefined()
-    expect(useTTSState.getState().session?.generationId).toBe(1)
+    expect(startTTSSession({ kind: 'live', swipeId: 3 }, { automatic: true })).toBeUndefined()
+    expect(useTTSState.getState().session?.swipeId).toBe(1)
 })
 
 test('old callbacks cannot clear a new manual session on the same swipe', async () => {

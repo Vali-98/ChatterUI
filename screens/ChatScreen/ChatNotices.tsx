@@ -2,9 +2,8 @@ import { useTranslation } from 'react-i18next'
 
 import Notice, { NoticeAction } from '@components/views/Notice'
 import NoticeProgress from '@components/views/NoticeProgress'
-import { isDeferredTaskActive } from '@lib/engine/generation/deferredState'
-import { useDeferredTasks } from '@lib/engine/generation/hooks'
-import { cancelDeferredTask } from '@lib/engine/generation/scheduler'
+import { useChatGeneration } from '@lib/engine/generation/hooks'
+import { useGenerationQueue } from '@lib/engine/generation/store'
 import { useLiveQuerySync } from '@lib/hooks/liveQuery'
 import { summaryList } from '@lib/summaries/db'
 import { useSummaryPanelState } from '@lib/summaries/panelState'
@@ -18,41 +17,45 @@ const ChatNotices = ({ chatId }: { chatId: number }) => {
         key: ['summary-notices', chatId],
         watch: [{ table: 'chat_summaries' }],
     })
-    const tasks = useDeferredTasks(chatId).filter(isDeferredTaskActive)
+    const operation = useChatGeneration(chatId)
+    const summarizing = operation?.stage === 'summarizing' || operation?.summaryId !== undefined
+    const activeSummary = summaries.find((summary) => summary.id === operation?.summaryId)
+    const progressLabel = summarizing
+        ? activeSummary?.kind === 'consolidation'
+            ? t('summary.tasks.running.consolidation')
+            : t('summary.tasks.running.summary')
+        : t('summary.tasks.running.title')
     const unresolved = summaries.filter(
         (summary) =>
             (summary.status === 'draft' ||
                 (warn && summary.status === 'accepted' && summary.source_changed)) &&
-            !tasks.some(
-                (task) =>
-                    task.kind === 'summary' &&
-                    (task.resourceId === summary.id ||
-                        summaries.some(
-                            (draft) =>
-                                draft.id === task.resourceId && draft.replaces_id === summary.id
-                        ))
-            )
+            summary.id !== operation?.summaryId &&
+            summary.id !== activeSummary?.replaces_id
     )
     return (
         <>
-            {tasks.map((task) => (
+            {operation && (summarizing || operation.stage === 'title') && (
                 <NoticeProgress
                     scope="chat"
-                    key={`task-${task.id}`}
+                    key={summarizing ? 'summary' : 'title'}
                     variant="neutral"
-                    label={t(
-                        `summary.tasks.${task.status}.${task.kind === 'summary' && summaries.find((summary) => summary.id === task.resourceId)?.kind === 'consolidation' ? 'consolidation' : task.kind}`
-                    )}
+                    label={progressLabel}
                     actions={
                         <NoticeAction
                             label={t('common.actions.cancel')}
-                            disabled={task.status === 'cancelling'}
+                            disabled={
+                                operation.controller.signal.aborted ||
+                                (summarizing && operation.summaryController?.signal.aborted)
+                            }
                             accessibilityLabel={t('common.actions.cancel')}
-                            onPress={() => cancelDeferredTask(task.id)}
+                            onPress={() => {
+                                if (summarizing) useGenerationQueue.getState().cancelSummary(chatId)
+                                else useGenerationQueue.getState().cancel(chatId)
+                            }}
                         />
                     }
                 />
-            ))}
+            )}
             {unresolved.map((summary) => (
                 <Notice
                     scope="chat"

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import { useLocalModelResourceState } from '@lib/engine/generation/localResource'
+import { useLocalModelResourceState } from '@lib/engine/Local/operations'
 
 import Notice from './Notice'
 import NoticeProgress from './NoticeProgress'

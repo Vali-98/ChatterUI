@@ -3,7 +3,7 @@ import { create } from 'zustand'
 
 import type { LocalModel } from './models'
 import type { LocalConfig } from './preferences'
-import { useLocalModelResourceState } from '../generation/localResource'
+import { useLocalModelResourceState } from '../Local/operations'
 
 export type LocalSession = {
     context: LlamaContext

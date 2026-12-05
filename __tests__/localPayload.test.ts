@@ -1,6 +1,5 @@
 import { defaultSamplerConfig } from '../lib/constants/SamplerData'
-import { buildLocalPayload } from '../lib/engine/Local/payload'
-import type { GenerationInputs } from '../lib/engine/generation/inputs'
+import { formatLocalPayload, formatLocalContinuation } from '../lib/engine/Local/format'
 
 const mockFormatted = jest.fn()
 const mockDetokenize = jest.fn(async (..._args: unknown[]) => '<end>')
@@ -12,21 +11,9 @@ const session = {
         detokenize: (...args: unknown[]) => mockDetokenize(...args),
     },
 } as unknown as import('../lib/engine/Local/runtime').LocalSession
-jest.mock('../lib/engine/generation/inputs', () => ({ prepareGenerationContext: async () => ({}) }))
-jest.mock('../lib/engine/API/ContextBuilder', () => ({
-    buildChatCompletionContext: async () => [{ role: 'assistant', content: 'reply' }],
-    buildTextCompletionContext: async () => 'raw prompt',
-}))
 jest.mock('../lib/state/Logger', () => ({
     Logger: { error: jest.fn(), errorToast: jest.fn(), warnToast: jest.fn() },
 }))
-const inputs = (useModelTemplate: boolean) =>
-    ({
-        useModelTemplate,
-        samplers: defaultSamplerConfig,
-        localConfig: { context_length: 4096, threads: 2 },
-        stopSequence: ['CUSTOM'],
-    }) as GenerationInputs
 beforeEach(() => {
     mockFormatted.mockReset()
     mockDetokenize.mockClear()
@@ -37,27 +24,66 @@ beforeEach(() => {
     })
 })
 
-test('embedded templates omit app stop strings; raw local prompts retain explicit stops', async () => {
-    expect(await buildLocalPayload(inputs(true), session)).not.toHaveProperty('stop')
-    expect(await buildLocalPayload(inputs(false), session)).toMatchObject({
-        prompt: 'raw prompt',
-        stop: ['CUSTOM'],
-    })
+const nativeInput = () => ({
+    prompt: [{ role: 'assistant', content: 'reply' }],
+    samplers: defaultSamplerConfig,
+    threads: 2,
+    stopSequence: ['CUSTOM'],
 })
 
-test('continuation removes model-declared boundaries without a common stop list', async () => {
+test('the new formatter accepts built context without entering the previous generation pipeline', async () => {
+    expect(await formatLocalPayload(session, nativeInput())).toMatchObject({
+        prompt: 'template prompt',
+        n_threads: 2,
+    })
+    expect(await formatLocalPayload(session, nativeInput())).not.toHaveProperty('stop')
+    expect(mockFormatted).toHaveBeenCalledWith(
+        nativeInput().prompt,
+        null,
+        expect.objectContaining({ add_generation_prompt: true })
+    )
+    expect(
+        await formatLocalPayload(session, { ...nativeInput(), prompt: 'custom template' })
+    ).toMatchObject({ prompt: 'custom template', stop: ['CUSTOM'] })
+})
+
+test('local continuation removes model boundary suffixes and avoids appending a generation prompt', async () => {
     mockFormatted.mockResolvedValue({
         type: 'jinja',
         prompt: 'assistant: reply<end><model-end>',
         additional_stops: ['<model-end>'],
     })
-    expect(await buildLocalPayload(inputs(true), session, { continuing: true })).toMatchObject({
+    expect(await formatLocalContinuation(session, nativeInput())).toMatchObject({
         prompt: 'assistant: reply',
     })
-    expect(mockDetokenize).toHaveBeenCalledWith([2])
     expect(mockFormatted).toHaveBeenCalledWith(
         expect.any(Array),
         null,
         expect.objectContaining({ add_generation_prompt: false })
     )
+    expect(mockDetokenize).toHaveBeenCalledWith([2])
+})
+
+test('native template reasoning declarations and media paths are preserved', async () => {
+    mockFormatted.mockResolvedValue({
+        type: 'jinja',
+        prompt: 'assistant <think>',
+        media_paths: ['image.png'],
+        thinking_forced_open: true,
+        thinking_start_tag: '<think>',
+        thinking_end_tag: '</think>',
+    })
+    expect(await formatLocalPayload(session, nativeInput())).toMatchObject({
+        media_paths: ['image.png'],
+        thinking_forced_open: true,
+        thinking_end_tag: '</think>',
+    })
+    mockFormatted.mockResolvedValue({
+        type: 'jinja',
+        prompt: 'assistant',
+        thinking_forced_open: false,
+    })
+    expect(await formatLocalPayload(session, nativeInput())).toMatchObject({
+        thinking_forced_open: false,
+    })
 })

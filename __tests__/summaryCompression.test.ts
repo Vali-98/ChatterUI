@@ -1,12 +1,12 @@
-import { selectCompressionPlan, type CompressionItem } from '../lib/summaries/compression'
 import type { ChatSummary } from '../db/schema'
+import { selectCompressionPlan, type CompressionItem } from '../lib/summaries/compression'
 const options = {
     capacity: 1000,
-    used: 800,
     cutoff: 4,
     minimumPercent: 10,
     maximumCoveragePercent: 50,
     consolidate: false,
+    consolidationThresholdPercent: 50,
 }
 const messages: CompressionItem[] = Array.from({ length: 6 }, (_, i) => ({
     id: i + 1,
@@ -61,5 +61,27 @@ test('consolidation never bridges uncovered messages or a stale summary', () => 
             [{ ...summaries[0], source_changed: true }, summaries[1]],
             { ...options, consolidate: true }
         )
+    ).toBeUndefined()
+})
+
+test('recursive threshold measures prompt capacity and includes the exact boundary', () => {
+    const sources = memories.slice(0, 2)
+    expect(selectCompressionPlan(sources, summaries, { ...options, consolidate: true })).toEqual({
+        kind: 'consolidation',
+        summaryIds: [1, 2],
+    })
+    expect(
+        selectCompressionPlan(sources, summaries, {
+            ...options,
+            consolidate: true,
+            consolidationThresholdPercent: 51,
+        })
+    ).toBeUndefined()
+    expect(
+        selectCompressionPlan(sources, summaries, {
+            ...options,
+            consolidate: true,
+            capacity: 2000,
+        })
     ).toBeUndefined()
 })

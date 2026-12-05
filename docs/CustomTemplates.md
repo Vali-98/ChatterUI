@@ -41,7 +41,7 @@ Below is an explanation of what each field does:
     -   `promptKey: string` - The key of the prompt value
         -   For example, if defined as "messages", the prompt will be added as `"messages" : <prompt>`
     -   `completionType` - currently supports ChatCompletions and TextCompletions
-        -   Refer to [ContextBuilder.ts](https://github.com/Vali-98/ChatterUI/blob/master/lib/engine/API/ContextBuilder.ts) to see how the prompts are built.
+        -   Refer to [ContextBuilder.ts](https://github.com/Vali-98/ChatterUI/blob/master/lib/engine/generation/contextBuilder.ts) to see how the prompts are built.
         -   `type: chatCompletions` - Though the fields below can be customized, most APIs use the same values as OpenAI
             -   `userRole: string` - the name of the [USER] role
             -   `systemRole: string` the name of the [SYSTEM] role

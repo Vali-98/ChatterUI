@@ -19,29 +19,23 @@ import {
 } from './models'
 import type { LocalConfig } from './preferences'
 import { useLocalRuntime, type LocalSession } from './state'
-import { isDeferredTaskRunning, useDeferredTaskState } from '../generation/deferredState'
+import { useGenerationQueue } from '../generation/store'
 import {
     runLocalModelOperation,
     startLocalModelActivity,
     useLocalModelResourceState,
-} from '../generation/localResource'
-import { isActiveGeneration, useGenerationState } from '../generation/state'
+} from '../Local/operations'
 
-export type LocalOwner = { generationId?: number; taskId?: number }
 export { useLocalRuntime, type LocalSession } from './state'
 let modelFd: string | undefined
 let projectorFd: string | undefined
 let draftFd: string | undefined
 
-function assertAccess(owner: LocalOwner) {
-    const active = Object.values(useGenerationState.getState().generations).some(
-        (item) =>
-            item.mode === 'local' && isActiveGeneration(item) && item.id !== owner.generationId
+function assertAccess(chatId?: number) {
+    const busy = Object.values(useGenerationQueue.getState().generations).some(
+        (item) => item.mode === 'local' && item.chatId !== chatId
     )
-    const deferred = Object.values(useDeferredTaskState.getState().tasks).some(
-        (item) => item.mode === 'local' && isDeferredTaskRunning(item) && item.id !== owner.taskId
-    )
-    if (active || deferred) throw new Error('The local model is in use by another task')
+    if (busy) throw new Error('The local model is in use by another task')
 }
 
 function requireSession(): LocalSession {
@@ -70,9 +64,9 @@ async function releaseSession() {
     useLocalRuntime.setState({ session: undefined })
 }
 
-async function load(model: LocalModel, config: LocalConfig, owner: LocalOwner = {}) {
+async function load(model: LocalModel, config: LocalConfig, chatId?: number) {
     return runLocalModelOperation(async () => {
-        assertAccess(owner)
+        assertAccess(chatId)
         const current = useLocalRuntime.getState().session
         if (current?.model.id === model.id) return current
         if (model.model_type === null) model = await refreshModelCapabilities(model.id)
@@ -101,7 +95,7 @@ async function load(model: LocalModel, config: LocalConfig, owner: LocalOwner = 
             ? await getLocalModel(model.mmprojLink.mmproj_id)
             : undefined
         if (model.mmprojLink && !projector) throw new Error('The linked projector no longer exists')
-        assertAccess(owner)
+        assertAccess(chatId)
         await releaseSession()
         startLocalModelActivity({ kind: 'loading', name: model.name, progress: 0 })
         const source = await nativePath(model.file_path)
@@ -186,9 +180,9 @@ export function tokenizeLocal(session: LocalSession, prompt: string, media: stri
 async function complete(
     session: LocalSession,
     payload: CompletionParams,
-    options: { owner: LocalOwner; signal: AbortSignal; onToken: (text: string) => void }
+    options: { chatId?: number; signal: AbortSignal; onToken: (text: string) => void }
 ) {
-    assertAccess(options.owner)
+    assertAccess(options.chatId)
     if (requireSession() !== session) throw new Error('Local model changed before completion')
     options.signal.throwIfAborted()
     let stopping: Promise<void> | undefined
@@ -219,9 +213,9 @@ export const localRuntime = {
     load,
     requireSession,
     complete,
-    unload: (owner: LocalOwner = {}) =>
+    unload: (chatId?: number) =>
         runLocalModelOperation(async () => {
-            assertAccess(owner)
+            assertAccess(chatId)
             await releaseSession()
         }),
 }

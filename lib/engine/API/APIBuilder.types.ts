@@ -113,3 +113,14 @@ export interface APIConfiguration {
     model: APIModelFormat
     ui: UISettings
 }
+
+export type Message = {
+    role: string
+    [key: string]:
+        | string
+        | (
+              | { type: 'text' | 'input_text'; text: string }
+              | { type: 'image_url'; image_url: { url: string } }
+              | { type: 'input_audio'; input_audio: { data: string; format: string } }
+          )[]
+}

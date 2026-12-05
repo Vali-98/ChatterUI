@@ -1,18 +1,22 @@
 import { initLlama } from 'cui-llama.rn'
 
+import {
+    recordModelLoaded,
+    refreshModelCapabilities,
+    validateDraftPair,
+} from '../lib/engine/Local/models'
 import { localRuntime, useLocalRuntime, type LocalSession } from '../lib/engine/Local/runtime'
 import {
     restoreLocalSession,
     saveLocalSession,
     useLocalSessionState,
 } from '../lib/engine/Local/sessions'
-import {
-    recordModelLoaded,
-    refreshModelCapabilities,
-    validateDraftPair,
-} from '../lib/engine/Local/models'
 
 let mockFileExists = true
+let mockGenerations: Record<number, { mode: string; chatId: number }> = {}
+jest.mock('../lib/engine/generation/store', () => ({
+    useGenerationQueue: { getState: () => ({ generations: mockGenerations }) },
+}))
 jest.mock('cui-llama.rn', () => ({
     initLlama: jest.fn(),
     RNLLAMA_MTMD_DEFAULT_MEDIA_MARKER: '<media>',
@@ -37,14 +41,6 @@ jest.mock('../lib/engine/Local/models', () => ({
     recordModelLoaded: jest.fn(),
     refreshModelCapabilities: jest.fn(),
     validateDraftPair: jest.fn(),
-}))
-jest.mock('../lib/engine/generation/state', () => ({
-    useGenerationState: { getState: () => ({ generations: {} }) },
-    isActiveGeneration: () => false,
-}))
-jest.mock('../lib/engine/generation/deferredState', () => ({
-    useDeferredTaskState: { getState: () => ({ tasks: {} }) },
-    isDeferredTaskRunning: () => false,
 }))
 
 const model = {
@@ -78,6 +74,7 @@ const session = (native: ReturnType<typeof context>): LocalSession => ({
 beforeEach(() => {
     jest.clearAllMocks()
     mockFileExists = true
+    mockGenerations = {}
     useLocalRuntime.setState({ session: undefined })
     useLocalSessionState.setState({ tokens: [], restoredContext: undefined })
 })
@@ -87,6 +84,36 @@ test('failed native initialization rejects without publishing a loaded model or 
     await expect(localRuntime.load(model, config)).rejects.toThrow('allocation failed')
     expect(useLocalRuntime.getState().session).toBeUndefined()
     expect(recordModelLoaded).not.toHaveBeenCalled()
+})
+
+test('a local generation owns the native model until its complete operation is released', async () => {
+    const native = context()
+    const loaded = session(native)
+    useLocalRuntime.setState({ session: loaded })
+    mockGenerations = { 7: { mode: 'local', chatId: 7 } }
+    await expect(localRuntime.unload()).rejects.toThrow('in use by another task')
+    await expect(
+        localRuntime.complete(
+            loaded,
+            { prompt: 'hello' },
+            {
+                chatId: 8,
+                signal: new AbortController().signal,
+                onToken: jest.fn(),
+            }
+        )
+    ).rejects.toThrow('in use by another task')
+    await localRuntime.complete(
+        loaded,
+        { prompt: 'hello' },
+        {
+            chatId: 7,
+            signal: new AbortController().signal,
+            onToken: jest.fn(),
+        }
+    )
+    expect(native.completion).toHaveBeenCalledTimes(1)
+    expect(native.release).not.toHaveBeenCalled()
 })
 
 test.each(['sync', 'async'])(
@@ -105,7 +132,6 @@ test.each(['sync', 'async'])(
             return { text: '', timings: {} }
         })
         await localRuntime.complete(loaded, { prompt: 'hello' } as never, {
-            owner: {},
             signal: controller.signal,
             onToken,
         })
@@ -159,7 +185,6 @@ test('embedded MTP is configured at initialization and carried to text completio
         expect.any(Function)
     )
     await localRuntime.complete(loaded, { prompt: 'text' } as never, {
-        owner: {},
         signal: new AbortController().signal,
         onToken: jest.fn(),
     })
@@ -210,7 +235,6 @@ test('media requests disable speculation without removing the model configuratio
     const loaded = { ...session(native), speculation: { type: 'draft-mtp' as const, n_max: 3 } }
     useLocalRuntime.setState({ session: loaded })
     await localRuntime.complete(loaded, { prompt: 'image', media_paths: ['image.png'] } as never, {
-        owner: {},
         signal: new AbortController().signal,
         onToken: jest.fn(),
     })

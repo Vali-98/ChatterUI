@@ -5,8 +5,13 @@ import { measure, useAnimatedRef, useFrameCallback } from 'react-native-reanimat
 
 import IconButton from '@components/buttons/IconButton'
 import { ChatSwipe } from '@db/schema'
+import {
+    continueResponse,
+    generateResponse,
+    regenerateResponse,
+    regenerateFullResponse,
+} from '@lib/engine/generation/action'
 import { useCanStartGeneration } from '@lib/engine/generation/hooks'
-import { continueResponse, generateResponse, regenerateResponse } from '@lib/engine/Inference'
 import { useLiveQueryAsync } from '@lib/hooks/liveQuery'
 import { Chats } from '@lib/state/chat'
 import { chatSwipeControlBounds } from '@lib/state/components/chatControlBounds'
@@ -118,7 +123,7 @@ const ChatSwipes: React.FC<SwipesProps> = ({ isGenerating, isGreeting, swipe }) 
             {!isGreeting && (
                 <IconButton
                     onPress={() => regenerateResponse(swipe)}
-                    onLongPress={() => regenerateResponse(swipe, false)}
+                    onLongPress={() => regenerateFullResponse(swipe)}
                     disabled={isGenerating || !canGenerate}
                     viewStyle={styles.swipeButton}
                     iconName="retweet"

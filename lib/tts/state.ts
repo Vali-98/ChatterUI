@@ -5,7 +5,6 @@ export type TTSSource = {
     chatId?: number
     messageId?: number
     swipeId?: number
-    generationId?: number
     name?: string
 }
 export type TTSSession = TTSSource & {

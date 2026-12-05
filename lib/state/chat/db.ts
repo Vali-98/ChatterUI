@@ -24,12 +24,14 @@ import {
     chatSwipes,
     swipeReasoning,
 } from '@db/schema'
+import type { ContextItem, MessageMetadata } from '@lib/engine/DataSources/types'
 import { splitReasoning } from '@lib/engine/reasoning/parser'
 import { invalidateSummarySources } from '@lib/summaries/db'
 
 import { assertChatEditable, type ChatMutationOptions } from './access'
 import type {
     Chat,
+    ChatMessage,
     ChatInput,
     MessageInput,
     SwipeInput,
@@ -581,3 +583,37 @@ const remove = {
 }
 
 export const db = { query: query, live: live, create: create, update: update, delete: remove }
+
+// Context consumers share storage queries; each flow supplies its own range and overrides.
+export const loadMessageMetadata = (
+    chatId: number,
+    options: Parameters<typeof query.historyHints>[1]
+): MessageMetadata[] =>
+    query.historyHints(chatId, options).map((item) => ({
+        id: item.id,
+        role: item.is_user ? 'user' : 'assistant',
+        tokens: item.tokens,
+        nameTokens: item.nameTokens,
+        imageTokens: item.imageTokens,
+    }))
+
+export const loadMessages = (chatId: number, ids: number[]): ContextItem[] => {
+    if (!ids.length) return []
+    return (
+        live
+            .historyPage(chatId, { entryIds: ids, limit: ids.length, includeReasoning: true })
+            .sync() as ChatMessage[]
+    ).map((message) => {
+        const swipe = message.swipes.find((item) => item.active)!
+        return {
+            id: message.id,
+            role: message.is_user ? 'user' : 'assistant',
+            content: swipe.swipe,
+            reasoning: swipe.reasoning?.content,
+            tokens: swipe.token_length ?? Math.ceil(swipe.swipe.length / 4),
+            name: message.name,
+            date: swipe.send_date,
+            attachments: message.attachments,
+        }
+    })
+}

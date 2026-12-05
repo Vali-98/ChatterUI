@@ -7,9 +7,7 @@ import AnimatedEllipsis from '@components/text/AnimatedEllipsis'
 import ThemedMarkdown from '@components/text/markdown/ThemedMarkdown'
 import { ChatSwipe } from '@db/schema'
 import { useSwipeGeneration } from '@lib/engine/generation/hooks'
-import { finishGeneration } from '@lib/engine/generation/lifecycle'
 import { useTextFilter } from '@lib/hooks/TextFilter'
-import { Logger } from '@lib/state/Logger'
 import { Theme } from '@lib/theme/ThemeManager'
 
 import ChatReasoning from './ChatReasoning'
@@ -78,26 +76,19 @@ const ChatTextLast: React.FC<ChatTextProps> = ({ isGenerating, swipe }) => {
             style={{ overflow: 'scroll', height: isGenerating ? animHeight : undefined }}>
             <View style={{ minHeight: 10 }} ref={viewRef} onLayout={updateHeight}>
                 {reasoning ? (
-                    <ChatReasoning content={reasoning} generating={!!generation && isGenerating} />
+                    <ChatReasoning
+                        content={reasoning}
+                        generating={generation?.stage === 'generating'}
+                    />
                 ) : null}
                 <View style={{ paddingHorizontal: spacing.m, paddingVertical: spacing.sm }}>
                     {swipe.id === currentSwipeId &&
                         isGenerating &&
                         buffer.data === '' &&
                         !generation?.reasoning && <AnimatedEllipsis />}
-                    <ThemedMarkdown streaming={isGenerating && !!generation}>
+                    <ThemedMarkdown streaming={generation?.stage === 'generating'}>
                         {generation ? buffer.data : renderedText}
                     </ThemedMarkdown>
-                    {generation?.error && !generation.persisted && (
-                        <ThemedButton
-                            label={t('common.actions.save')}
-                            onPress={() => {
-                                void finishGeneration(generation.id, 'failed').catch(
-                                    Logger.stackTrace
-                                )
-                            }}
-                        />
-                    )}
                     {(filteredText.found || filteredReasoning.found) && (
                         <View style={{ flexDirection: 'row' }}>
                             <ThemedButton

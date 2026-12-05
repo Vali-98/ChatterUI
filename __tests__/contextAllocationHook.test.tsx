@@ -1,9 +1,8 @@
 import React, { act } from 'react'
 
-import { useContextStatsState } from '../lib/engine/generation/contextStatsState'
 import { useContextAllocation } from '../lib/hooks/ContextAllocation'
 
-jest.mock('../lib/engine/API/ContextBuilder', () => ({
+jest.mock('../lib/engine/promptFormat', () => ({
     getSystemPrompt: () => ({ components: [{ key: 'system_prompt', tokens: 5 }] }),
 }))
 jest.mock('../lib/engine/API/connectionStore', () => ({ useActiveConnectionTemplate: () => ({}) }))
@@ -59,11 +58,9 @@ beforeEach(() => {
         books: [],
         summaries: [],
     }
-    useContextStatsState.setState({ chats: {}, lastChatId: undefined })
 })
 
-test('current history keeps updating after a previous prompt exists', async () => {
-    useContextStatsState.setState({ chats: { 1: { total: 1 } as any } })
+test('current history and response reservations keep updating', async () => {
     let result: ReturnType<typeof useContextAllocation>
     const Consumer = ({ response }: { response: number }) => {
         const value = useContextAllocation(response)

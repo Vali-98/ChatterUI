@@ -1,7 +1,7 @@
 import {
     runLocalModelOperation,
     useLocalModelResourceState,
-} from '../lib/engine/generation/localResource'
+} from '../lib/engine/Local/operations'
 
 const deferred = <T>() => {
     let resolve!: (value: T) => void

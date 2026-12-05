@@ -76,5 +76,6 @@
     "common.activity.empty": "Нет текущих событий",
     "common.activity.chat": "Этот чат",
     "common.activity.app": "Активность приложения",
-    "common.placeholders.name": "Имя…"
+    "common.placeholders.name": "Имя…",
+    "common.errors.cannotSwitchModeWhileBusy": "Нельзя сменить режим во время операции"
 }

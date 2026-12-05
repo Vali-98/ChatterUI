@@ -1,5 +1,5 @@
-import type { ContextBuilderParams } from '../lib/engine/API/ContextBuilder'
 import createLorebookDataSource from '../lib/engine/DataSources/lorebookSource'
+import type { SourceContext } from '../lib/engine/DataSources/types'
 import { Tokenizer } from '../lib/engine/Tokenizer'
 import { Lorebooks } from '../lib/state/lorebooks'
 
@@ -51,7 +51,7 @@ beforeEach(() => {
 test('lorebooks can scan recent history when older history was truncated', async () => {
     const [source] = await createLorebookDataSource()
     const results = await source.retrieve(
-        { tokenizer: Tokenizer.getTokenizer() } as ContextBuilderParams,
+        { tokenizer: Tokenizer.getTokenizer() } as SourceContext,
         [
             { role: 'user', content: 'old' },
             { role: 'user', content: 'new' },
@@ -70,7 +70,7 @@ test('entry token counts use the current tokenizer instead of a cache from a dif
     const [source] = await createLorebookDataSource()
     const read = () =>
         source.retrieve(
-            { tokenizer: Tokenizer.getTokenizer() } as ContextBuilderParams,
+            { tokenizer: Tokenizer.getTokenizer() } as SourceContext,
             [{ role: 'user', content: 'new' }],
             100,
             0,

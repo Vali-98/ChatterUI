@@ -9,7 +9,7 @@ import {
 import { replaceMacros } from '@lib/state/Macros'
 
 import { DataSource, DataSourceResult } from './types'
-import type { ContextMessage } from '../API/ContextBuilder'
+import type { ContextMessage } from './types'
 
 const MAX_CACHE_LIFETIME = 5
 

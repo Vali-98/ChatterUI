@@ -1,116 +1,74 @@
 # Completion flow
 
-## Entry points
+## Generation flow
+
+The chat UI now uses `lib/engine/generation` for local and remote replies, summaries and titles.
+Continuation preferences live in `lib/state/generationSettingsStore.ts`.
 
 ```text
-submitMessage(chatId, { text, attachmentUris })
-├─ runtime.beginGeneration()          reserve capacity + lock chat mutations
-├─ captureGenerationInputs()         capture cards, model, samplers, formatting, macros
-└─ runGenerationTask()               start/join native background service
-   ├─ Chats.actions.createTurn()      stage attachments; insert both messages atomically
-   ├─ attachGenerationSwipe()         assign the assistant swipe to the generation
-   └─ startGenerationTask()
-      └─ runGenerationTask()          register the selected runner
-         ├─ remote: chatInferenceStream()
-         └─ local:  localInference()
+action.ts
+  reserve operation → create/select reply → background execution → finally release
+
+fields.ts
+  obtainFields: participants, connection, formatting, samplers, preferences and token caches
+
+flow/completion.ts
+  completion loaders and callbacks
+  optional summary → build context → execute → save → optional title
+
+flow/summary.ts
+  selected range/background or consolidation inputs
+  summary loaders and callbacks → build context → execute → accept or retain draft
+
+flow/title.ts
+  committed conversation and title source
+  title loaders and callbacks → build context → execute → rename
 ```
 
-`regenerateResponse()` and `continueResponse()` reserve/capture through `Inference.beginGeneration()`, then call `startGenerationTask()` directly. Regenerate starts with an empty buffer or retained prefix; Continue starts with the existing response. Neither overwrites saved text at startup.
+Each flow is independently callable and receives ordinary fields. Completion passes its
+selected configuration to composed summary/title flows. Request overrides are local to
+each flow. There is no universal request dispatcher or flow state machine.
 
-## Remote call chain
+`request.ts` selects remote or native execution. `local.ts` selects/loads the model and
+handles native streaming, reasoning, timings and the existing KV policy. `Local/format.ts`
+formats built-in templates and continuations, or accepts the builder's custom text prompt.
+Local execution does not construct a dummy API configuration or call the old generation pipeline.
 
-```text
-chatInferenceStream(generationId, inputs)
-├─ obtainFields()                     Inference.ts
-│  └─ prepareGenerationContext()      token counts, formatting, messages, data sources
-└─ buildAndSendRequest()
-   ├─ buildContext() → collectContext()
-   ├─ buildRequest()                  provider payload + sampler mapping
-   └─ readableStreamResponse() → SSEFetch.start()
-      OR hordeResponse()             submit + poll
+The store tracks operations by chat. Concurrent remote mode has no numeric cap; disabled
+concurrency permits one operation. One operation per chat is enforced. Cancellation holds
+capacity until execution settles. Local mode permits one operation. Model loading/unloading
+blocks local admission. Mode switching shows a busy toast until generations and model
+operations finish.
 
-stream callbacks
-├─ onData() → appendGeneration()     output belongs to this generation/swipe
-└─ stopGenerating(reason) → finishGeneration()
-```
+Local replies and manual summaries share model selection: reuse the loaded model, otherwise
+use a character link, then the autoload/recent-model preference. The loaded session determines
+context capacity. Summaries and titles use the same native session but do not restore or save
+persisted chat KV files. Replies preserve the existing mismatch-warning and save preferences.
 
-Successful remote output can schedule a title task after persistence. The title inherits the parent's inputs and completed conversation, with title-specific sampler overrides.
+`contextBuilder.ts` receives separate metadata and message-loading callbacks. The storage
+queries return metadata or message content; the builder merges replacements and fits the
+context. Stored token counts guide body retrieval and context budgeting; formatting overhead
+is estimated without retokenizing history. No loader uses a metadata-mode flag.
+Recursive compression has a configurable threshold based on summary tokens as a percentage
+of prompt capacity, in addition to the ordinary automatic-summary threshold.
 
-Example with remote concurrency enabled:
+Request sources use the existing token reservation and `retrieve` mechanism. `before_system`
+prepends to the existing system prompt. Summary coverage includes only uncovered messages
+actually sent; prior summaries supply background. Draft continuation supplies an assistant
+prefix and retains the configured `endWithUserTurn` fallback. Its conservative reservation
+can leave a little unused context space. An oversized system prompt is warned about; source
+content retains ordinary fitting behavior. No separate overflow policy is applied to title requests.
+Summary instructions come from the configured prompt without appended flow-specific text.
+Basic and recursive summaries have separate editable prompts in the summary settings store.
+Text completion rendering uses the collected token budget without retokenizing the final prompt.
 
-```text
-Chat A: Model A / User 1 → stream A ─────────→ save A → deferred title A
-Chat B: Model B / User 2 →      stream B ─────────────→ save B
+`APIBuilder.executeRequest` normalizes structured reasoning and inline think tags and awaits
+flow callbacks. Each flow owns its output accumulation. Failed completions discard output;
+cancelled completions save partial output. Chat actions publish persistence before the
+operation is released. Summary-only cancellation retains the draft and allows automatic
+composition to continue with available history. Titles do not alter reply output or stats.
+Stop during saving aborts the controller without interrupting persistence; the next request's
+signal check prevents it from starting. Completion callbacks run outside request error handling,
+so a save failure cannot trigger a cancellation callback or a second save attempt.
 
-Title A still uses Model A / User 1.
-Stopping Chat A aborts its foreground controller; Chat B continues.
-```
-
-## Local call chain
-
-```text
-localInference(generationId, inputs)
-├─ verifyModelLoaded()               load linked/last model if required
-│  └─ model.load() → runLocalModelOperation()
-├─ activateLocalTokenizer()
-├─ buildLocalPayload()
-│  ├─ obtainFields()                 LocalInference.ts; uses prepareGenerationContext()
-│  └─ buildChatCompletionContext() + native model template
-│     OR buildTextCompletionContext()
-├─ optional KV validation/load       wait for mismatch confirmation if required
-├─ runLocalCompletion()
-│  └─ model.completion()
-│     ├─ token callback → stop filter → appendGeneration()
-│     ├─ completion callback → timings
-│     └─ optional KV save
-└─ finally → finishGeneration(reason)
-```
-
-Example:
-
-```text
-Load model A → prepare Chat A → native completion → save → release generation
-                               ↑
-                    Chat B local request is blocked
-```
-
-Loads/unloads use a separate serial queue to limit allocation overlap. A model switch unloads the old model and loads the new model/projector within one queue entry.
-
-## Shared persistence and display handoff
-
-```text
-finishGeneration()
-└─ saveGeneration()
-   ├─ updateSwipe()                  save output/timings; preserve original if no output
-   ├─ publishDatabaseChanges()       synchronously refresh affected live-query snapshots
-   ├─ removeGenerationOutput()       UI now reads committed database text
-   └─ releaseGenerationRuntime()     release chat lease and resolve runtime.done
-```
-
-Save failure retains output and the lease for retry. Completion requires no UI acknowledgment, repaint delay, or text comparison.
-
-`abortGeneration(chatId)` aborts that chat's controller. Local execution also calls `stopCompletion()` when native completion is running. Partial output is saved.
-
-## Deferred tasks and service lifetime
-
-```text
-scheduleDeferredTask(chatId, run, { mode, kind })
-├─ create reactive task record       pending
-└─ runGenerationTask()               register queue time with native service
-   └─ runPendingDeferredTasks()
-      ├─ no capacity: remain pending
-      └─ capacity available: running → execute → terminal status
-```
-
--   Pending tasks consume no inference capacity. Foreground requests take priority over pending tasks.
--   Cancellation signals the task. Running work remains `cancelling` and retains capacity until it settles.
--   Execution timeout defaults to two minutes; queue timeout is optional.
--   `useDeferredTasks(chatId)` lists records. `useDeferredTask(id)` exposes the record, cancellation, and dismissal.
--   `service.ts` tracks promises covering queued and executing work. It stops the native service after all registered work settles.
-
-## Capacity and ownership
-
--   One foreground generation per chat, including chats sharing a character.
--   Remote concurrency defaults on; local generation remains limited to one.
--   Foreground requests are blocked when capacity is unavailable.
--   Engine generation code owns execution, output, and cancellation. Chat code owns persistence and mutation leases; it does not import the engine.
+Tool execution remains deferred.

@@ -3,67 +3,51 @@ import { useShallow } from 'zustand/react/shallow'
 
 import { AppSettings } from '@lib/constants/appSettings'
 import { useAppModeStore } from '@lib/state/AppMode'
+import { useChatAccessState } from '@lib/state/chat/access'
 
-import { useDeferredTaskState, isDeferredTaskRunning, dismissDeferredTask } from './deferredState'
-import { useLocalModelResourceState } from './localResource'
-import { cancelDeferredTask } from './scheduler'
-import { isActiveGeneration, useGenerationState } from './state'
+import { useGenerationQueue, type Generation } from './store'
+import { useLocalModelResourceState } from '../Local/operations'
 
-export const useChatGenerating = (chatId?: number) =>
-    useGenerationState((state) =>
-        Object.values(state.generations).some(
-            (item) => item.chatId === chatId && isActiveGeneration(item)
-        )
+export type GenerationStatus = Pick<
+    Generation,
+    'chatId' | 'stage' | 'summaryId' | 'controller' | 'summaryController'
+>
+
+export const useChatGeneration = (chatId?: number) =>
+    useGenerationQueue(
+        useShallow((state): GenerationStatus | undefined => {
+            const generation = chatId === undefined ? undefined : state.generations[chatId]
+            if (!generation) return
+            return {
+                chatId: generation.chatId,
+                stage: generation.stage,
+                summaryId: generation.summaryId,
+                controller: generation.controller,
+                summaryController: generation.summaryController,
+            }
+        })
     )
 
+export const useChatGenerating = (chatId?: number) =>
+    useGenerationQueue((state) => chatId !== undefined && !!state.generations[chatId])
+
 export const useSwipeGeneration = (swipeId: number) =>
-    useGenerationState((state) =>
-        Object.values(state.generations).find((item) => item.swipeId === swipeId)
+    useGenerationQueue((state) =>
+        Object.values(state.generations).find((generation) => generation.swipeId === swipeId)
     )
 
 export const useCanStartGeneration = (chatId?: number) => {
     const mode = useAppModeStore((state) => state.appMode)
     const [concurrent] = useMMKVBoolean(AppSettings.ConcurrentGenerations)
-    // Derive availability from subscribed values. Discarded subscriptions followed by an
-    // imperative read can leave React Compiler caching the old result for this chat/mode.
-    const generationBlocked = useGenerationState((state) =>
-        Object.values(state.generations).some(
-            (item) =>
-                (item.chatId === chatId &&
-                    (isActiveGeneration(item) || (!!item.error && !item.persisted))) ||
-                (isActiveGeneration(item) &&
-                    (concurrent === false || (mode === 'local' && item.mode === 'local')))
-        )
+    const busy = useGenerationQueue(
+        (state) =>
+            (chatId !== undefined && !!state.generations[chatId]) ||
+            ((mode === 'local' || concurrent === false) &&
+                Object.keys(state.generations).length > 0)
     )
-    const deferredBlocked = useDeferredTaskState((state) =>
-        Object.values(state.tasks).some(
-            (task) =>
-                isDeferredTaskRunning(task) &&
-                (concurrent === false || (mode === 'local' && task.mode === 'local'))
-        )
+    const locked = useChatAccessState(
+        (state) => chatId !== undefined && state.leases[chatId] !== undefined
     )
     const modelBusy = useLocalModelResourceState((state) => state.operations > 0)
-    return (
-        chatId !== undefined &&
-        !generationBlocked &&
-        !deferredBlocked &&
-        !(mode === 'local' && modelBusy)
-    )
-}
-
-export const useDeferredTasks = (chatId?: number) =>
-    useDeferredTaskState(
-        useShallow((state) =>
-            Object.values(state.tasks).filter(
-                (task) => chatId === undefined || task.chatId === chatId
-            )
-        )
-    )
-export const useDeferredTask = (id: number) => {
-    const task = useDeferredTaskState((state) => state.tasks[id])
-    return {
-        task: task,
-        cancel: () => cancelDeferredTask(id),
-        dismiss: () => dismissDeferredTask(id),
-    }
+    return chatId !== undefined && !busy && !locked && !(mode === 'local' && modelBusy)
 }

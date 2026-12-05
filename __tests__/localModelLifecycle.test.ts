@@ -1,10 +1,12 @@
 import { initLlama } from 'cui-llama.rn'
 
-import { useDeferredTaskState } from '../lib/engine/generation/deferredState'
-import { useLocalModelResourceState } from '../lib/engine/generation/localResource'
-import { useGenerationState } from '../lib/engine/generation/state'
-import { localRuntime, useLocalRuntime } from '../lib/engine/Local/runtime'
 import { getLocalModel } from '../lib/engine/Local/models'
+import { useLocalModelResourceState } from '../lib/engine/Local/operations'
+import { localRuntime, useLocalRuntime } from '../lib/engine/Local/runtime'
+let mockGenerations: Record<number, { mode: string; chatId: number }> = {}
+jest.mock('../lib/engine/generation/store', () => ({
+    useGenerationQueue: { getState: () => ({ generations: mockGenerations }) },
+}))
 
 jest.mock('cui-llama.rn', () => ({ initLlama: jest.fn() }))
 jest.mock('@vali98/react-native-fs', () => ({ closeFd: jest.fn(), getContentFd: jest.fn() }))
@@ -50,8 +52,7 @@ const context = (events: string[]) => ({
 })
 beforeEach(() => {
     jest.clearAllMocks()
-    useDeferredTaskState.setState({ tasks: {} })
-    useGenerationState.setState({ generations: {} })
+    mockGenerations = {}
     useLocalRuntime.setState({ session: undefined })
 })
 
@@ -101,21 +102,10 @@ test('a queued model load waits for native unloading to finish', async () => {
 test('model unloading is blocked until a deferred local summary has settled', async () => {
     const previous = context([])
     useLocalRuntime.setState({ session: { model: model(1), context: previous as any, config } })
-    useDeferredTaskState.setState({
-        tasks: {
-            1: {
-                id: 1,
-                chatId: 1,
-                kind: 'summary',
-                mode: 'local',
-                status: 'running',
-                createdAt: 0,
-            },
-        },
-    })
+    mockGenerations = { 1: { mode: 'local', chatId: 1 } }
     await expect(localRuntime.unload()).rejects.toThrow()
     expect(previous.release).not.toHaveBeenCalled()
-    useDeferredTaskState.setState({ tasks: {} })
+    mockGenerations = {}
     await localRuntime.unload()
     expect(previous.release).toHaveBeenCalledTimes(1)
 })

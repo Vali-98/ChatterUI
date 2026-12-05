@@ -5,7 +5,7 @@ import { InstructType } from '@lib/state/Instructs'
 import { getNestedValue } from '@lib/utils/Parsing'
 
 import { APIConfiguration, APISampler, APIValues } from './APIBuilder.types'
-import { Message } from './ContextBuilder'
+import type { Message } from './APIBuilder.types'
 
 export interface RequestBuilderParams {
     apiConfig: APIConfiguration

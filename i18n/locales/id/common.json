@@ -76,5 +76,6 @@
     "common.activity.empty": "Tidak ada aktivitas saat ini",
     "common.activity.chat": "Chat ini",
     "common.activity.app": "Aktivitas aplikasi",
-    "common.placeholders.name": "Nama…"
+    "common.placeholders.name": "Nama…",
+    "common.errors.cannotSwitchModeWhileBusy": "Tidak dapat beralih mode saat sibuk"
 }

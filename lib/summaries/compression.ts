@@ -17,11 +17,11 @@ export const selectCompressionPlan = (
     summaries: ChatSummary[],
     options: {
         capacity: number
-        used: number
         cutoff?: number
         minimumPercent: number
         maximumCoveragePercent: number
         consolidate: boolean
+        consolidationThresholdPercent: number
     }
 ): CompressionPlan | undefined => {
     const minimum = (options.capacity * options.minimumPercent) / 100
@@ -48,7 +48,11 @@ export const selectCompressionPlan = (
     const summaryTokens = items
         .filter((item) => item.kind === 'summary')
         .reduce((sum, item) => sum + item.tokens, 0)
-    if (!options.consolidate || summaryTokens <= options.used / 2) return
+    if (
+        !options.consolidate ||
+        summaryTokens < (options.capacity * options.consolidationThresholdPercent) / 100
+    )
+        return
     let group: number[] = []
     let groupTokens = 0
     for (const item of items) {

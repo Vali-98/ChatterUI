@@ -76,5 +76,6 @@
     "common.activity.empty": "No current activity",
     "common.activity.chat": "This chat",
     "common.activity.app": "App activity",
-    "common.placeholders.name": "Name…"
+    "common.placeholders.name": "Name…",
+    "common.errors.cannotSwitchModeWhileBusy": "Cannot switch modes while busy"
 }

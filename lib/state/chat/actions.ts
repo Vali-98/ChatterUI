@@ -2,6 +2,7 @@ import { t } from 'i18next'
 
 import { AppSettings } from '@lib/constants/appSettings'
 import { Tokenizer } from '@lib/engine/Tokenizer'
+import { publishDatabaseChanges } from '@lib/queries/databaseQuery'
 import { Characters } from '@lib/state/characters'
 import { Logger } from '@lib/state/Logger'
 import { getActiveMacros, replaceMacros } from '@lib/state/Macros'
@@ -32,14 +33,14 @@ export const countMessageTokens = async (
     if (message.id === -1) return 0
     const swipe = message.swipes.find((item) => item.active)
     if (!swipe) return 0
-    // Stored counts have no tokenizer/model identity, so recalculate for each prompt.
+    if (swipe.token_length !== null) return swipe.token_length
     const count = await tokenize(
         swipe.swipe,
         message.attachments
             .filter((attachment) => attachment.type === 'image')
             .map((attachment) => attachment.uri)
     )
-    if (swipe.token_length !== count) db.update.swipe(swipe.id, { token_length: count })
+    db.update.swipe(swipe.id, { token_length: count })
     return count
 }
 
@@ -223,6 +224,23 @@ export const editSwipe = (swipeId: number, input: { text: string; reasoning: str
         resetLength: input.text.length,
         resetReasoningLength: input.reasoning.length,
     })
+
+// Publish the saved reply before its transient generation output is released.
+export const saveGeneratedReply = async (
+    chatId: number,
+    swipeId: number,
+    text: string,
+    options: UpdateSwipeOptions
+) => {
+    const saved = await updateSwipe(swipeId, text, options)
+    if (!saved) throw new Error('The generated reply no longer exists')
+    publishDatabaseChanges([
+        { table: 'chat_swipes', rowId: swipeId },
+        { table: 'swipe_reasoning', rowId: swipeId },
+        { table: 'chats', rowId: chatId },
+    ])
+    return saved
+}
 
 export const editMessage = async (messageId: number, input: EditMessageInput) => {
     const context = db.query.swipeContext(input.swipeId)

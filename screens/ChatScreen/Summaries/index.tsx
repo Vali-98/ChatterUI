@@ -14,13 +14,23 @@ import BottomSheetControls, { BottomSheetButton } from '@components/views/Bottom
 import ListCard, { ListCardSection } from '@components/views/ListCard'
 import ThemedSpinner from '@components/views/ThemedSpinner'
 import type { ChatSummary } from '@db/schema'
-import { isDeferredTaskActive, type DeferredTask } from '@lib/engine/generation/deferredState'
-import { useDeferredTasks } from '@lib/engine/generation/hooks'
-import { cancelDeferredTask } from '@lib/engine/generation/scheduler'
-import { deleteSummary, generateSummary, saveSummary } from '@lib/engine/summaries/actions'
+import {
+    generateChatSummary,
+    continueChatSummary,
+    regenerateChatSummary,
+    regenerateChatSummaryWithLatestHistory,
+} from '@lib/engine/generation/action'
+import {
+    useChatGeneration,
+    useCanStartGeneration,
+    type GenerationStatus,
+} from '@lib/engine/generation/hooks'
+import { useGenerationQueue } from '@lib/engine/generation/store'
 import { useLiveQuerySync } from '@lib/hooks/liveQuery'
 import { contextHistory } from '@lib/queries/contextAllocation'
+import { useChatEditable } from '@lib/state/chat/access'
 import { Logger } from '@lib/state/Logger'
+import { deleteSummary, saveSummary } from '@lib/summaries/actions'
 import { summaryManagerList, summaryInputList } from '@lib/summaries/db'
 import { useSummaryPanelState } from '@lib/summaries/panelState'
 import { useSummarySettingsStore } from '@lib/summaries/settingsStore'
@@ -28,13 +38,15 @@ import { Theme } from '@lib/theme/ThemeManager'
 
 const SummaryEditor = ({
     summary,
-    task,
+    operation,
     enabled,
+    editable,
     select,
 }: {
     summary: ChatSummary & { sourceCount: number; inputCount?: number }
-    task?: DeferredTask
+    operation?: GenerationStatus
     enabled: boolean
+    editable: boolean
     select: (id?: number) => void
 }) => {
     const { t } = useTranslation()
@@ -113,7 +125,7 @@ const SummaryEditor = ({
                         {t('summary.sourceChanged')}
                     </TText>
                 )}
-                {task ? (
+                {operation ? (
                     <ListCard
                         active={false}
                         style={{
@@ -132,7 +144,7 @@ const SummaryEditor = ({
                             <ThemedSpinner />
                             <TText color="400">
                                 {t(
-                                    `summary.tasks.${task.status}.${summary.kind === 'consolidation' ? 'consolidation' : 'summary'}`
+                                    `summary.tasks.running.${summary.kind === 'consolidation' ? 'consolidation' : 'summary'}`
                                 )}
                             </TText>
                         </View>
@@ -140,8 +152,10 @@ const SummaryEditor = ({
                             label={t('common.actions.cancel')}
                             variant="secondary"
                             viewStyle={{ paddingHorizontal: 12 }}
-                            disabled={task.status === 'cancelling'}
-                            onPress={() => cancelDeferredTask(task.id)}
+                            disabled={operation.summaryController?.signal.aborted}
+                            onPress={() =>
+                                useGenerationQueue.getState().cancelSummary(operation.chatId)
+                            }
                         />
                     </ListCard>
                 ) : (
@@ -153,7 +167,7 @@ const SummaryEditor = ({
                             setContentHeight(Math.ceil(event.nativeEvent.contentSize.height))
                         }
                         scrollEnabled={false}
-                        editable={!archived}
+                        editable={!archived && editable}
                         fieldStyle={{
                             borderColor: summary.source_changed
                                 ? color.warning._500
@@ -166,13 +180,10 @@ const SummaryEditor = ({
                                     <ThemedTextInput.Action
                                         iconName="reload"
                                         label={t('summary.regenerate')}
-                                        disabled={!!task || !enabled}
+                                        disabled={!!operation || !enabled}
                                         onPress={() =>
                                             run(() => {
-                                                const next = generateSummary(summary.chat_id, {
-                                                    summaryId: summary.id,
-                                                })
-                                                if (next) select(next.summaryId)
+                                                regenerateChatSummary(summary.chat_id, summary.id)
                                             })
                                         }
                                     />
@@ -180,13 +191,13 @@ const SummaryEditor = ({
                                         <ThemedTextInput.Action
                                             iconName="double-right"
                                             label={t('summary.replaceWithNewer')}
-                                            disabled={!!task || !enabled}
+                                            disabled={!!operation || !enabled}
                                             onPress={() =>
                                                 run(() =>
-                                                    generateSummary(summary.chat_id, {
-                                                        summaryId: summary.id,
-                                                        supersedeDraft: true,
-                                                    })
+                                                    regenerateChatSummaryWithLatestHistory(
+                                                        summary.chat_id,
+                                                        summary.id
+                                                    )
                                                 )
                                             }
                                         />
@@ -195,14 +206,16 @@ const SummaryEditor = ({
                                         <ThemedTextInput.Action
                                             iconName="forward"
                                             label={t('summary.continue')}
-                                            disabled={!!task || !enabled || summary.source_changed}
+                                            disabled={
+                                                !!operation || !enabled || summary.source_changed
+                                            }
                                             onPress={() =>
                                                 run(() =>
-                                                    generateSummary(summary.chat_id, {
-                                                        summaryId: summary.id,
-                                                        continueDraft: true,
-                                                        draftContent: content,
-                                                    })
+                                                    continueChatSummary(
+                                                        summary.chat_id,
+                                                        summary.id,
+                                                        content
+                                                    )
                                                 )
                                             }
                                         />
@@ -242,13 +255,13 @@ const SummaryEditor = ({
                     <BottomSheetButton
                         label={t('common.actions.delete')}
                         variant="secondary"
-                        disabled={!!task}
+                        disabled={!editable}
                         onPress={handleDelete}
                         level="error"
                     />
                     <BottomSheetButton
                         label={t('common.actions.save')}
-                        disabled={!!task || !content.trim()}
+                        disabled={!editable || !content.trim()}
                         onPress={() =>
                             run(() => {
                                 saveSummary(summary.id, content)
@@ -264,8 +277,9 @@ const SummaryEditor = ({
 
 const SummaryEditorSheet = ({
     summary,
-    task,
+    operation,
     enabled,
+    editable,
     select,
     onSettings,
 }: Omit<ComponentProps<typeof SummaryEditor>, 'summary'> & {
@@ -304,8 +318,9 @@ const SummaryEditorSheet = ({
                     <SummaryEditor
                         key={`${summary.id}:${summary.content}`}
                         summary={summary}
-                        task={task}
+                        operation={operation}
                         enabled={enabled}
+                        editable={editable}
                         select={selectSummary}
                     />
                 </>
@@ -323,6 +338,9 @@ const SummarySheet = () => {
     const { chatId, summaryId, select, close } = useSummaryPanelState()
     useFocusEffect(useCallback(() => () => close(), [close]))
     const enabled = useSummarySettingsStore((state) => state.enabled)
+    const canGenerate = useCanStartGeneration(chatId)
+    const currentOperation = useChatGeneration(chatId)
+    const editable = useChatEditable(chatId ?? -1)
     const { data: summaries } = useLiveQuerySync(summaryManagerList(chatId ?? -1), {
         key: ['summary-manager', chatId],
         watch: [
@@ -332,20 +350,22 @@ const SummarySheet = () => {
         ],
         enabled: chatId !== undefined,
     })
-    const tasks = useDeferredTasks(chatId).filter(isDeferredTaskActive)
-    const taskFor = (id?: number) =>
-        tasks.find(
-            (item) =>
-                item.kind === 'summary' &&
-                (item.resourceId === id ||
-                    summaries
-                        .find((summary) => summary.id === id)
-                        ?.dependentIds.includes(item.resourceId ?? -1) ||
-                    summaries.some(
-                        (draft) => draft.id === item.resourceId && draft.replaces_id === id
-                    ))
-        )
-    const task = taskFor(summaryId)
+    const operationFor = (id?: number) =>
+        currentOperation?.summaryId !== undefined &&
+        (currentOperation.summaryId === id ||
+            summaries
+                .find((summary) => summary.id === id)
+                ?.dependentIds.includes(currentOperation.summaryId) ||
+            summaries.some(
+                (draft) => draft.id === currentOperation.summaryId && draft.replaces_id === id
+            ))
+            ? currentOperation
+            : undefined
+    const operation = operationFor(summaryId)
+    const activeSummaryId = currentOperation?.summaryId
+    useEffect(() => {
+        if (activeSummaryId !== undefined) select(activeSummaryId)
+    }, [activeSummaryId, select])
     const visible = summaries.filter((item) =>
         showPrevious
             ? item.status === 'replaced'
@@ -394,7 +414,7 @@ const SummarySheet = () => {
                 />
             </View>
             {!enabled && <TText>{t('summary.disabled')}</TText>}
-            {summaries.some((item) => item.status === 'draft' && !taskFor(item.id)) && (
+            {summaries.some((item) => item.status === 'draft' && !operationFor(item.id)) && (
                 <TText style={{ color: color.warning._700 }}>{t('summary.paused')}</TText>
             )}
             {summaries.some((item) => item.status === 'replaced') && (
@@ -407,7 +427,7 @@ const SummarySheet = () => {
             {visible.length ? (
                 <ScrollView style={{ flex: 1 }} contentContainerStyle={{ rowGap: 8 }}>
                     {visible.map((item) => {
-                        const busy = !!taskFor(item.id)
+                        const busy = !!operationFor(item.id)
                         const active = item.status === 'accepted'
                         const needsReview =
                             !busy && (item.source_changed || item.status === 'draft')
@@ -455,21 +475,22 @@ const SummarySheet = () => {
                 level="primary"
                 disabled={
                     !enabled ||
+                    !canGenerate ||
                     summaries.some((item) => item.status === 'draft') ||
-                    tasks.some((item) => item.kind === 'summary')
+                    !!currentOperation
                 }
                 onPress={() => {
                     if (chatId !== undefined)
                         run(() => {
-                            const next = generateSummary(chatId)
-                            if (next) select(next.summaryId)
+                            generateChatSummary(chatId)
                         })
                 }}
             />
             <SummaryEditorSheet
                 summary={summaries.find((item) => item.id === summaryId)}
-                task={task}
-                enabled={enabled}
+                operation={operation}
+                enabled={enabled && canGenerate}
+                editable={editable}
                 select={select}
                 onSettings={openSettings}
             />

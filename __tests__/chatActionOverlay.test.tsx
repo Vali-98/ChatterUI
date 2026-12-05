@@ -1,10 +1,10 @@
 import React, { act } from 'react'
 import { BackHandler } from 'react-native'
 
-import { ChatActionAnchorProvider } from '../screens/ChatScreen/ChatWindow/ChatActionAnchor'
-import ChatActionOverlay from '../screens/ChatScreen/ChatWindow/ChatActionOverlay'
 import type { ChatMessage } from '../lib/state/chat/types'
 import { useChatActionsState } from '../lib/state/components/ChatControls'
+import { ChatActionAnchorProvider } from '../screens/ChatScreen/ChatWindow/ChatActionAnchor'
+import ChatActionOverlay from '../screens/ChatScreen/ChatWindow/ChatActionOverlay'
 
 jest.mock('expo-router', () => ({
     useFocusEffect: (effect: () => void) => require('react').useEffect(effect, [effect]),

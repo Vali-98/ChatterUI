@@ -28,9 +28,8 @@ import ThemedSpinner from '@components/views/ThemedSpinner'
 import { XAxisOnlyTransition } from '@lib/animations/transitions'
 import { useAudioAttachmentPicker } from '@lib/audio/useAudioAttachmentPicker'
 import { AppSettings } from '@lib/constants/appSettings'
+import { abortGeneration, submitMessage } from '@lib/engine/generation/action'
 import { useChatGenerating, useCanStartGeneration } from '@lib/engine/generation/hooks'
-import { abortGeneration } from '@lib/engine/generation/runtime'
-import { submitMessage } from '@lib/engine/Inference'
 import { useActiveProvider } from '@lib/hooks/ActiveProvider'
 import { useUnfocusTextInput } from '@lib/hooks/UnfocusTextInput'
 import { Chats } from '@lib/state/chat'
@@ -75,9 +74,9 @@ const ChatInput = () => {
         }))
     )
 
-    const abortResponse = async () => {
+    const abortResponse = () => {
         Logger.info(t('chat.input.errors.abortGeneration'))
-        if (chatId !== undefined) await abortGeneration(chatId)
+        if (chatId !== undefined) abortGeneration(chatId)
     }
 
     const handleSend = async () => {

@@ -7,7 +7,7 @@ import ThemedTextInput from '@components/input/ThemedTextInput'
 import SettingsPage from '@components/settings/SettingsPage'
 import { AppSettings } from '@lib/constants/appSettings'
 import { DEFAULT_CONTINUATION_PROMPT } from '@lib/constants/generation'
-import { useGenerationSettingsStore } from '@lib/engine/generation/settingsStore'
+import { useGenerationSettingsStore } from '@lib/state/generationSettingsStore'
 
 const GeneratingSettings = () => {
     const { t } = useTranslation()

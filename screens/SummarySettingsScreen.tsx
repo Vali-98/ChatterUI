@@ -73,6 +73,23 @@ const SummarySettingsScreen = () => {
                                     settings.update({ consolidateSummaries })
                                 }
                             />
+                            {settings.consolidateSummaries && (
+                                <>
+                                    <ThemedSlider
+                                        label={t('summary.consolidationThreshold')}
+                                        min={5}
+                                        max={95}
+                                        step={5}
+                                        value={settings.consolidationThreshold}
+                                        onValueChange={(consolidationThreshold) =>
+                                            settings.update({ consolidationThreshold })
+                                        }
+                                    />
+                                    <TText color="400" size={12}>
+                                        {t('summary.consolidationThresholdDescription')}
+                                    </TText>
+                                </>
+                            )}
                             <ThemedSwitchRow
                                 label={t('summary.autoContinue')}
                                 description={t('summary.autoContinueDescription')}
@@ -106,6 +123,18 @@ const SummarySettingsScreen = () => {
                         onChangeText={(prompt) => settings.update({ prompt })}
                     />
                     <TText color="400">{t('summary.historyDescription')}</TText>
+                    {settings.autoGenerate && settings.consolidateSummaries && (
+                        <>
+                            <SectionTitle>{t('summary.consolidationPrompt')}</SectionTitle>
+                            <ThemedTextInput
+                                multiline
+                                value={settings.consolidationPrompt}
+                                onChangeText={(consolidationPrompt) =>
+                                    settings.update({ consolidationPrompt })
+                                }
+                            />
+                        </>
+                    )}
                 </>
             )}
         </SettingsPage>
