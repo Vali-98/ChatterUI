@@ -42,7 +42,7 @@ const AudioAttachment = ({ source }: { source: AudioSource }) => {
                 paddingRight: 12,
                 paddingLeft: 16,
                 paddingVertical: 6,
-                borderRadius: 24,
+                borderRadius: 12,
                 backgroundColor: color.neutral._100,
                 borderWidth: 1,
                 borderColor: color.primary._300,

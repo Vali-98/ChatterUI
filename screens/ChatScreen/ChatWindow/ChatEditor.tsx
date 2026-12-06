@@ -1,20 +1,22 @@
 import { launchImageLibraryAsync } from 'expo-image-picker'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { View, ScrollView, Pressable } from 'react-native'
+import { View, ScrollView } from 'react-native'
 import { create } from 'zustand'
 
-import IconButton from '@components/buttons/IconButton'
 import ThemedButton from '@components/buttons/ThemedButton'
 import HorizontalSelector from '@components/input/HorizontalSelector'
 import ThemedMarkdownInput, { type MarkdownInputRef } from '@components/input/ThemedMarkdownInput'
 import AttachmentViewer from '@components/media/AttachmentViewer'
-import AudioAttachment from '@components/media/AudioAttachment'
+import AudioCard from '@components/media/AudioCard'
+import ImageCard from '@components/media/ImageCard'
+import MediaCard from '@components/media/MediaCard'
 import TText from '@components/text/TText'
 import BottomSheet, { BottomSheetRef, createBottomSheetRef } from '@components/views/BottomSheet'
 import BottomSheetControls, { BottomSheetButton } from '@components/views/BottomSheetControls'
-import ScaledImage from '@components/views/ScaledImage'
 import { pickAudioAttachments } from '@lib/audio/files'
+import { playAudio } from '@lib/audio/player'
+import { useAudioState } from '@lib/audio/state'
 import { useLiveQueryAsync } from '@lib/hooks/liveQuery'
 import { useUnfocusTextInput } from '@lib/hooks/UnfocusTextInput'
 import { Chats, type ChatMessage } from '@lib/state/chat'
@@ -74,6 +76,11 @@ const MessageEditor = ({
     const committing = useRef(false)
     const [viewerIndex, setViewerIndex] = useState<number>()
     const images = draft.attachments.filter((item) => item.type === 'image')
+    const playingUri = useAudioState((state) =>
+        state.session?.status === 'playing' || state.session?.status === 'loading'
+            ? state.session.uri
+            : undefined
+    )
     const save = async () => {
         if (!editable || committing.current) return
         committing.current = true
@@ -170,54 +177,51 @@ const MessageEditor = ({
                                 {t('chat.attachments.empty')}
                             </TText>
                         )}
-                        {draft.attachments.map((item) => (
-                            <View
-                                key={item.uri}
-                                style={{
-                                    flexDirection: 'row',
-                                    alignItems: 'center',
-                                    columnGap: 12,
-                                }}>
-                                {item.type === 'image' && (
-                                    <Pressable onPress={() => setViewerIndex(images.indexOf(item))}>
-                                        <ScaledImage
-                                            uri={item.uri}
-                                            style={{ height: 72, maxWidth: 120, borderRadius: 8 }}
+                        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                            {draft.attachments.map((item) => {
+                                const onRemove = saving
+                                    ? undefined
+                                    : () =>
+                                          setDraft((draft) => ({
+                                              ...draft,
+                                              attachments: draft.attachments.filter(
+                                                  (attachment) => attachment !== item
+                                              ),
+                                          }))
+                                if (item.type === 'image')
+                                    return (
+                                        <ImageCard
+                                            key={item.uri}
+                                            name={item.name}
+                                            source={{ uri: item.uri }}
+                                            onPress={() => setViewerIndex(images.indexOf(item))}
+                                            onRemove={onRemove}
                                         />
-                                    </Pressable>
-                                )}
-                                {item.type === 'audio' ? (
-                                    <View style={{ flex: 1 }}>
-                                        <AudioAttachment
-                                            source={{
-                                                uri: item.uri,
-                                                name: item.name,
-                                                chatId: entry.chat_id,
-                                                messageId: entry.id,
-                                            }}
+                                    )
+                                if (item.type === 'audio')
+                                    return (
+                                        <AudioCard
+                                            key={item.uri}
+                                            name={item.name}
+                                            playing={playingUri === item.uri}
+                                            onPlay={() =>
+                                                playAudio({
+                                                    uri: item.uri,
+                                                    name: item.name,
+                                                    chatId: entry.chat_id,
+                                                    messageId: entry.id,
+                                                })
+                                            }
+                                            onRemove={onRemove}
                                         />
-                                    </View>
-                                ) : (
-                                    <TText numberOfLines={2} style={{ flex: 1 }}>
-                                        {item.name}
-                                    </TText>
-                                )}
-                                <IconButton
-                                    iconName="close"
-                                    variant="tertiary"
-                                    accessibilityLabel={t('chat.attachments.remove')}
-                                    onPress={() =>
-                                        setDraft((draft) => ({
-                                            ...draft,
-                                            attachments: draft.attachments.filter(
-                                                (attachment) => attachment !== item
-                                            ),
-                                        }))
-                                    }
-                                    disabled={saving}
-                                />
-                            </View>
-                        ))}
+                                    )
+                                return (
+                                    <MediaCard key={item.uri} name={item.name} onRemove={onRemove}>
+                                        <View />
+                                    </MediaCard>
+                                )
+                            })}
+                        </View>
                         <ThemedButton
                             iconName="picture"
                             label={t('chat.input.actions.addImage')}

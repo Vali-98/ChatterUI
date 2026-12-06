@@ -25,6 +25,8 @@ import Notice, { NoticeAction } from '@components/views/Notice'
 import NoticeProgress from '@components/views/NoticeProgress'
 import { Theme } from '@lib/theme/ThemeManager'
 
+import MediaCardsTest from './MediaCardsTest'
+
 const selectorData = [
     { label: 'Item 0', value: '0' },
     { label: 'Item 1', value: '1' },
@@ -186,6 +188,10 @@ const ComponentTestScreen = () => {
                 />
 
                 <ActivityTest />
+
+                <CollapsableTitle title="Media cards">
+                    <MediaCardsTest />
+                </CollapsableTitle>
 
                 <CollapsableTitle title="Buttons">
                     <View style={{ rowGap: 16 }}>

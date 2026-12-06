@@ -1,6 +1,5 @@
 import MaterialIcons from '@react-native-vector-icons/material-icons/static'
 import { randomUUID } from 'expo-crypto'
-import { Image } from 'expo-image'
 import { launchImageLibraryAsync, requestMediaLibraryPermissionsAsync } from 'expo-image-picker'
 import { router } from 'expo-router'
 import { useState } from 'react'
@@ -18,14 +17,18 @@ import { useShallow } from 'zustand/react/shallow'
 
 import IconButton from '@components/buttons/IconButton'
 import ThemedMarkdownInput, { type MarkdownInputRef } from '@components/input/ThemedMarkdownInput'
-import AudioAttachment from '@components/media/AudioAttachment'
+import AttachmentViewer from '@components/media/AttachmentViewer'
+import AudioCard from '@components/media/AudioCard'
 import AudioRecordingSheet from '@components/media/AudioRecordingSheet'
+import ImageCard from '@components/media/ImageCard'
 import Alert from '@components/views/Alert'
 import { useBottomSheetRef } from '@components/views/BottomSheet'
 import CameraSheet from '@components/views/CameraSheet'
 import ContextMenu from '@components/views/ContextMenu'
 import ThemedSpinner from '@components/views/ThemedSpinner'
 import { XAxisOnlyTransition } from '@lib/animations/transitions'
+import { playAudio } from '@lib/audio/player'
+import { useAudioState } from '@lib/audio/state'
 import { useAudioAttachmentPicker } from '@lib/audio/useAudioAttachmentPicker'
 import { AppSettings } from '@lib/constants/appSettings'
 import { abortGeneration, submitMessage } from '@lib/engine/generation/action'
@@ -54,6 +57,13 @@ const ChatInput = () => {
     const { color, borderRadius, spacing } = Theme.useTheme()
     const [sendOnEnter] = useMMKVBoolean(AppSettings.SendOnEnter)
     const [attachments, setAttachments] = useState<Attachment[]>([])
+    const [viewerIndex, setViewerIndex] = useState<number>()
+    const images = attachments.filter((item) => item.type === 'image')
+    const playingUri = useAudioState((state) =>
+        state.session?.status === 'playing' || state.session?.status === 'loading'
+            ? state.session.uri
+            : undefined
+    )
     const [hideOptions, setHideOptions] = useState(false)
     const cameraSheetRef = useBottomSheetRef()
     const recordingSheetRef = useBottomSheetRef()
@@ -171,12 +181,10 @@ const ChatInput = () => {
                 itemLayoutAnimation={LinearTransition}
                 style={{
                     display: attachments.length > 0 ? 'flex' : 'none',
-
-                    backgroundColor: color.neutral._200,
                     borderRadius: borderRadius.m,
                 }}
                 horizontal
-                contentContainerStyle={{ columnGap: spacing.xl, padding: spacing.l }}
+                contentContainerStyle={{ columnGap: spacing.m, paddingBottom: spacing.m }}
                 data={attachments}
                 keyExtractor={(item) => item.uri}
                 renderItem={({ item }) => {
@@ -184,53 +192,47 @@ const ChatInput = () => {
                         <Animated.View
                             entering={BounceIn}
                             exiting={ZoomOut.duration(100)}
-                            style={{ alignItems: 'center', rowGap: 8 }}>
+                            style={{ alignItems: 'center' }}>
                             {item.type === 'image' ? (
-                                <Image
+                                <ImageCard
+                                    name={item.name}
                                     source={{ uri: item.uri }}
-                                    style={{
-                                        width: 128,
-                                        height: undefined,
-                                        aspectRatio: 1,
-                                        borderRadius: borderRadius.m,
-                                        borderWidth: 1,
-                                        borderColor: color.primary._500,
-                                    }}
+                                    onPress={() => setViewerIndex(images.indexOf(item))}
+                                    onRemove={() =>
+                                        setAttachments((current) =>
+                                            current.filter((a) => a.uri !== item.uri)
+                                        )
+                                    }
                                 />
                             ) : (
-                                <View style={{ width: 292, paddingRight: 32 }}>
-                                    <AudioAttachment
-                                        source={{
+                                <AudioCard
+                                    name={item.name}
+                                    playing={playingUri === item.uri}
+                                    onPlay={() =>
+                                        playAudio({
                                             uri: item.uri,
                                             name: item.name,
                                             chatId: chatId ?? -1,
-                                        }}
-                                    />
-                                </View>
+                                        })
+                                    }
+                                    onRemove={() =>
+                                        setAttachments((current) =>
+                                            current.filter((a) => a.uri !== item.uri)
+                                        )
+                                    }
+                                />
                             )}
-
-                            <IconButton
-                                iconName="close"
-                                iconSize={16}
-                                viewStyle={{
-                                    position: 'absolute',
-                                    top: 6,
-                                    right: item.type === 'image' ? 6 : 0,
-                                    paddingHorizontal: 5,
-                                    paddingVertical: 5,
-                                    borderRadius: borderRadius.xl3,
-                                    borderWidth: 1,
-                                    borderColor: color.neutral._400,
-                                    backgroundColor: color.neutral._100,
-                                }}
-                                onPress={() => {
-                                    setAttachments(attachments.filter((a) => a.uri !== item.uri))
-                                }}
-                            />
                         </Animated.View>
                     )
                 }}
             />
+            {viewerIndex !== undefined && (
+                <AttachmentViewer
+                    images={images}
+                    initialIndex={viewerIndex}
+                    onClose={() => setViewerIndex(undefined)}
+                />
+            )}
             <AudioRecordingSheet
                 ref={recordingSheetRef}
                 chatId={chatId ?? -1}
