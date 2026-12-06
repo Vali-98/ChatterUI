@@ -1,7 +1,8 @@
+import { getThreads } from '@vali98/react-native-cpu-info'
 import { extractPngTextChunk } from '@vali98/react-native-png-utils'
 import { Asset } from 'expo-asset'
 import { getDocumentAsync } from 'expo-document-picker'
-import { readBase64Async, readStringAsync } from '../lib/utils/File'
+
 import {
     createCard,
     createDefaultCard,
@@ -13,10 +14,13 @@ import {
 } from '../lib/state/characters/actions'
 import { db } from '../lib/state/characters/db'
 import { copyImageFile, deleteImageFile } from '../lib/state/characters/images'
+import { useCharacterImportState } from '../lib/state/characters/importState'
 import { buildBlankCharacterCard } from '../lib/state/characters/schema'
 import type { CharacterCard } from '../lib/state/characters/types'
-import { useCharacterImportState } from '../lib/state/characters/importState'
 import { Logger } from '../lib/state/Logger'
+import { readBase64Async, readStringAsync } from '../lib/utils/File'
+
+jest.mock('@vali98/react-native-cpu-info', () => ({ getThreads: jest.fn(() => 8) }))
 
 jest.mock('@vali98/react-native-png-utils', () => ({
     extractPngTextChunk: jest.fn(),
@@ -90,6 +94,7 @@ const { cards } = require('../lib/state/characters/db') as { cards: Map<number, 
 
 beforeEach(() => {
     jest.clearAllMocks()
+    jest.mocked(getThreads).mockReturnValue(8)
     cards.clear()
     cards.set(1, {
         ...buildBlankCharacterCard('Persona').data,
@@ -101,6 +106,42 @@ beforeEach(() => {
         alternate_greetings: [],
         links: [],
     } as unknown as CharacterCard)
+})
+
+test.each([
+    [1, 1],
+    [5, 2],
+    [8, 4],
+])('bulk imports on %i threads allow at most %i concurrent file reads', async (threads, limit) => {
+    jest.mocked(getThreads).mockReturnValue(threads)
+    jest.mocked(getDocumentAsync).mockResolvedValueOnce({
+        canceled: false,
+        assets: Array.from({ length: 10 }, (_, index) => ({
+            name: `${index}.json`,
+            uri: `/${index}.json`,
+            mimeType: 'application/json',
+        })),
+    } as never)
+    let active = 0
+    let peak = 0
+    jest.mocked(readStringAsync).mockImplementation(async () => {
+        active++
+        peak = Math.max(peak, active)
+        await new Promise((resolve) => setTimeout(resolve, 0))
+        active--
+        return 'invalid JSON'
+    })
+
+    await importCards()
+
+    expect(peak).toBe(limit)
+    expect(readStringAsync).toHaveBeenCalledTimes(10)
+    expect(useCharacterImportState.getState()).toMatchObject({
+        isImporting: false,
+        total: 10,
+        completed: 10,
+        failed: 10,
+    })
 })
 
 test('creation forwards user type, database image_id and source image URI in the correct roles', async () => {

@@ -1,3 +1,4 @@
+import { getThreads } from '@vali98/react-native-cpu-info'
 import { extractPngTextChunk, replacePngTextChunk } from '@vali98/react-native-png-utils'
 import { Asset } from 'expo-asset'
 import * as DocumentPicker from 'expo-document-picker'
@@ -193,31 +194,37 @@ export const importCards = async () => {
         })
         if (result.canceled) return
         useCharacterImportState.setState({ total: result.assets.length })
-        await Promise.all(
-            result.assets.map(async (item) => {
-                let succeeded = false
-                try {
-                    let imported: CardImportResult
-                    if (item.mimeType?.includes('application/json')) {
-                        const data = await readStringAsync(item.uri)
-                        imported = await importCardData(JSON.parse(data))
-                    } else if (item.mimeType?.includes('image/')) {
-                        imported = await importCardImage(item.uri)
-                    } else throw new Error(t('character.editor.errors.invalidCharacterCard'))
-                    succeeded = imported.success
-                    if (!imported.success)
-                        Logger.error(`Failed to create card from '${item.name}': ${imported.error}`)
-                } catch (error) {
-                    Logger.error(`Failed to create card from '${item.name}': ${error}`)
-                } finally {
-                    useCharacterImportState.setState((state) => ({
-                        completed: state.completed + 1,
-                        succeeded: state.succeeded + (succeeded ? 1 : 0),
-                        failed: state.failed + (succeeded ? 0 : 1),
-                    }))
-                }
-            })
-        )
+        const limit = Math.max(1, Math.floor(getThreads() / 2))
+        for (let index = 0; index < result.assets.length; index += limit) {
+            const batch = result.assets.slice(index, index + limit)
+            await Promise.all(
+                batch.map(async (item) => {
+                    let succeeded = false
+                    try {
+                        let imported: CardImportResult
+                        if (item.mimeType?.includes('application/json')) {
+                            const data = await readStringAsync(item.uri)
+                            imported = await importCardData(JSON.parse(data))
+                        } else if (item.mimeType?.includes('image/')) {
+                            imported = await importCardImage(item.uri)
+                        } else throw new Error(t('character.editor.errors.invalidCharacterCard'))
+                        succeeded = imported.success
+                        if (!imported.success)
+                            Logger.error(
+                                `Failed to create card from '${item.name}': ${imported.error}`
+                            )
+                    } catch (error) {
+                        Logger.error(`Failed to create card from '${item.name}': ${error}`)
+                    } finally {
+                        useCharacterImportState.setState((state) => ({
+                            completed: state.completed + 1,
+                            succeeded: state.succeeded + (succeeded ? 1 : 0),
+                            failed: state.failed + (succeeded ? 0 : 1),
+                        }))
+                    }
+                })
+            )
+        }
     } finally {
         useCharacterImportState.setState({ isImporting: false })
     }
