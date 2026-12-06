@@ -55,7 +55,7 @@ const useActiveCharacterLinks = (characterId: number): LinkCollection[] => {
     const activeInstruct = instructList.find((instruct) => instruct.id === instructLink?.value)
 
     const modelLink = data.find((link) => link.type === 'model_id')
-    const activeModel = modelList.find((model) => model.id === modelLink?.id)
+    const activeModel = modelList.find((model) => model.id === modelLink?.value)
 
     const samplerLink = data.find((link) => link.type === 'sampler_id')
     const samplerId = samplerLink?.value
@@ -112,7 +112,7 @@ const useActiveCharacterLinks = (characterId: number): LinkCollection[] => {
             })),
             active:
                 activeModel && modelLink
-                    ? { label: activeModel.name, value: modelLink.id, id: modelLink.id }
+                    ? { label: activeModel.name, value: activeModel.id, id: modelLink.id }
                     : undefined,
             type: 'model_id',
         },
