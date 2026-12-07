@@ -1,5 +1,5 @@
 import { t } from 'i18next'
-import { createContext, createElement, useContext, useMemo, type ReactNode } from 'react'
+import { useMemo } from 'react'
 import { useColorScheme } from 'react-native'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
@@ -16,11 +16,6 @@ import {
     parseTheme,
     getThemeContrastWarnings,
 } from './ThemeColor'
-
-const PreviewColorContext = createContext<ThemeColor | undefined>(undefined)
-
-export const ThemePreview = ({ color, children }: { color: ThemeColor; children: ReactNode }) =>
-    createElement(PreviewColorContext.Provider, { value: color }, children)
 
 interface ColorStateProps {
     useSystemDarkMode: boolean
@@ -205,7 +200,6 @@ export namespace Theme {
     const font = ''
 
     export const useTheme = () => {
-        const previewColor = useContext(PreviewColorContext)
         const systemTheme = useColorScheme()
         const { colorName, useSystemDarkMode, lightColorName, darkColorName, customColors } =
             useColorState(
@@ -218,19 +212,17 @@ export namespace Theme {
                 }))
             )
 
-        const color =
-            previewColor ??
-            resolveColor(
-                useSystemDarkMode
-                    ? systemTheme === 'dark'
-                        ? darkColorName
-                        : lightColorName
-                    : colorName,
-                customColors,
-                useSystemDarkMode && systemTheme !== 'dark'
-                    ? DefaultColorSchemes.lavenderLight
-                    : DefaultColorSchemes.lavenderDark
-            )
+        const color = resolveColor(
+            useSystemDarkMode
+                ? systemTheme === 'dark'
+                    ? darkColorName
+                    : lightColorName
+                : colorName,
+            customColors,
+            useSystemDarkMode && systemTheme !== 'dark'
+                ? DefaultColorSchemes.lavenderLight
+                : DefaultColorSchemes.lavenderDark
+        )
 
         return useMemo(
             () => ({

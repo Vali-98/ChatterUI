@@ -10,12 +10,12 @@ import ThemedSwitchRow from '@components/input/ThemedSwitchRow'
 import ChatAppearancePreview from '@components/settings/ChatAppearancePreview'
 import ThemePicker, { type ThemeTarget } from '@components/settings/ThemePicker'
 import SectionTitle from '@components/text/SectionTitle'
-import TText from '@components/text/TText'
 import HeaderTitle from '@components/views/HeaderTitle'
 import { AppSettings } from '@lib/constants/appSettings'
-import { Characters } from '@lib/state/characters'
+import { useBackgroundStore } from '@lib/state/BackgroundImage'
 import { ChatStyle } from '@lib/state/ChatStyle'
-import { Theme, ThemePreview } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/ThemeManager'
+import { AppDirectory } from '@lib/utils/File'
 
 import StyleSettings from './StyleSettings'
 
@@ -23,7 +23,6 @@ const AppearanceSettings = () => {
     const { t } = useTranslation()
     const system = useColorScheme()
     const [target, setTarget] = useState<ThemeTarget>(system === 'dark' ? 'dark' : 'light')
-    const [background, setBackground] = useState<'app' | 'character'>('app')
     const { color } = Theme.useTheme()
     const themes = Theme.useColorState()
     const previewName = themes.useSystemDarkMode
@@ -32,10 +31,8 @@ const AppearanceSettings = () => {
             : themes.lightColorName
         : themes.colorName
     const previewTheme = Theme.resolveColor(previewName, themes.customColors)
-    const hasCharacterBackground = Characters.useCharacterState(
-        (state) => !!state.card?.background_image
-    )
     const textStyle = ChatStyle.useChatStyle()
+    const background = useBackgroundStore((state) => state.image)
     const [wide, setWide] = useMMKVBoolean(AppSettings.WideChatMode)
     const [alternate, setAlternate] = useMMKVBoolean(AppSettings.AlternatingChatMode)
     useEffect(() => {
@@ -51,11 +48,16 @@ const AppearanceSettings = () => {
                         style={{
                             backgroundColor: color.neutral._100,
                         }}>
-                        <ThemePreview color={previewTheme}>
-                            <ChatAppearancePreview
-                                characterBackground={background === 'character'}
-                            />
-                        </ThemePreview>
+                        <ChatAppearancePreview
+                            color={previewTheme}
+                            fontSize={textStyle.fontSize}
+                            textWeight={textStyle.textWeight}
+                            wide={wide}
+                            alternate={alternate}
+                            backgroundUri={
+                                background ? AppDirectory.Assets + background : undefined
+                            }
+                        />
                     </View>
 
                     <View
@@ -104,28 +106,6 @@ const AppearanceSettings = () => {
                             paddingTop: 20,
                         }}>
                         <StyleSettings />
-                        {hasCharacterBackground && (
-                            <View style={{ marginTop: 12, rowGap: 8 }}>
-                                <HorizontalSelector
-                                    selected={background}
-                                    onPress={setBackground}
-                                    values={[
-                                        {
-                                            value: 'app',
-                                            label: t('settings.appearance.appBackground'),
-                                        },
-                                        {
-                                            value: 'character',
-                                            label: t('settings.appearance.characterBackground'),
-                                        },
-                                    ]}
-                                    label={t('settings.appearance.previewBackground')}
-                                />
-                                <TText color="400" size={12}>
-                                    {t('settings.appearance.backgroundOverride')}
-                                </TText>
-                            </View>
-                        )}
                     </View>
                 </View>
             </ScrollView>

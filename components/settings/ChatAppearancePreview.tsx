@@ -1,90 +1,77 @@
 import AntDesign from '@react-native-vector-icons/ant-design/static'
 import MaterialIcons from '@react-native-vector-icons/material-icons/static'
-import { ImageBackground } from 'expo-image'
+import Markdown, { type MarkdownStyles } from '@vali98/react-native-markdown-display'
+import { Asset } from 'expo-asset'
+import { Image, ImageBackground } from 'expo-image'
 import { useTranslation } from 'react-i18next'
-import { View } from 'react-native'
+import { Text, View, type TextStyle } from 'react-native'
+import Animated, { Easing, LinearTransition } from 'react-native-reanimated'
 
-import TText from '@components/text/TText'
-import { useChatBubbleStyle } from '@lib/hooks/useChatBubbleStyle'
-import { useBackgroundStore } from '@lib/state/BackgroundImage'
-import { Characters } from '@lib/state/characters'
-import type { ChatMessage } from '@lib/state/chat'
+import { ChatStyle } from '@lib/state/ChatStyle'
 import { getContrastingColor, getShadowColor } from '@lib/theme/contrast'
-import { Theme } from '@lib/theme/ThemeManager'
-import { AppDirectory } from '@lib/utils/File'
-import ChatFrame from '@screens/ChatScreen/ChatWindow/ChatFrame'
-import ChatText from '@screens/ChatScreen/ChatWindow/ChatText'
+import type { ThemeColor } from '@lib/theme/ThemeColor'
 
-const previewDate = new Date(2025, 0, 1, 10, 24)
-const previewEntry = (id: number, isUser: boolean, name: string, content: string): ChatMessage => ({
-    id: id,
-    chat_id: -1,
-    name: name,
-    is_user: isUser,
-    order: 0,
-    swipe_id: 0,
-    attachments: [],
-    swipes: [
-        {
-            id: id,
-            entry_id: id,
-            swipe: content,
-            active: true,
-            send_date: previewDate,
-            gen_started: previewDate,
-            gen_finished: previewDate,
-            timings: null,
-            token_length: null,
-            reset_length: null,
-        },
-    ],
-})
+const transition = LinearTransition.duration(250).easing(Easing.out(Easing.cubic))
+
+const userAvatar = Asset.fromModule(require('@assets/user.png')).uri
+const characterAvatar = Asset.fromModule(require('@assets/models/aibot.raw')).uri
+const previewTime = new Date(2025, 0, 1, 10, 24).toLocaleTimeString()
+
+type ChatAppearancePreviewProps = {
+    color: ThemeColor
+    fontSize?: ChatStyle.FontSize
+    textWeight?: ChatStyle.TextWeight
+    wide?: boolean
+    alternate?: boolean
+    backgroundUri?: string
+}
 
 const ChatAppearancePreview = ({
-    characterBackground = false,
-}: {
-    characterBackground?: boolean
-}) => {
+    color,
+    fontSize = 'm',
+    textWeight = 'normal',
+    wide = false,
+    alternate = false,
+    backgroundUri,
+}: ChatAppearancePreviewProps) => {
     const { t } = useTranslation()
-    const { color, spacing, borderRadius } = Theme.useTheme()
-    const bubbleStyle = useChatBubbleStyle()
-    const userBubbleStyle = useChatBubbleStyle(true)
-    const image = useBackgroundStore((state) => state.image)
-    const characterName = Characters.useCharacterState((state) => state.card?.name)
-    const characterImage = Characters.useCharacterState((state) => state.card?.background_image)
-    const userName = Characters.useUserStore((state) => state.card?.name)
-    const entries = [
-        previewEntry(
-            -100,
-            true,
-            userName ?? t('settings.appearance.previewUser'),
-            t('settings.appearance.previewQuestion')
-        ),
-        previewEntry(
-            -101,
-            false,
-            characterName ?? t('settings.appearance.previewCharacter'),
-            t('settings.appearance.previewAnswer')
-        ),
+    const weight = (base: number) =>
+        `${Math.max(200, Math.min(900, base + ChatStyle.weightModifierMap[textWeight]))}` as TextStyle['fontWeight']
+    const markdownStyle: MarkdownStyles = {
+        body: { color: color.chat.text, gap: 0 },
+        paragraph: {
+            color: color.chat.text,
+            fontSize: Math.max(ChatStyle.MIN_FONT_SIZE, 14 + ChatStyle.sizeModifierMap[fontSize]),
+            fontWeight: weight(400),
+            marginVertical: 4,
+        },
+        strong: { fontWeight: weight(700) },
+        em: { color: color.chat.markdown.emphasis, fontStyle: 'italic' },
+        double_quote: { color: color.chat.markdown.quote },
+    }
+    const messages = [
+        {
+            name: t('settings.appearance.previewUser'),
+            content: t('settings.appearance.previewQuestion'),
+            avatar: userAvatar,
+            isUser: true,
+        },
+        {
+            name: t('settings.appearance.previewCharacter'),
+            content: t('settings.appearance.previewAnswer'),
+            avatar: characterAvatar,
+            isUser: false,
+        },
     ]
-    const uri =
-        characterBackground && characterImage
-            ? Characters.getCardImageUri(characterImage)
-            : image
-              ? AppDirectory.Assets + image
-              : undefined
     return (
-        <View
-            style={{
-                padding: 8,
-                borderRadius: 16,
-                backgroundColor: color.neutral._100,
-            }}>
-            <TText color="400">
+        <Animated.View
+            layout={transition}
+            style={{ padding: 8, borderRadius: 16, backgroundColor: color.neutral._100, gap: 8 }}>
+            <Text style={{ color: color.text._400, fontSize: 14 }}>
                 {t('settings.appearance.preview')} · {color.name}
-            </TText>
+            </Text>
             <ImageBackground
-                source={uri ? { uri } : undefined}
+                source={backgroundUri ? { uri: backgroundUri } : undefined}
                 cachePolicy="none"
                 style={{
                     backgroundColor: color.neutral._100,
@@ -93,80 +80,154 @@ const ChatAppearancePreview = ({
                     borderWidth: 1,
                     borderColor: color.neutral._300,
                 }}>
-                <View style={{ padding: 8 }}>
-                    <View pointerEvents="none" style={{ rowGap: 12 }}>
-                        {entries.map((entry, index) => (
-                            <ChatFrame
-                                key={entry.id}
-                                entry={entry}
-                                index={index + 1}
-                                isGenerating={false}>
-                                <View style={entry.is_user ? userBubbleStyle : bubbleStyle}>
-                                    <ChatText swipeText={entry.swipes[0].swipe} />
-                                </View>
-                            </ChatFrame>
-                        ))}
+                <Animated.View
+                    layout={transition}
+                    pointerEvents="none"
+                    style={{ padding: 8, gap: 12 }}>
+                    {messages.map((message, index) => {
+                        const reversed = message.isUser && alternate
+                        const inset = 64
+                        const bubble = message.isUser ? color.chat.user : color.chat.character
+                        return (
+                            <Animated.View
+                                key={index}
+                                layout={transition}
+                                style={{
+                                    padding: wide ? 8 : 0,
+                                    marginHorizontal: wide ? 0 : 8,
+                                    borderRadius: 16,
+                                    backgroundColor: wide
+                                        ? color.neutral._100 + 'bb'
+                                        : 'transparent',
+                                    gap: wide ? 12 : 8,
+                                }}>
+                                <Animated.View
+                                    layout={transition}
+                                    style={{
+                                        position: 'absolute',
+                                        top: wide ? 8 : 0,
+                                        left: reversed ? undefined : wide ? 8 : 0,
+                                        right: reversed ? (wide ? 8 : 0) : undefined,
+                                        alignItems: 'center',
+                                        gap: 8,
+                                    }}>
+                                    <Image
+                                        source={{ uri: message.avatar }}
+                                        style={{ width: 48, height: 48, borderRadius: 16 }}
+                                    />
+                                    <Animated.Text
+                                        layout={transition}
+                                        style={{
+                                            color: color.chat.metadata,
+                                            height: wide ? 0 : 18,
+                                            opacity: wide ? 0 : 1,
+                                        }}>
+                                        {t('chat.frame.entryNumber', { index: index + 1 })}
+                                    </Animated.Text>
+                                </Animated.View>
+                                <Animated.View
+                                    layout={transition}
+                                    style={{
+                                        minHeight: 48,
+                                        marginLeft: reversed ? 0 : inset,
+                                        marginRight: reversed ? inset : 0,
+                                        justifyContent: 'center',
+                                        alignItems: reversed ? 'flex-end' : 'flex-start',
+                                        gap: 4,
+                                    }}>
+                                    <Animated.Text
+                                        layout={transition}
+                                        style={{ color: color.text._100, fontSize: 16 }}>
+                                        {message.name}
+                                    </Animated.Text>
+                                    <Animated.Text
+                                        layout={transition}
+                                        style={{ color: color.chat.metadata, fontSize: 12 }}>
+                                        {previewTime}
+                                    </Animated.Text>
+                                </Animated.View>
+                                <Animated.View
+                                    layout={transition}
+                                    style={{
+                                        marginLeft: !wide && !reversed ? inset : 0,
+                                        marginRight: !wide && reversed ? inset : 0,
+                                        backgroundColor: bubble.background,
+                                        borderColor: bubble.border,
+                                        borderWidth: 1,
+                                        borderRadius: 8,
+                                        paddingHorizontal: 8,
+                                        paddingVertical: 4,
+                                        boxShadow: [
+                                            {
+                                                offsetX: 1,
+                                                offsetY: 1,
+                                                spreadDistance: 2,
+                                                blurRadius: 4,
+                                                color: getShadowColor(color.shadow),
+                                            },
+                                        ],
+                                    }}>
+                                    <Markdown animate={false} style={markdownStyle}>
+                                        {message.content}
+                                    </Markdown>
+                                </Animated.View>
+                            </Animated.View>
+                        )
+                    })}
+                    <Animated.View
+                        layout={transition}
+                        style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            gap: 8,
+                            padding: 4,
+                            backgroundColor: color.neutral._100 + 'cc',
+                            borderWidth: 1,
+                            borderColor: color.neutral._200,
+                            borderRadius: 16,
+                        }}>
+                        <AntDesign name="caret-up" size={24} color={color.text._400} />
+                        <AntDesign
+                            name="paper-clip"
+                            size={20}
+                            color={color.text._400}
+                            style={{
+                                padding: 6,
+                                backgroundColor: color.neutral._200,
+                                borderRadius: 16,
+                            }}
+                        />
                         <View
                             style={{
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                                columnGap: spacing.m,
-                                padding: spacing.sm,
-                                backgroundColor: color.neutral._100 + 'cc',
-                                borderWidth: 1,
-                                borderColor: color.neutral._200,
-                                borderRadius: 16,
-                                boxShadow: [
-                                    {
-                                        offsetX: 1,
-                                        offsetY: 1,
-                                        color: getShadowColor(color.shadow),
-                                        spreadDistance: 1,
-                                        blurRadius: 4,
-                                    },
-                                ],
+                                flex: 1,
+                                borderWidth: 2,
+                                borderColor: color.primary._300,
+                                backgroundColor: color.neutral._100,
+                                borderRadius: 12,
+                                padding: 8,
                             }}>
-                            <AntDesign name="caret-up" size={24} color={color.text._400} />
-                            <AntDesign
-                                name="paper-clip"
-                                size={20}
-                                color={color.text._400}
-                                style={{
-                                    padding: 6,
-                                    backgroundColor: color.neutral._200,
-                                    borderRadius: 16,
-                                }}
-                            />
-                            <View
-                                style={{
-                                    flex: 1,
-                                    borderWidth: 2,
-                                    borderColor: color.primary._300,
-                                    backgroundColor: color.neutral._100,
-                                    borderRadius: borderRadius.l,
-                                    padding: spacing.m,
-                                }}>
-                                <TText color="700">{t('settings.appearance.previewInput')}</TText>
-                            </View>
-                            <View
-                                style={{
-                                    padding: spacing.s,
-                                    borderWidth: 2,
-                                    borderColor: color.primary._500,
-                                    backgroundColor: color.primary._500,
-                                    borderRadius: borderRadius.m,
-                                }}>
-                                <MaterialIcons
-                                    name="send"
-                                    size={24}
-                                    color={getContrastingColor(color.primary._500)}
-                                />
-                            </View>
+                            <Text style={{ color: color.text._700, fontSize: 14 }}>
+                                {t('settings.appearance.previewInput')}
+                            </Text>
                         </View>
-                    </View>
-                </View>
+                        <View
+                            style={{
+                                padding: 2,
+                                borderWidth: 2,
+                                borderColor: color.primary._500,
+                                backgroundColor: color.primary._500,
+                                borderRadius: 8,
+                            }}>
+                            <MaterialIcons
+                                name="send"
+                                size={24}
+                                color={getContrastingColor(color.primary._500)}
+                            />
+                        </View>
+                    </Animated.View>
+                </Animated.View>
             </ImageBackground>
-        </View>
+        </Animated.View>
     )
 }
 

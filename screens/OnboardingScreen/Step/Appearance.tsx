@@ -7,7 +7,7 @@ import ThemePalettePicker from '@components/settings/ThemePalettePicker'
 import TText from '@components/text/TText'
 import { useOnboardingStore } from '@lib/onboarding/store'
 import { DefaultColorSchemes } from '@lib/theme/ThemeColor'
-import { Theme, ThemePreview } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/ThemeManager'
 
 const AppearanceSetup = () => {
     const selected = useOnboardingStore((state) => state.theme)
@@ -39,9 +39,7 @@ const AppearanceSetup = () => {
                         {t('onboarding.appearance')}
                     </TText>
                     <View style={{ gap: 24 }}>
-                        <ThemePreview color={selected}>
-                            <ChatAppearancePreview />
-                        </ThemePreview>
+                        <ChatAppearancePreview color={selected} />
                         <ThemePalettePicker
                             themes={[...DefaultColorSchemes.schemes, ...customColors]}
                             edgeLength={14}
