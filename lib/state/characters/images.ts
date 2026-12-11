@@ -4,9 +4,12 @@ import { copyFile, deleteFile, fileExists } from '@lib/utils/File'
 
 export const getCardImageUri = (imageId: number) => `${Paths.document.uri}characters/${imageId}.png`
 
+let lastImageId = 0
+
 export const createImageId = (...reservedImageIds: number[]) => {
-    let id = Date.now()
+    let id = Math.max(Date.now(), lastImageId + 1)
     while (reservedImageIds.includes(id) || fileExists(getCardImageUri(id))) id++
+    lastImageId = id
     return id
 }
 

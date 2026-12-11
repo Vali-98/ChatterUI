@@ -14,9 +14,9 @@ import MediaCard from '@components/media/MediaCard'
 import TText from '@components/text/TText'
 import BottomSheet, { BottomSheetRef, createBottomSheetRef } from '@components/views/BottomSheet'
 import BottomSheetControls, { BottomSheetButton } from '@components/views/BottomSheetControls'
-import { pickAudioAttachments } from '@lib/audio/files'
 import { playAudio } from '@lib/audio/player'
 import { useAudioState } from '@lib/audio/state'
+import { useAudioAttachmentPicker } from '@lib/audio/useAudioAttachmentPicker'
 import { useLiveQueryAsync } from '@lib/hooks/liveQuery'
 import { useUnfocusTextInput } from '@lib/hooks/UnfocusTextInput'
 import { Chats, type ChatMessage } from '@lib/state/chat'
@@ -70,6 +70,17 @@ const MessageEditor = ({
         attachments: original.attachments as DraftAttachment[],
     })
     const [draft, setDraft] = useState(initialDraft)
+    const { pickAudio, isPreparingAudio } = useAudioAttachmentPicker(entry.chat_id, (selected) => {
+        setDraft((draft) => ({
+            ...draft,
+            attachments: [
+                ...draft.attachments,
+                ...selected.filter(
+                    (item) => !draft.attachments.some((existing) => existing.uri === item.uri)
+                ),
+            ],
+        }))
+    })
     const [field, setField] = useState<EditorField>('content')
     const [inputHeight, setInputHeight] = useState<number>()
     const [saving, setSaving] = useState(false)
@@ -82,7 +93,7 @@ const MessageEditor = ({
             : undefined
     )
     const save = async () => {
-        if (!editable || committing.current) return
+        if (!editable || committing.current || isPreparingAudio) return
         committing.current = true
         setSaving(draft.attachments.some((item) => item.id === undefined))
         try {
@@ -236,19 +247,7 @@ const MessageEditor = ({
                             variant="secondary"
                             onPress={async () => {
                                 try {
-                                    const selected = await pickAudioAttachments()
-                                    setDraft((draft) => ({
-                                        ...draft,
-                                        attachments: [
-                                            ...draft.attachments,
-                                            ...selected.filter(
-                                                (item) =>
-                                                    !draft.attachments.some(
-                                                        (existing) => existing.uri === item.uri
-                                                    )
-                                            ),
-                                        ],
-                                    }))
+                                    await pickAudio()
                                 } catch (error) {
                                     Logger.errorToast(t('audio.addFailed'), error)
                                 }
@@ -311,7 +310,7 @@ const MessageEditor = ({
                     iconName="check"
                     variant="secondary"
                     onPress={save}
-                    disabled={saving || !editable}
+                    disabled={saving || !editable || isPreparingAudio}
                 />
             </BottomSheetControls>
             {viewerIndex !== undefined && (

@@ -4,7 +4,7 @@ import { deleteFile } from '@lib/utils/File'
 
 import { pickAudioAttachments, type AudioAttachmentFile } from './files'
 
-// Each picker operation belongs to the composer chat where it started.
+// Each picker operation belongs to the chat where it started.
 export const useAudioAttachmentPicker = (
     chatId: number | undefined,
     onAttach: (attachments: AudioAttachmentFile[]) => void
