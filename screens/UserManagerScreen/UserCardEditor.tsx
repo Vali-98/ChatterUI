@@ -126,6 +126,7 @@ const UserCardEditor = () => {
                 <ContextMenu placement="right">
                     <ContextMenu.Trigger>
                         <Avatar
+                            crop={selectedCard?.avatar_crop}
                             targetImage={Characters.getCardImageUri(imageId)}
                             style={styles.userImage}
                         />

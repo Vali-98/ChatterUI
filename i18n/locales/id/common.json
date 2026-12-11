@@ -77,5 +77,8 @@
     "common.activity.chat": "Chat ini",
     "common.activity.app": "Aktivitas aplikasi",
     "common.placeholders.name": "Nama…",
-    "common.errors.cannotSwitchModeWhileBusy": "Tidak dapat beralih mode saat sibuk"
+    "common.errors.cannotSwitchModeWhileBusy": "Tidak dapat beralih mode saat sibuk",
+    "common.imageCrop.adjust": "Atur gambar",
+    "common.imageCrop.instructions": "Geser gambar dan cubit untuk memperbesar.",
+    "common.imageCrop.saveFailed": "Tidak dapat menyimpan pengaturan bingkai gambar"
 }

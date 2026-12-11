@@ -101,6 +101,7 @@ beforeEach(() => {
         id: 1,
         type: 'user',
         image_id: 20,
+        avatar_crop: { x: 0.2, y: 0.7, zoom: 2 },
         background_image: 30,
         tags: [],
         alternate_greetings: [],
@@ -157,6 +158,7 @@ test('duplicating a user card preserves type and creates independent image/backg
     const original = cards.get(1)!
     const duplicate = cards.get(2)!
     expect(duplicate.type).toBe('user')
+    expect(duplicate.avatar_crop).toEqual(original.avatar_crop)
     expect(duplicate.image_id).not.toBe(original.image_id)
     expect(duplicate.background_image).not.toBe(original.background_image)
     expect(copyImageFile).toHaveBeenCalledWith(duplicate.image_id, '/cards/20.png')
@@ -316,4 +318,9 @@ test('an image-copy failure returns its error after rolling back the imported ca
     expect(cards.has(2)).toBe(false)
     expect(deleteImageFile).toHaveBeenCalled()
     expect(Logger.errorToast).not.toHaveBeenCalled()
+})
+
+test('replacing an avatar resets its framing', async () => {
+    await updateCardImage(1, '/replacement.png')
+    expect(cards.get(1)!.avatar_crop).toBeNull()
 })

@@ -1,7 +1,7 @@
 import { localDownload } from '@vali98/react-native-fs'
 import { Image } from 'expo-image'
 import { shareAsync } from 'expo-sharing'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Modal, Platform, View } from 'react-native'
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler'
@@ -97,11 +97,15 @@ const ZoomableImage = ({
     )
 }
 
-const AttachmentViewer = ({
+const ImageGallery = ({
     images,
     initialIndex,
     onClose,
+    actions,
+    showTokenEstimate = true,
 }: {
+    actions?: ReactNode
+    showTokenEstimate?: boolean
     images: ViewerImage[]
     initialIndex: number
     onClose: () => void
@@ -112,6 +116,14 @@ const AttachmentViewer = ({
     const [busy, setBusy] = useState(false)
     const image = images[index]
     const appMode = useAppModeStore((state) => state.appMode)
+    const imageInfo = [
+        image?.size !== undefined ? readableFileSize(image?.size) : undefined,
+        showTokenEstimate && appMode === 'remote'
+            ? t('chat.attachments.estimatedTokens', { count: 512 })
+            : undefined,
+    ]
+        .filter(Boolean)
+        .join(' · ')
     const exportImage = async (share: boolean) => {
         if (busy || !image) return
         setBusy(true)
@@ -136,16 +148,11 @@ const AttachmentViewer = ({
                 <SafeAreaView style={{ flex: 1 }}>
                     <View style={{ paddingHorizontal: 16, paddingVertical: 12, rowGap: 4 }}>
                         <TText numberOfLines={1}>{image.name}</TText>
-                        <TText color="400" size={12}>
-                            {[
-                                image.size !== undefined ? readableFileSize(image.size) : undefined,
-                                appMode === 'remote'
-                                    ? t('chat.attachments.estimatedTokens', { count: 512 })
-                                    : undefined,
-                            ]
-                                .filter(Boolean)
-                                .join(' · ')}
-                        </TText>
+                        {imageInfo && (
+                            <TText color="400" size={12}>
+                                {imageInfo}
+                            </TText>
+                        )}
                     </View>
                     <ZoomableImage
                         key={image.uri}
@@ -164,43 +171,48 @@ const AttachmentViewer = ({
                             paddingTop: 12,
                             paddingBottom: 32,
                         }}>
-                        <View
-                            style={{
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                                alignSelf: 'stretch',
-                            }}>
-                            <IconButton
-                                iconName="left"
-                                variant="tertiary"
-                                disabled={index === 0}
-                                viewStyle={{
-                                    paddingHorizontal: 8,
-                                    paddingVertical: 8,
-                                    borderWidth: 0,
-                                }}
-                                accessibilityLabel={t('chat.attachments.previous')}
-                                onPress={() => setIndex((current) => Math.max(0, current - 1))}
-                            />
-                            <TText>
-                                {index + 1}/{images.length}
-                            </TText>
-                            <IconButton
-                                iconName="right"
-                                variant="tertiary"
-                                disabled={index >= images.length - 1}
-                                viewStyle={{
-                                    paddingHorizontal: 8,
-                                    paddingVertical: 8,
-                                    borderWidth: 0,
-                                }}
-                                accessibilityLabel={t('chat.attachments.next')}
-                                onPress={() =>
-                                    setIndex((current) => Math.min(images.length - 1, current + 1))
-                                }
-                            />
-                        </View>
+                        {images.length > 1 && (
+                            <View
+                                style={{
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                    alignSelf: 'stretch',
+                                }}>
+                                <IconButton
+                                    iconName="left"
+                                    variant="tertiary"
+                                    disabled={index === 0}
+                                    viewStyle={{
+                                        paddingHorizontal: 8,
+                                        paddingVertical: 8,
+                                        borderWidth: 0,
+                                    }}
+                                    accessibilityLabel={t('chat.attachments.previous')}
+                                    onPress={() => setIndex((current) => Math.max(0, current - 1))}
+                                />
+                                <TText>
+                                    {index + 1}/{images.length}
+                                </TText>
+                                <IconButton
+                                    iconName="right"
+                                    variant="tertiary"
+                                    disabled={index >= images.length - 1}
+                                    viewStyle={{
+                                        paddingHorizontal: 8,
+                                        paddingVertical: 8,
+                                        borderWidth: 0,
+                                    }}
+                                    accessibilityLabel={t('chat.attachments.next')}
+                                    onPress={() =>
+                                        setIndex((current) =>
+                                            Math.min(images.length - 1, current + 1)
+                                        )
+                                    }
+                                />
+                            </View>
+                        )}
+                        {actions}
                         <BottomSheetControls>
                             <BottomSheetButton
                                 iconName="download"
@@ -230,4 +242,4 @@ const AttachmentViewer = ({
     )
 }
 
-export default AttachmentViewer
+export default ImageGallery

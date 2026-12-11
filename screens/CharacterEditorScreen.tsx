@@ -295,6 +295,7 @@ const CharacterEditorScreen = () => {
                             <ContextMenu placement="right">
                                 <ContextMenu.Trigger>
                                     <Avatar
+                                        crop={selectedCard?.avatar_crop}
                                         targetImage={Characters.getCardImageUri(
                                             selectedCard?.image_id ?? -1
                                         )}

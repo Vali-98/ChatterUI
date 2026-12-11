@@ -12,6 +12,8 @@ import {
 
 // TAVERN V2 SPEC
 
+export type AvatarCrop = { x: number; y: number; zoom: number }
+
 export const characters = sqliteTable('characters', {
     id: integer('id', { mode: 'number' }).notNull().primaryKey(),
     type: text('type', { enum: ['user', 'character'] }).notNull(),
@@ -36,6 +38,7 @@ export const characters = sqliteTable('characters', {
         .$onUpdateFn(() => Date.now()),
     // addition 15/8/2025
     background_image: integer('background_image', { mode: 'number' }),
+    avatar_crop: text('avatar_crop', { mode: 'json' }).$type<AvatarCrop>(),
 })
 
 export const characterGreetings = sqliteTable('character_greetings', {

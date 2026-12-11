@@ -77,5 +77,8 @@
     "common.activity.chat": "当前聊天",
     "common.activity.app": "应用活动",
     "common.placeholders.name": "名称…",
-    "common.errors.cannotSwitchModeWhileBusy": "忙碌时无法切换模式"
+    "common.errors.cannotSwitchModeWhileBusy": "忙碌时无法切换模式",
+    "common.imageCrop.adjust": "调整图片",
+    "common.imageCrop.instructions": "拖动图片，双指缩放。",
+    "common.imageCrop.saveFailed": "无法保存图片取景设置"
 }

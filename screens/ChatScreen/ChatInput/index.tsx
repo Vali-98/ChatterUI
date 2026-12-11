@@ -17,10 +17,10 @@ import { useShallow } from 'zustand/react/shallow'
 
 import IconButton from '@components/buttons/IconButton'
 import ThemedMarkdownInput, { type MarkdownInputRef } from '@components/input/ThemedMarkdownInput'
-import AttachmentViewer from '@components/media/AttachmentViewer'
 import AudioCard from '@components/media/AudioCard'
 import AudioRecordingSheet from '@components/media/AudioRecordingSheet'
 import ImageCard from '@components/media/ImageCard'
+import ImageGallery from '@components/media/ImageGallery'
 import Alert from '@components/views/Alert'
 import { useBottomSheetRef } from '@components/views/BottomSheet'
 import CameraSheet from '@components/views/CameraSheet'
@@ -227,7 +227,7 @@ const ChatInput = () => {
                 }}
             />
             {viewerIndex !== undefined && (
-                <AttachmentViewer
+                <ImageGallery
                     images={images}
                     initialIndex={viewerIndex}
                     onClose={() => setViewerIndex(undefined)}

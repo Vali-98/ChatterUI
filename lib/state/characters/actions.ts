@@ -48,7 +48,7 @@ const replaceCardImage = async (
     try {
         await copyImageFile(imageId, imageUri)
         if (target === 'background') await db.update.backgroundImageReference(characterId, imageId)
-        else await db.update.cardFields(characterId, { image_id: imageId })
+        else await db.update.cardFields(characterId, { image_id: imageId, avatar_crop: null })
     } catch (error) {
         await cleanupImageFile(imageId)
         throw error
@@ -119,8 +119,11 @@ export const duplicateCard = async (characterId: number) => {
     const createdId = await createCard(toCharacterCardV2(character), { type: character.type })
     if (createdId === undefined) return
     try {
-        if (fileExists(getCardImageUri(character.image_id)))
+        if (fileExists(getCardImageUri(character.image_id))) {
             await updateCardImage(createdId, getCardImageUri(character.image_id))
+            if (character.avatar_crop)
+                await db.update.cardFields(createdId, { avatar_crop: character.avatar_crop })
+        }
         if (
             character.background_image !== null &&
             fileExists(getCardImageUri(character.background_image))

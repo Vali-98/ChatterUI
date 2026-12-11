@@ -16,6 +16,7 @@ import { Theme } from '@lib/theme/ThemeManager'
 const PersonaSetup = () => {
     const { name, description, avatar, setName, setDescription, setAvatar } = useOnboardingStore()
     const userImage = Characters.useUserStore((state) => state.getImageUri)
+    const crop = Characters.useUserStore((state) => state.card?.avatar_crop)
     const imageUri = avatar ?? userImage()
     const { t } = useTranslation()
     const { color } = Theme.useTheme()
@@ -62,6 +63,7 @@ const PersonaSetup = () => {
                                 accessibilityLabel={t('onboarding.chooseAvatar')}
                                 style={{ alignSelf: 'center', padding: 8 }}>
                                 <Avatar
+                                    crop={avatar ? null : crop}
                                     targetImage={imageUri}
                                     style={{
                                         width: 96,

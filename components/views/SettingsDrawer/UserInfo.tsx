@@ -9,8 +9,9 @@ import { Theme } from '@lib/theme/ThemeManager'
 const UserInfo = () => {
     const router = useRouter()
     const { color, spacing, borderWidth, fontSize } = Theme.useTheme()
-    const { userName, imageId } = Characters.useUserStore(
+    const { userName, imageId, crop } = Characters.useUserStore(
         useShallow((state) => ({
+            crop: state.card?.avatar_crop,
             userName: state.card?.name,
             imageId: state.card?.image_id ?? 0,
         }))
@@ -28,6 +29,7 @@ const UserInfo = () => {
                 padding: spacing.xl,
             }}>
             <Avatar
+                crop={crop}
                 targetImage={Characters.getCardImageUri(imageId)}
                 style={{
                     width: 80,

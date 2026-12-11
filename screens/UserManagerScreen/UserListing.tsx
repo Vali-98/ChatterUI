@@ -106,6 +106,7 @@ const UserListing: React.FC<UserListingProps> = ({ user }) => {
                                 flex: 1,
                             }}>
                             <Avatar
+                                crop={user.avatar_crop}
                                 targetImage={Characters.getCardImageUri(user.image_id)}
                                 style={styles.avatar}
                             />

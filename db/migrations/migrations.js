@@ -32,6 +32,7 @@ import m0027 from './0027_summary_errors.sql';
 import m0028 from './0028_summary_consolidation.sql';
 import m0029 from './0029_model_last_loaded.sql';
 import m0030 from './0030_model_speculation.sql';
+import m0031 from './0031_avatar_crop.sql';
 
   export default {
     journal,
@@ -66,7 +67,8 @@ m0026,
 m0027,
 m0028,
 m0029,
-m0030
+m0030,
+m0031
     }
   }
   

@@ -1,6 +1,6 @@
 import { db as database } from '../db/db'
 import { migrateSwipeReasoning } from '../db/reasoningMigration'
-import { authorNotes, lorebookEntries, lorebooks, summarySources } from '../db/schema'
+import { authorNotes, characters, lorebookEntries, lorebooks, summarySources } from '../db/schema'
 import {
     contextAuthorNotes,
     contextHistory,
@@ -103,6 +103,18 @@ describeSQLite('chat database integration', () => {
     beforeEach(() => {
         useChatAccessState.setState({ leases: {} })
         reset()
+    })
+
+    test('avatar framing defaults to null and persists as JSON without changing the image reference', () => {
+        expect(database.query.characters.findFirst().sync()!.avatar_crop).toBeNull()
+        const crop = { x: 0.2, y: 0.8, zoom: 2 }
+        database.update(characters).set({ avatar_crop: crop }).run()
+        expect(database.query.characters.findFirst().sync()!.avatar_crop).toEqual(crop)
+        database.update(characters).set({ image_id: -1, avatar_crop: null }).run()
+        expect(database.query.characters.findFirst().sync()).toMatchObject({
+            image_id: -1,
+            avatar_crop: null,
+        })
     })
 
     test('message edits commit text, reasoning and attachments together', () => {

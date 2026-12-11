@@ -40,6 +40,7 @@ namespace query {
                 id: true,
                 name: true,
                 image_id: true,
+                avatar_crop: true,
                 last_modified: true,
             },
             with: {
@@ -127,6 +128,7 @@ namespace live {
                 id: true,
                 name: true,
                 image_id: true,
+                avatar_crop: true,
                 last_modified: true,
             },
             with: {
@@ -186,6 +188,7 @@ namespace live {
                 id: true,
                 name: true,
                 image_id: true,
+                avatar_crop: true,
                 last_modified: true,
             },
             where: (characters) => {
@@ -281,6 +284,7 @@ namespace live {
                 id: true,
                 name: true,
                 image_id: true,
+                avatar_crop: true,
                 last_modified: true,
             },
             where: (characters, { eq }) => eq(characters.type, type),
@@ -511,7 +515,7 @@ namespace remove {
     export const imageReference = async (characterId: number) => {
         await database
             .update(characters)
-            .set({ image_id: -1 })
+            .set({ image_id: -1, avatar_crop: null })
             .where(eq(characters.id, characterId))
     }
 }

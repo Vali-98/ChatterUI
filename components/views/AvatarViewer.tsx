@@ -1,160 +1,88 @@
-import { useRouter } from 'expo-router'
-import { useEffect, useState } from 'react'
+import { Asset } from 'expo-asset'
+import { useIsFocused, useRouter } from 'expo-router'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Image, Modal, StyleSheet, Text, View } from 'react-native'
-import Animated, { FadeInDown } from 'react-native-reanimated'
-import { useShallow } from 'zustand/react/shallow'
 
-import ThemedButton from '@components/buttons/ThemedButton'
-import Avatar from '@components/views/Avatar'
-import FadeBackrop from '@components/views/FadeBackdrop'
-import { Characters } from '@lib/state/characters'
+import AvatarCropEditor from '@components/media/AvatarCropEditor'
+import ImageGallery from '@components/media/ImageGallery'
+import BottomSheetControls, { BottomSheetButton } from '@components/views/BottomSheetControls'
+import { type CharacterCard, Characters } from '@lib/state/characters'
 import { useAvatarViewerStore } from '@lib/state/components/AvatarViewer'
-import { getShadowColor } from '@lib/theme/contrast'
-import { Theme } from '@lib/theme/ThemeManager'
+import { fileExists } from '@lib/utils/File'
 
-type AvatarViewerProps = {
-    editorButton?: boolean
+const AvatarViewer = ({ editorButton = true }: { editorButton?: boolean }) => {
+    const focused = useIsFocused()
+    const show = useAvatarViewerStore((state) => state.showViewer)
+    const isUser = useAvatarViewerStore((state) => state.isUser)
+    const character = Characters.useCharacterState((state) =>
+        show && focused && !isUser ? state.card : undefined
+    )
+    const user = Characters.useUserStore((state) =>
+        show && focused && isUser ? state.card : undefined
+    )
+    const card = isUser ? user : character
+    if (!show || !card) return null
+    return (
+        <AvatarGallery
+            key={`${card.id}-${card.image_id}`}
+            card={card}
+            editorButton={editorButton}
+        />
+    )
 }
 
-const AvatarViewer: React.FC<AvatarViewerProps> = ({ editorButton = true }) => {
-    const router = useRouter()
-    const styles = useStyles()
+const AvatarGallery = ({ card, editorButton }: { card: CharacterCard; editorButton: boolean }) => {
     const { t } = useTranslation()
-
-    const { show, setShow, isUser } = useAvatarViewerStore(
-        useShallow((state) => ({
-            show: state.showViewer,
-            setShow: state.setShow,
-            isUser: state.isUser,
-        }))
-    )
-
-    const { characterName, characterImageId } = Characters.useCharacterState(
-        useShallow((state) => ({
-            characterName: state.card?.name,
-            characterImageId: state.card?.image_id,
-        }))
-    )
-
-    const { userName, userImageId } = Characters.useUserStore(
-        useShallow((state) => ({
-            userName: state.card?.name,
-            userImageId: state.card?.image_id,
-        }))
-    )
-
-    const [aspectRatio, setAspectRatio] = useState(1)
-
-    const imageId = isUser ? userImageId : characterImageId
-
-    const name = isUser ? userName : characterName
-
-    useEffect(() => {
-        Image.getSize(
-            Characters.getCardImageUri(imageId ?? -1),
-            (width, height) => {
-                setAspectRatio(width / height)
-            },
-            () => {
-                setAspectRatio(1)
-            }
-        )
-    }, [imageId])
-
+    const router = useRouter()
+    const [editing, setEditing] = useState(false)
+    const imageUri = Characters.getCardImageUri(card.image_id)
+    const hasImage = fileExists(imageUri)
+    const uri = hasImage ? imageUri : Asset.fromModule(require('@assets/user.png')).uri
+    const close = () => useAvatarViewerStore.getState().setShow(false)
     return (
-        <Modal
-            transparent
-            statusBarTranslucent
-            navigationBarTranslucent
-            style={styles.modal}
-            animationType="fade"
-            visible={show}
-            onRequestClose={() => setShow(false)}>
-            <FadeBackrop handleOverlayClick={() => setShow(false)} />
-            <View style={styles.mainContainer}>
-                <Animated.View style={styles.bodyContainer} entering={FadeInDown}>
-                    <Avatar
-                        contentFit="cover"
-                        targetImage={Characters.getCardImageUri(imageId ?? -1)}
-                        style={[styles.avatar, { aspectRatio: aspectRatio }]}
-                    />
-                    <Text style={styles.name}>{name}</Text>
-                    <View style={styles.buttonContainer}>
+        <ImageGallery
+            images={[{ uri, name: card.name }]}
+            initialIndex={0}
+            onClose={close}
+            showTokenEstimate={false}
+            actions={
+                <>
+                    <BottomSheetControls>
+                        <BottomSheetButton
+                            label={t('common.imageCrop.adjust')}
+                            iconName="scan"
+                            disabled={!hasImage}
+                            onPress={() => setEditing(true)}
+                        />
                         {editorButton && (
-                            <ThemedButton
+                            <BottomSheetButton
                                 label={t('common.actions.edit')}
                                 iconName="edit"
-                                iconSize={18}
-                                variant="secondary"
                                 onPress={() => {
-                                    router.push(isUser ? '/users' : '/characterEditor')
-                                    setShow(false)
+                                    close()
+                                    router.push(
+                                        card.type === 'user' ? '/users' : '/characterEditor'
+                                    )
                                 }}
                             />
                         )}
-
-                        <ThemedButton
-                            label={t('common.actions.close')}
-                            iconName="close"
-                            iconSize={18}
-                            variant="secondary"
-                            onPress={() => {
-                                setShow(false)
+                    </BottomSheetControls>
+                    {editing && (
+                        <AvatarCropEditor
+                            uri={uri}
+                            crop={card.avatar_crop}
+                            onSave={async (crop) => {
+                                await Characters.db.update.cardFields(card.id, {
+                                    avatar_crop: crop,
+                                })
                             }}
+                            onClose={() => setEditing(false)}
                         />
-                    </View>
-                </Animated.View>
-            </View>
-        </Modal>
+                    )}
+                </>
+            }
+        />
     )
 }
 
 export default AvatarViewer
-
-const useStyles = () => {
-    const { color, spacing, borderWidth, borderRadius, fontSize } = Theme.useTheme()
-    return StyleSheet.create({
-        modal: {
-            flex: 1,
-        },
-
-        mainContainer: {
-            flex: 1,
-            justifyContent: 'center',
-            alignItems: 'center',
-        },
-
-        bodyContainer: {
-            shadowColor: getShadowColor(color.shadow),
-            elevation: 10,
-            paddingTop: spacing.xl2,
-            paddingBottom: spacing.xl,
-            paddingHorizontal: spacing.xl2,
-            backgroundColor: color.neutral._100,
-            borderRadius: borderRadius.xl,
-            alignItems: 'center',
-        },
-
-        avatar: {
-            height: undefined,
-            width: '70%',
-            borderRadius: spacing.xl,
-            borderWidth: borderWidth.m,
-            borderColor: color.primary._300,
-        },
-
-        name: {
-            marginTop: spacing.l,
-            fontSize: fontSize.xl,
-            fontWeight: '500',
-            color: color.text._100,
-        },
-
-        buttonContainer: {
-            marginTop: spacing.xl,
-            flexDirection: 'row',
-            columnGap: spacing.l,
-        },
-    })
-}

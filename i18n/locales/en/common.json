@@ -77,5 +77,8 @@
     "common.activity.chat": "This chat",
     "common.activity.app": "App activity",
     "common.placeholders.name": "Name…",
-    "common.errors.cannotSwitchModeWhileBusy": "Cannot switch modes while busy"
+    "common.errors.cannotSwitchModeWhileBusy": "Cannot switch modes while busy",
+    "common.imageCrop.adjust": "Adjust image",
+    "common.imageCrop.instructions": "Move the image and pinch to zoom.",
+    "common.imageCrop.saveFailed": "Could not save image framing"
 }

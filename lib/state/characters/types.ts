@@ -11,6 +11,7 @@ export type CharacterCard = NonNullable<Awaited<CharacterCardQuery>>
 export type CharacterCardSummary = {
     name: string
     id: number
+    avatar_crop: CharacterCard['avatar_crop']
     image_id: number
     last_modified: number
     tags: string[]

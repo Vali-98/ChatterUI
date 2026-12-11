@@ -27,6 +27,8 @@ const ChatFrame: React.FC<ChatFrameProps> = ({ children, index, isGenerating, is
     const setShowViewer = useAvatarViewerStore((state) => state.setShow)
     const characterImageId = Characters.useCharacterState((state) => state.card?.image_id) ?? 0
     const userImageId = Characters.useUserStore((state) => state.card?.image_id) ?? 0
+    const characterCrop = Characters.useCharacterState((state) => state.card?.avatar_crop)
+    const userCrop = Characters.useUserStore((state) => state.card?.avatar_crop)
     const swipe = entry.swipes[0]
     if (!swipe) return
 
@@ -62,6 +64,7 @@ const ChatFrame: React.FC<ChatFrameProps> = ({ children, index, isGenerating, is
                     }}>
                     <TouchableOpacity onPress={() => setShowViewer(true, entry.is_user)}>
                         <Avatar
+                            crop={entry.is_user ? userCrop : characterCrop}
                             style={{
                                 width: 48,
                                 height: 48,
@@ -110,6 +113,7 @@ const ChatFrame: React.FC<ChatFrameProps> = ({ children, index, isGenerating, is
                 <View style={{ rowGap: spacing.m, alignItems: 'center' }}>
                     <TouchableOpacity onPress={() => setShowViewer(true, entry.is_user)}>
                         <Avatar
+                            crop={entry.is_user ? userCrop : characterCrop}
                             style={{
                                 width: 48,
                                 height: 48,

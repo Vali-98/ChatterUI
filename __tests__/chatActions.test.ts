@@ -320,6 +320,7 @@ test('initial greetings use the target card name and leave temporal macros untou
         id: 1,
         type: 'character',
         image_id: 1,
+        avatar_crop: null,
         background_image: null,
         last_modified: 0,
         tags: [],

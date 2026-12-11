@@ -77,5 +77,8 @@
     "common.activity.chat": "Этот чат",
     "common.activity.app": "Активность приложения",
     "common.placeholders.name": "Имя…",
-    "common.errors.cannotSwitchModeWhileBusy": "Нельзя сменить режим во время операции"
+    "common.errors.cannotSwitchModeWhileBusy": "Нельзя сменить режим во время операции",
+    "common.imageCrop.adjust": "Настроить изображение",
+    "common.imageCrop.instructions": "Перемещайте изображение и меняйте масштаб двумя пальцами.",
+    "common.imageCrop.saveFailed": "Не удалось сохранить кадрирование изображения"
 }

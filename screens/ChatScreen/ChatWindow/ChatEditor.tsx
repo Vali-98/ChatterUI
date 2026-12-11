@@ -7,9 +7,9 @@ import { create } from 'zustand'
 import ThemedButton from '@components/buttons/ThemedButton'
 import HorizontalSelector from '@components/input/HorizontalSelector'
 import ThemedMarkdownInput, { type MarkdownInputRef } from '@components/input/ThemedMarkdownInput'
-import AttachmentViewer from '@components/media/AttachmentViewer'
 import AudioCard from '@components/media/AudioCard'
 import ImageCard from '@components/media/ImageCard'
+import ImageGallery from '@components/media/ImageGallery'
 import MediaCard from '@components/media/MediaCard'
 import TText from '@components/text/TText'
 import BottomSheet, { BottomSheetRef, createBottomSheetRef } from '@components/views/BottomSheet'
@@ -314,7 +314,7 @@ const MessageEditor = ({
                 />
             </BottomSheetControls>
             {viewerIndex !== undefined && (
-                <AttachmentViewer
+                <ImageGallery
                     images={images}
                     initialIndex={viewerIndex}
                     onClose={() => setViewerIndex(undefined)}

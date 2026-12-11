@@ -1,0 +1,1 @@
+ALTER TABLE `characters` ADD `avatar_crop` text;

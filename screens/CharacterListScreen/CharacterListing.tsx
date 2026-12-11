@@ -42,6 +42,7 @@ const CharacterListing: React.FC<CharacterListingProps> = ({ character, navigati
             <CharacterActionsMenu character={character} navigationPendingRef={navigationPendingRef}>
                 <View style={styles.longButtonContainer}>
                     <Avatar
+                        crop={character.avatar_crop}
                         targetImage={Characters.getCardImageUri(character.image_id)}
                         style={styles.avatar}
                     />

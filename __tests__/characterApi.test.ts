@@ -102,6 +102,7 @@ test('portable cards keep their external fields and exclude database-only data',
         id: 17,
         type: 'character',
         image_id: 83,
+        avatar_crop: { x: 0.2, y: 0.8, zoom: 2 },
         tags: [{ tag_id: 4, tag: { id: 4, tag: 'example' } }],
         alternate_greetings: [{ id: 8, character_id: 17, greeting: 'Other greeting' }],
         links: [],
@@ -113,4 +114,5 @@ test('portable cards keep their external fields and exclude database-only data',
     })
     expect(exported.data).not.toHaveProperty('id')
     expect(exported.data).not.toHaveProperty('image_id')
+    expect(exported.data).not.toHaveProperty('avatar_crop')
 })

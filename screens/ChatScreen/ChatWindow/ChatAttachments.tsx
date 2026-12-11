@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Dimensions, Pressable, View } from 'react-native'
 
-import AttachmentViewer from '@components/media/AttachmentViewer'
 import AudioAttachment from '@components/media/AudioAttachment'
+import ImageGallery from '@components/media/ImageGallery'
 import ScaledImage from '@components/views/ScaledImage'
 import { ChatMessage } from '@lib/state/chat'
 
@@ -20,7 +20,7 @@ const ChatAttachments: React.FC<ChatAttachmentsProps> = ({ entry }) => {
     return (
         <View style={{ rowGap: 8 }}>
             {viewerIndex !== undefined && (
-                <AttachmentViewer
+                <ImageGallery
                     images={images}
                     initialIndex={viewerIndex}
                     onClose={() => setViewerIndex(undefined)}
