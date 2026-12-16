@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
 import ContextMenu from '@components/views/ContextMenu'
-import { Model } from '@lib/engine/local/model'
+import { Model } from '@lib/state/models'
 
 type ModelNewMenuProps = {
     modelImporting: boolean
@@ -18,7 +18,7 @@ const ModelNewMenu: React.FC<ModelNewMenuProps> = ({ modelImporting, setModelImp
         if (modelImporting) return
         setModelImporting(true)
         try {
-            await Model.linkModelExternal()
+            await Model.actions.linkModelExternal()
         } finally {
             setModelImporting(false)
         }
@@ -29,7 +29,7 @@ const ModelNewMenu: React.FC<ModelNewMenuProps> = ({ modelImporting, setModelImp
         if (modelImporting) return
         setModelImporting(true)
         try {
-            await Model.importModel()
+            await Model.actions.importModel()
         } finally {
             setModelImporting(false)
         }

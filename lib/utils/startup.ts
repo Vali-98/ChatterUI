@@ -10,13 +10,13 @@ import { z } from 'zod'
 import Alert from '@components/views/Alert'
 import { migrateData } from '@db/dataMigrations'
 import { observeModelDownloads } from '@lib/downloads/models'
-import { Model } from '@lib/engine/local/model'
 import { Tokenizer } from '@lib/engine/tokenizer'
 import { setupNotifications } from '@lib/notifications/notifications'
 import { useOnboardingStore } from '@lib/onboarding/store'
 import { useAppModeStore } from '@lib/state/appMode'
 import { useChatInputTextStore } from '@lib/state/components/chatInput'
 import { Instructs } from '@lib/state/instructs'
+import { Model } from '@lib/state/models'
 import { useSamplerStore } from '@lib/state/samplerStore'
 import { useTTSSettingsStore } from '@lib/tts/settingsStore'
 
@@ -227,7 +227,7 @@ export const startupApp = async () => {
     setKeepAwake()
 
     // Local Model Data in case external models are deleted
-    Model.verifyModelList()
+    Model.actions.verifyModelList()
     observeModelDownloads()
     Tokenizer.useTokenizerState.getState().loadModel()
 

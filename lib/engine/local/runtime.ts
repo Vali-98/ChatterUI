@@ -7,16 +7,12 @@ import {
     NativeSpeculativeParams,
 } from 'cui-llama.rn'
 
+import { refreshModelCapabilities, validateDraftPair } from '@lib/state/models/actions'
+import { db as modelDb } from '@lib/state/models/db'
+import { checkGGMLDeprecated } from '@lib/state/models/ggml'
+import type { LocalModel } from '@lib/state/models/types'
 import { fileExists } from '@lib/utils/file'
 
-import { checkGGMLDeprecated } from './ggml'
-import {
-    getLocalModel,
-    recordModelLoaded,
-    refreshModelCapabilities,
-    validateDraftPair,
-    type LocalModel,
-} from './models'
 import {
     runLocalModelOperation,
     startLocalModelActivity,
@@ -92,7 +88,7 @@ async function load(model: LocalModel, config: LocalConfig, chatId?: number) {
             throw new Error('This quantization is no longer supported')
         if (!fileExists(model.file_path)) throw new Error('The model file does not exist')
         const projector = model.mmprojLink
-            ? await getLocalModel(model.mmprojLink.mmproj_id)
+            ? await modelDb.query.model(model.mmprojLink.mmproj_id)
             : undefined
         if (model.mmprojLink && !projector) throw new Error('The linked projector no longer exists')
         assertAccess(chatId)
@@ -139,7 +135,7 @@ async function load(model: LocalModel, config: LocalConfig, chatId?: number) {
                 if (!(await context.isMultimodalEnabled()))
                     throw new Error('The projector did not initialize')
             }
-            await recordModelLoaded(model.id)
+            await modelDb.update.loaded(model.id)
             const session = { context, model, projector, draft, speculation, config }
             modelFd = source.fd
             projectorFd = projectionFd

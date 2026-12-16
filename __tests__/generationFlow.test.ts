@@ -18,8 +18,8 @@ import {
 import { generateTitle } from '../lib/engine/generation/flow/title'
 import type { Generation } from '../lib/engine/generation/store'
 import { useGenerationQueue } from '../lib/engine/generation/store'
-import { selectLocalModel } from '../lib/engine/local/models'
 import { localRuntime, useLocalRuntime } from '../lib/engine/local/runtime'
+import { selectLocalModel } from '../lib/engine/local/selection'
 import { restoreLocalSession, saveLocalSession } from '../lib/engine/local/sessions'
 import { Tokenizer } from '../lib/engine/tokenizer'
 import { Characters } from '../lib/state/characters'
@@ -104,7 +104,7 @@ jest.mock('../components/views/Alert', () => ({ __esModule: true, default: { ale
 jest.mock('../lib/state/components/alert', () => ({
     useAlertStore: { getState: () => ({ props: {}, hide: jest.fn() }) },
 }))
-jest.mock('../lib/engine/local/models', () => ({ selectLocalModel: jest.fn() }))
+jest.mock('../lib/engine/local/selection', () => ({ selectLocalModel: jest.fn() }))
 jest.mock('../lib/engine/local/runtime', () => ({
     localRuntime: { load: jest.fn(), complete: jest.fn() },
     useLocalRuntime: { getState: jest.fn() },

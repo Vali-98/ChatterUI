@@ -1,7 +1,8 @@
 import type { LlamaContext, NativeSpeculativeParams } from 'cui-llama.rn'
 import { create } from 'zustand'
 
-import type { LocalModel } from './models'
+import type { LocalModel } from '@lib/state/models/types'
+
 import { useLocalModelResourceState } from './operations'
 import type { LocalConfig } from './preferences'
 

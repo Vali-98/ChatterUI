@@ -4,17 +4,18 @@ import { ScrollView } from 'react-native'
 import Animated, { FadeInUp } from 'react-native-reanimated'
 
 import TText from '@components/text/TText'
-import { fileSidecar } from '@lib/engine/local/ggml'
-import { Model } from '@lib/engine/local/model'
 import { useLiveQueryAsync } from '@lib/hooks/liveQuery'
 import { useOnboardingStore } from '@lib/onboarding/store'
+import { Model } from '@lib/state/models'
+import { fileSidecar } from '@lib/state/models/ggml'
+import { fileExists } from '@lib/utils/file'
 
 import ModelSetup from './ModelSetup'
 
 const Local = () => {
     const { t } = useTranslation()
     const setModels = useOnboardingStore((state) => state.setModels)
-    const { data: models } = useLiveQueryAsync(Model.getModelListQuery(), {
+    const { data: models } = useLiveQueryAsync(Model.db.live.models(), {
         key: ['onboarding-models'],
         watch: [
             { table: 'model_data' },
@@ -28,7 +29,7 @@ const Local = () => {
                 (item) =>
                     !Model.isInitialEntry(item) &&
                     fileSidecar(item.file) !== 'mtp' &&
-                    Model.getModelExists(item.file_path)
+                    fileExists(item.file_path)
             ),
         [models]
     )

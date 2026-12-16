@@ -9,11 +9,11 @@ import { useBottomSheetRef } from '@components/views/BottomSheet'
 import HeaderTitle from '@components/views/HeaderTitle'
 import { LinkType } from '@db/schema'
 import { useConnectionStore } from '@lib/engine/api/connectionStore'
-import { Model } from '@lib/engine/local/model'
 import { useLiveQuerySync } from '@lib/hooks/liveQuery'
 import { Characters } from '@lib/state/characters'
 import { CharacterLinks } from '@lib/state/characters/links'
 import { Instructs } from '@lib/state/instructs'
+import { Model } from '@lib/state/models'
 import { useSamplerStore } from '@lib/state/samplerStore'
 import { Theme } from '@lib/theme/themeManager'
 
@@ -40,7 +40,7 @@ const useActiveCharacterLinks = (characterId: number): LinkCollection[] => {
         }
     )
     const instructList = Instructs.useInstruct((state) => state.presets)
-    const { data: modelList } = useLiveQuerySync(Model.getModelListQuery(), {
+    const { data: modelList } = useLiveQuerySync(Model.db.live.models(), {
         key: ['model-list'],
         watch: [{ table: 'model_data' }, { table: 'model_mmproj_links' }],
     })

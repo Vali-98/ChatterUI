@@ -1,16 +1,13 @@
 import { initLlama } from 'cui-llama.rn'
 
-import {
-    recordModelLoaded,
-    refreshModelCapabilities,
-    validateDraftPair,
-} from '../lib/engine/local/models'
 import { localRuntime, useLocalRuntime, type LocalSession } from '../lib/engine/local/runtime'
 import {
     restoreLocalSession,
     saveLocalSession,
     useLocalSessionState,
 } from '../lib/engine/local/sessions'
+import { refreshModelCapabilities, validateDraftPair } from '../lib/state/models/actions'
+import { db as modelDb } from '../lib/state/models/db'
 
 let mockFileExists = true
 let mockGenerations: Record<number, { mode: string; chatId: number }> = {}
@@ -36,9 +33,10 @@ jest.mock('expo-file-system', () => ({
         create() {}
     },
 }))
-jest.mock('../lib/engine/local/models', () => ({
-    getLocalModel: jest.fn(),
-    recordModelLoaded: jest.fn(),
+jest.mock('../lib/state/models/db', () => ({
+    db: { query: { model: jest.fn() }, update: { loaded: jest.fn() } },
+}))
+jest.mock('../lib/state/models/actions', () => ({
     refreshModelCapabilities: jest.fn(),
     validateDraftPair: jest.fn(),
 }))
@@ -83,7 +81,7 @@ test('failed native initialization rejects without publishing a loaded model or 
     jest.mocked(initLlama).mockRejectedValueOnce(new Error('allocation failed'))
     await expect(localRuntime.load(model, config)).rejects.toThrow('allocation failed')
     expect(useLocalRuntime.getState().session).toBeUndefined()
-    expect(recordModelLoaded).not.toHaveBeenCalled()
+    expect(modelDb.update.loaded).not.toHaveBeenCalled()
 })
 
 test('a local generation owns the native model until its complete operation is released', async () => {

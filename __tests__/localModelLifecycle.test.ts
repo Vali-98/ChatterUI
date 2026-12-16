@@ -1,8 +1,8 @@
 import { initLlama } from 'cui-llama.rn'
 
-import { getLocalModel } from '../lib/engine/local/models'
 import { useLocalModelResourceState } from '../lib/engine/local/operations'
 import { localRuntime, useLocalRuntime } from '../lib/engine/local/runtime'
+import { db as modelDb } from '../lib/state/models/db'
 let mockGenerations: Record<number, { mode: string; chatId: number }> = {}
 jest.mock('../lib/engine/generation/store', () => ({
     useGenerationQueue: { getState: () => ({ generations: mockGenerations }) },
@@ -11,11 +11,11 @@ jest.mock('../lib/engine/generation/store', () => ({
 jest.mock('cui-llama.rn', () => ({ initLlama: jest.fn() }))
 jest.mock('@vali98/react-native-fs', () => ({ closeFd: jest.fn(), getContentFd: jest.fn() }))
 jest.mock('i18next', () => ({ t: (key: string) => key }))
-jest.mock('../lib/engine/local/ggml', () => ({ checkGGMLDeprecated: () => false }))
-jest.mock('../lib/engine/local/models', () => ({
-    getLocalModel: jest.fn(),
-    recordModelLoaded: jest.fn(),
+jest.mock('../lib/state/models/ggml', () => ({ checkGGMLDeprecated: () => false }))
+jest.mock('../lib/state/models/db', () => ({
+    db: { query: { model: jest.fn() }, update: { loaded: jest.fn() } },
 }))
+jest.mock('../lib/state/models/actions', () => ({}))
 jest.mock('../lib/state/logger', () => ({
     Logger: { info: jest.fn(), error: jest.fn(), warnToast: jest.fn(), errorToast: jest.fn() },
 }))
@@ -67,7 +67,7 @@ test('a model switch unloads the previous model and loads its linked projector i
         events.push('load model')
         return next as any
     })
-    jest.mocked(getLocalModel).mockResolvedValue(model(4))
+    jest.mocked(modelDb.query.model).mockResolvedValue(model(4))
     await localRuntime.load({ ...model(2), mmprojLink: { mmproj_id: 4 } }, config)
     expect(events).toEqual(['release projector', 'release model', 'load model', 'load projector'])
     expect(useLocalRuntime.getState().session?.model?.id).toBe(2)
@@ -151,7 +151,7 @@ test('a failed projector load is reported without marking the projector loaded',
     const nativeContext = context([])
     nativeContext.initMultimodal.mockRejectedValueOnce(new Error('unsupported projector'))
     jest.mocked(initLlama).mockResolvedValueOnce(nativeContext as any)
-    jest.mocked(getLocalModel).mockResolvedValueOnce(model(3))
+    jest.mocked(modelDb.query.model).mockResolvedValueOnce(model(3))
     await expect(
         localRuntime.load({ ...model(2), mmprojLink: { mmproj_id: 3 } }, config)
     ).rejects.toThrow('unsupported projector')

@@ -2,6 +2,7 @@ import { closeFd, getContentFd } from '@vali98/react-native-fs'
 import { loadLlamaModelInfo } from 'cui-llama.rn'
 
 import { fileSidecar } from './ggml'
+import type { LocalModel, ModelData } from './types'
 
 export async function readModelMetadata(uri: string): Promise<Record<string, unknown>> {
     const fd = uri.startsWith('content://') ? await getContentFd(uri) : undefined
@@ -33,4 +34,25 @@ export function modelCapabilities(info: Record<string, unknown>, filename: strin
         tokenizer_model:
             typeof info['tokenizer.ggml.model'] === 'string' ? info['tokenizer.ggml.model'] : null,
     }
+}
+
+export const isInitialEntry = (data: LocalModel) => {
+    const initial: ModelData = {
+        file: '',
+        file_path: '',
+        context_length: 0,
+        name: 'N/A',
+        file_size: 0,
+        params: 'N/A',
+        quantization: '-1',
+        architecture: 'N/A',
+    }
+
+    for (const key in initial) {
+        if (key === 'file' || key === 'file_path') continue
+        const initialV = initial[key as keyof ModelData]
+        const dataV = data[key as keyof LocalModel]
+        if (initialV !== dataV) return false
+    }
+    return true
 }

@@ -1,10 +1,12 @@
 import { db } from '../db/db'
-import { selectLocalModel, validateDraftPair, type LocalModel } from '../lib/engine/local/models'
+import { selectLocalModel } from '../lib/engine/local/selection'
+import { validateDraftPair } from '../lib/state/models/actions'
+import type { LocalModel } from '../lib/state/models/types'
 
 jest.mock('../db/db', () => ({
     db: { query: { model_data: { findFirst: jest.fn() } }, run: jest.fn() },
 }))
-jest.mock('../lib/engine/local/metadata', () => ({
+jest.mock('../lib/state/models/metadata', () => ({
     readModelMetadata: jest.fn(),
     modelCapabilities: jest.fn(),
 }))
@@ -47,7 +49,7 @@ test('draft tokenizer types are a preflight filter, not just vocabulary sizes', 
 })
 
 test('MTP head width mismatches are rejected before native assertions', async () => {
-    const { readModelMetadata } = require('../lib/engine/local/metadata')
+    const { readModelMetadata } = require('../lib/state/models/metadata')
     readModelMetadata.mockResolvedValueOnce({ 'qwen35.embedding_length': 2560 })
     readModelMetadata.mockResolvedValueOnce({ 'qwen35.embedding_length': 2048 })
     await expect(
@@ -62,3 +64,8 @@ test('MTP head width mismatches are rejected before native assertions', async ()
         )
     ).rejects.toThrow('embedding width')
 })
+
+jest.mock('../lib/utils/file', () => ({}))
+jest.mock('@vali98/react-native-fs', () => ({}))
+
+jest.mock('../lib/state/logger', () => ({ Logger: { errorToast: jest.fn() } }))

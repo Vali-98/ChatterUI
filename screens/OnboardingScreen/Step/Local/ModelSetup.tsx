@@ -15,14 +15,14 @@ import {
     getRecommendedModels,
 } from '@lib/downloads/models'
 import { useDownloadStore } from '@lib/downloads/store'
-import { GGMLNameMap } from '@lib/engine/local/ggml'
-import { Model, ModelListQueryType } from '@lib/engine/local/model'
 import { useLocalPreferences } from '@lib/engine/local/preferences'
 import { Logger } from '@lib/state/logger'
+import { Model, LocalModel } from '@lib/state/models'
+import { GGMLNameMap } from '@lib/state/models/ggml'
 import { Theme } from '@lib/theme/themeManager'
 import { readableFileSize, AppDirectory } from '@lib/utils/file'
 
-const LocalSetup = ({ models }: { models: ModelListQueryType[] }) => {
+const LocalSetup = ({ models }: { models: LocalModel[] }) => {
     const { t } = useTranslation()
     const { color, spacing, borderRadius } = Theme.useTheme()
     const [busy, setBusy] = useState(false)
@@ -165,7 +165,7 @@ const LocalSetup = ({ models }: { models: ModelListQueryType[] }) => {
             <View style={{ flexDirection: 'row', gap: 12, opacity: busy ? 0.5 : 1 }}>
                 <ListButton
                     active={false}
-                    onPress={() => importFromStorage(Model.importModel)}
+                    onPress={() => importFromStorage(Model.actions.importModel)}
                     style={{ flex: 1, padding: 12, flexDirection: 'column', gap: 4 }}>
                     <TText size={16}>{t('onboarding.importInstead')}</TText>
                     <TText color="400" size={12}>
@@ -174,7 +174,7 @@ const LocalSetup = ({ models }: { models: ModelListQueryType[] }) => {
                 </ListButton>
                 <ListButton
                     active={false}
-                    onPress={() => importFromStorage(Model.linkModelExternal)}
+                    onPress={() => importFromStorage(Model.actions.linkModelExternal)}
                     style={{ flex: 1, padding: 12, flexDirection: 'column', gap: 4 }}>
                     <TText size={16}>{t('onboarding.linkInstead')}</TText>
                     <TText color="400" size={12}>

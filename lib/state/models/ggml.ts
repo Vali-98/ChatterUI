@@ -108,3 +108,7 @@ export function fileSidecar(name: string): 'mmproj' | 'mtp' | undefined {
         .toLowerCase()
     return prefix === 'mmproj' || prefix === 'mtp' ? prefix : undefined
 }
+
+export const mmprojArchitectures = ['clip', 'llava']
+
+export const isMMPROJ = (architecture: string) => mmprojArchitectures.includes(architecture)

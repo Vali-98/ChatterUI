@@ -8,15 +8,15 @@ import ThemedSlider from '@components/input/ThemedSlider'
 import ThemedSwitchRow from '@components/input/ThemedSwitchRow'
 import TText from '@components/text/TText'
 import ThemedSpinner from '@components/views/ThemedSpinner'
-import { fileSidecar } from '@lib/engine/local/ggml'
-import { Model, type ModelListQueryType } from '@lib/engine/local/model'
+import { Logger } from '@lib/state/logger'
+import { Model, type LocalModel } from '@lib/state/models'
 import {
     linkDraftModel,
     refreshModelCapabilities,
     setSpeculation,
     unlinkDraftModel,
-} from '@lib/engine/local/models'
-import { Logger } from '@lib/state/logger'
+} from '@lib/state/models/actions'
+import { fileSidecar } from '@lib/state/models/ggml'
 import { Theme } from '@lib/theme/themeManager'
 import { readableFileSize } from '@lib/utils/file'
 
@@ -25,8 +25,8 @@ const ModelSpeculation = ({
     models,
     disabled,
 }: {
-    item: ModelListQueryType
-    models: ModelListQueryType[]
+    item: LocalModel
+    models: LocalModel[]
     disabled: boolean
 }) => {
     const { t } = useTranslation()

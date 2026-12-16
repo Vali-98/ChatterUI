@@ -10,21 +10,21 @@ import ContextMenu from '@components/views/ContextMenu'
 import InputSheet from '@components/views/InputSheet'
 import ListCard, { ListCardSection } from '@components/views/ListCard'
 import { ModelDataType } from '@db/schema'
-import { fileSidecar, GGMLNameMap } from '@lib/engine/local'
-import { Model, ModelListQueryType } from '@lib/engine/local/model'
 import { useLocalPreferences } from '@lib/engine/local/preferences'
 import { localRuntime, useLocalRuntime } from '@lib/engine/local/runtime'
 import { Logger } from '@lib/state/logger'
+import { Model, LocalModel } from '@lib/state/models'
+import { fileSidecar, GGMLNameMap } from '@lib/state/models/ggml'
 import { Theme } from '@lib/theme/themeManager'
 import { readableFileSize } from '@lib/utils/file'
 
 import ModelSpeculation from './ModelSpeculation'
 
 type ModelItemProps = {
-    item: ModelListQueryType
+    item: LocalModel
     modelLoading: boolean
     mmprojList: ModelDataType[]
-    draftModels: ModelListQueryType[]
+    draftModels: LocalModel[]
     modelImporting: boolean
 }
 
@@ -66,7 +66,7 @@ const ModelItem: React.FC<ModelItemProps> = ({
                         if (modelId === item.id) {
                             await localRuntime.unload()
                         }
-                        await Model.deleteModelById(item.id)
+                        await Model.actions.deleteModelById(item.id)
                     },
                     type: 'warning',
                 },
@@ -75,7 +75,7 @@ const ModelItem: React.FC<ModelItemProps> = ({
     }
 
     const handleUnlinkMMPROJ = async () => {
-        if (item.mmprojLink) await Model.removeMMPROJLink(item)
+        if (item.mmprojLink) await Model.db.delete.projectorLink(item.id)
     }
 
     const isMMPROJ = item.model_type === 'projector' || Model.isMMPROJ(item.architecture)
@@ -117,7 +117,7 @@ const ModelItem: React.FC<ModelItemProps> = ({
             <InputSheet
                 ref={editInputRef}
                 onConfirm={async (name) => {
-                    await Model.updateName(name, item.id)
+                    await Model.actions.updateName(name, item.id)
                 }}
                 title={t('model.item.rename')}
                 defaultValue={item.name}
@@ -200,8 +200,9 @@ const ModelItem: React.FC<ModelItemProps> = ({
                                     labelExtractor={(item) => item.name}
                                     onChangeValue={async (value) => {
                                         try {
-                                            if (item.mmprojLink) await Model.removeMMPROJLink(item)
-                                            await Model.createMMPROJLink(item, value)
+                                            if (item.mmprojLink)
+                                                await Model.db.delete.projectorLink(item.id)
+                                            await Model.db.create.projectorLink(item.id, value.id)
                                         } catch (e) {
                                             Logger.errorToast(t('model.toast.failedtolink'), e)
                                         }

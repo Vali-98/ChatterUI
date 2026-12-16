@@ -30,8 +30,8 @@ import {
 import { startDownload } from '@lib/downloads/manager'
 import { downloadModel, getDeviceMemory } from '@lib/downloads/models'
 import { useDownloadStore } from '@lib/downloads/store'
-import { GGMLNameMap, GGMLType, fileSidecar } from '@lib/engine/local/ggml'
 import { Logger } from '@lib/state/logger'
+import { GGMLNameMap, GGMLType, fileSidecar } from '@lib/state/models/ggml'
 import { Theme } from '@lib/theme/themeManager'
 import { AppDirectory, fileExists, readableFileSize } from '@lib/utils/file'
 

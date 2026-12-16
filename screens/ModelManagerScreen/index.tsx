@@ -13,10 +13,10 @@ import ContextMenu from '@components/views/ContextMenu'
 import HeaderButton from '@components/views/HeaderButton'
 import HeaderTitle from '@components/views/HeaderTitle'
 import { ExpandHeightIn, ShrinkHeightOut } from '@lib/animations/transitions'
-import { fileSidecar } from '@lib/engine/local/ggml'
-import { Model } from '@lib/engine/local/model'
 import { useLocalModelResourceState } from '@lib/engine/local/operations'
 import { useLiveQueryAsync } from '@lib/hooks/liveQuery'
+import { Model } from '@lib/state/models'
+import { fileSidecar } from '@lib/state/models/ggml'
 import { useModelSortStore } from '@lib/state/modelSortStore'
 import { Theme } from '@lib/theme/themeManager'
 
@@ -29,18 +29,15 @@ const ModelManagerScreen = () => {
     const { t } = useTranslation()
     const router = useRouter()
     const { spacing, color } = Theme.useTheme()
-    const { data: allModels } = useLiveQueryAsync(
-        Model.getModelListQuery({ includeMTPHeads: true }),
-        {
-            key: ['model-list'],
-            watch: [
-                { table: 'model_data' },
-                { table: 'model_mmproj_links' },
-                { table: 'model_draft_links' },
-            ],
-        }
-    )
-    const { data: mmprojList } = useLiveQueryAsync(Model.getMMPROJListQuery(), {
+    const { data: allModels } = useLiveQueryAsync(Model.db.live.models({ includeMTPHeads: true }), {
+        key: ['model-list'],
+        watch: [
+            { table: 'model_data' },
+            { table: 'model_mmproj_links' },
+            { table: 'model_draft_links' },
+        ],
+    })
+    const { data: mmprojList } = useLiveQueryAsync(Model.db.live.projectors(), {
         key: ['mmproj-list'],
         watch: [
             { table: 'model_data' },

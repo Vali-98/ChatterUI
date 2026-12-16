@@ -7,12 +7,12 @@ import { AppSettings } from '@lib/constants/appSettings'
 import { Storage } from '@lib/constants/storageKeys'
 import { useConnectionStore } from '@lib/engine/api/connectionStore'
 import { defaultTemplates } from '@lib/engine/api/prebuiltTemplates'
-import type { ModelListQueryType } from '@lib/engine/local/model'
 import { useLocalPreferences } from '@lib/engine/local/preferences'
 import { onboardingGuideIds } from '@lib/guides/definitions'
 import { useGuideState } from '@lib/guides/state'
 import { useAppModeStore } from '@lib/state/appMode'
 import { Characters } from '@lib/state/characters'
+import type { LocalModel } from '@lib/state/models'
 import { createMMKVStorage, mmkv } from '@lib/storage/mmkv'
 import type { ThemeColor } from '@lib/theme/themeColor'
 import { Theme } from '@lib/theme/themeManager'
@@ -42,7 +42,7 @@ type OnboardingStore = {
     initialPersona: { name: string; description: string }
     mode: 'local' | 'remote'
     connection?: ConnectionDraft
-    models: ModelListQueryType[]
+    models: LocalModel[]
     theme?: ThemeColor
     themeChosen: boolean
     saving: boolean
@@ -53,7 +53,7 @@ type OnboardingStore = {
     setAvatar: (avatar: string) => void
     setMode: (mode: 'local' | 'remote') => void
     setConnection: (connection?: ConnectionDraft) => void
-    setModels: (models: ModelListQueryType[]) => void
+    setModels: (models: LocalModel[]) => void
     setTheme: (theme: ThemeColor) => void
     back: () => void
     next: () => Promise<void>

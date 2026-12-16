@@ -1,8 +1,8 @@
 import { getTotalMemory } from '@vali98/react-native-cpu-info'
 
 import { runBackgroundTask } from '@lib/background/service'
-import { Model } from '@lib/engine/local/model'
 import { Logger } from '@lib/state/logger'
+import { Model } from '@lib/state/models'
 import { AppDirectory } from '@lib/utils/file'
 
 import { startDownload } from './manager'
@@ -71,7 +71,9 @@ export const observeModelDownloads = () => {
                 continue
             // Register completed files regardless of which screen is currently open.
             void runBackgroundTask(async () => {
-                await Model.createModelData(item.destination.slice(AppDirectory.ModelPath.length))
+                await Model.actions.createModelData(
+                    item.destination.slice(AppDirectory.ModelPath.length)
+                )
             }).catch(Logger.stackTrace)
         }
     })
