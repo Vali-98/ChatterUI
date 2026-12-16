@@ -21,7 +21,7 @@ type GuideState = {
     start: (id: GuideId, context: GuideContext) => void
     next: () => void
     back: () => void
-    skip: () => void
+    dismiss: (id: GuideId) => void
     stop: (id: GuideId) => void
     replay: (ids: GuideId[]) => void
 }
@@ -50,19 +50,16 @@ export const useGuideState = create<GuideState>((set, get) => ({
     next: () => {
         const active = get().active
         if (!active) return
-        if (active.step + 1 === guides[active.id].steps.length) {
-            useGuideStore.getState().dismiss(active.id)
-            set({ active: undefined })
-        } else set({ active: { ...active, step: active.step + 1 } })
+        if (active.step + 1 < guides[active.id].steps.length)
+            set({ active: { ...active, step: active.step + 1 } })
     },
     back: () => {
         const active = get().active
         if (active && active.step > 0) set({ active: { ...active, step: active.step - 1 } })
     },
-    skip: () => {
-        const active = get().active
-        if (!active) return
-        useGuideStore.getState().dismiss(active.id)
+    dismiss: (id) => {
+        if (get().active?.id !== id) return
+        useGuideStore.getState().dismiss(id)
         set({ active: undefined })
     },
     stop: (id) => {

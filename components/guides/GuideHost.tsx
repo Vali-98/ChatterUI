@@ -1,4 +1,4 @@
-import { useFocusEffect, useNavigation } from 'expo-router'
+import { useIsFocused, useNavigation } from 'expo-router'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BackHandler, Keyboard, View } from 'react-native'
@@ -11,31 +11,14 @@ import { useOnboardingStore } from '@lib/onboarding/store'
 import { Theme } from '@lib/theme/themeManager'
 
 const GuideHost = ({ id, enabled = true }: { id: GuideId; enabled?: boolean }) => {
-    const { t } = useTranslation()
-    const { color } = Theme.useTheme()
-    const navigation = useNavigation()
-    const [focused, setFocused] = useState(false)
-    const [closing, setClosing] = useState(false)
+    const focused = useIsFocused()
     const status = useOnboardingStore((state) => state.status)
     const origin = useOnboardingStore((state) => state.origin)
     const active = useGuideState((state) => state.active)
-    const targets = useGuideState((state) => state.targets)
     const start = useGuideState((state) => state.start)
     const stop = useGuideState((state) => state.stop)
-    const next = useGuideState((state) => state.next)
-    const back = useGuideState((state) => state.back)
-    const skip = useGuideState((state) => state.skip)
     const forced = useGuideState((state) => state.forced)
-    useFocusEffect(
-        useCallback(() => {
-            setClosing(false)
-            setFocused(true)
-            return () => {
-                setFocused(false)
-                stop(id)
-            }
-        }, [id, stop])
-    )
+    useEffect(() => () => stop(id), [focused, enabled, id, stop])
     useEffect(() => {
         if (!focused || !enabled) {
             stop(id)
@@ -43,9 +26,21 @@ const GuideHost = ({ id, enabled = true }: { id: GuideId; enabled?: boolean }) =
         }
         if (!active) start(id, { origin, onboardingComplete: status === 'complete' })
     }, [focused, enabled, active, id, origin, status, start, stop, forced])
-    const running = active?.id === id && focused && enabled
+    if (!focused || !enabled || active?.id !== id) return null
+    return <GuideOverlay key={id} id={id} stepIndex={active.step} />
+}
+
+// Local closing state belongs to this mounted guide and resets when it leaves the screen.
+const GuideOverlay = ({ id, stepIndex }: { id: GuideId; stepIndex: number }) => {
+    const { t } = useTranslation()
+    const { color } = Theme.useTheme()
+    const navigation = useNavigation()
+    const [closing, setClosing] = useState(false)
+    const targets = useGuideState((state) => state.targets)
+    const next = useGuideState((state) => state.next)
+    const back = useGuideState((state) => state.back)
+    const dismiss = useGuideState((state) => state.dismiss)
     useEffect(() => {
-        if (!running) return
         Keyboard.dismiss()
         navigation.setOptions({ gestureEnabled: false })
         const subscription = BackHandler.addEventListener('hardwareBackPress', () => true)
@@ -53,16 +48,14 @@ const GuideHost = ({ id, enabled = true }: { id: GuideId; enabled?: boolean }) =
             subscription.remove()
             navigation.setOptions({ gestureEnabled: true })
         }
-    }, [running, navigation])
+    }, [navigation])
     const finish = useCallback(() => {
-        skip()
-        setClosing(false)
-    }, [skip])
-    if (!running || !active) return null
+        dismiss(id)
+    }, [dismiss, id])
     const definition = guides[id]
-    const step: GuideStep = definition.steps[active.step]
+    const step: GuideStep = definition.steps[stepIndex]
     const target = step.target ? targets[step.target as GuideTargetId] : undefined
-    const last = active.step === definition.steps.length - 1
+    const last = stepIndex === definition.steps.length - 1
     return (
         <Spotlight
             portalName={`guide-${id}`}
@@ -77,7 +70,7 @@ const GuideHost = ({ id, enabled = true }: { id: GuideId; enabled?: boolean }) =
             allowOverlap={step.allowOverlap}
             onDismiss={() => setClosing(true)}
             blockInteraction
-            progress={{ index: active.step, count: definition.steps.length }}
+            progress={{ index: stepIndex, count: definition.steps.length }}
             controls={
                 <View
                     pointerEvents={closing ? 'none' : 'auto'}
@@ -94,7 +87,7 @@ const GuideHost = ({ id, enabled = true }: { id: GuideId; enabled?: boolean }) =
                         labelStyle={{ color: color.text._400 }}
                     />
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                        {active.step > 0 && (
+                        {stepIndex > 0 && (
                             <ThemedButton
                                 variant="tertiary"
                                 label={t('common.actions.back', { defaultValue: 'Back' })}

@@ -1,8 +1,8 @@
-import { useFocusEffect } from 'expo-router'
 import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native'
 import Animated, {
+    cancelAnimation,
     Easing,
     measure,
     type AnimatedRef,
@@ -85,7 +85,6 @@ const Spotlight = ({
         [anchor, blockInteraction]
     )
     const [bubbleLayout, setBubbleLayout] = useState({ width: 0, height: 0 })
-    const [focused, setFocused] = useState(false)
     const opacity = useSharedValue(0)
     const entered = useRef(false)
     const overlayStyle = useAnimatedStyle(() => ({ opacity: opacity.value }))
@@ -145,22 +144,19 @@ const Spotlight = ({
             scheduleOnRN(publishBounds, next)
         }
     }, false)
-    useFocusEffect(
-        useCallback(() => {
-            if (!visible || !ready) return
-            previous.set(null)
-            published.set(false)
-            setFocused(true)
-            tracking.setActive(true)
-            return () => {
-                tracking.setActive(false)
-                setFocused(false)
-                setMeasurement(undefined)
-                highlightPlaced.set(false)
-                bubblePlaced.set(false)
-            }
-        }, [visible, ready, tracking, highlightPlaced, bubblePlaced, previous, published])
-    )
+    // The host mounts/shows Spotlight only while its guide owns the screen.
+    useEffect(() => {
+        if (!visible || !ready) return
+        previous.set(null)
+        published.set(false)
+        tracking.setActive(true)
+        return () => {
+            tracking.setActive(false)
+            setMeasurement(undefined)
+            highlightPlaced.set(false)
+            bubblePlaced.set(false)
+        }
+    }, [visible, ready, tracking, highlightPlaced, bubblePlaced, previous, published])
     // A new target restarts measurement, without removing the existing guide overlay.
     useEffect(() => {
         previous.set(null)
@@ -219,22 +215,25 @@ const Spotlight = ({
 
     const entranceReady = !!bounds && targetSettled && contentMeasured && bubbleLayout.height > 0
     useEffect(() => {
-        if (!visible || !ready || !focused) {
+        if (!visible || !ready) {
             entered.current = false
             opacity.set(0)
-            return
+        } else if (!closing && entranceReady && !entered.current) {
+            entered.current = true
+            opacity.set(withTiming(1, { duration: 200 }))
         }
-        if (closing) {
+    }, [visible, ready, entranceReady, closing, opacity])
+
+    // Closing must not restart when target measurements or bubble layout change.
+    useEffect(() => {
+        if (visible && ready && closing)
             opacity.set(
                 withTiming(0, { duration: 200 }, (finished) => {
                     if (finished && onCloseComplete) scheduleOnRN(onCloseComplete)
                 })
             )
-        } else if (entranceReady && !entered.current) {
-            entered.current = true
-            opacity.set(withTiming(1, { duration: 200 }))
-        }
-    }, [visible, ready, focused, entranceReady, closing, opacity, onCloseComplete])
+        return () => cancelAnimation(opacity)
+    }, [visible, ready, closing, opacity, onCloseComplete])
 
     const topShade = useAnimatedStyle(() => ({ height: highlight.value.y }))
     const bottomShade = useAnimatedStyle(() => ({
@@ -272,7 +271,7 @@ const Spotlight = ({
                     {children}
                 </Animated.View>
             )}
-            {visible && ready && focused && (bounds || blockInteraction) && (
+            {visible && ready && (bounds || blockInteraction) && (
                 <Portal name={portalName}>
                     <Animated.View
                         pointerEvents="box-none"

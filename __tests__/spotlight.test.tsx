@@ -1,16 +1,15 @@
 import React, { act } from 'react'
 import { View } from 'react-native'
+import { cancelAnimation } from 'react-native-reanimated'
 
 import Spotlight from '../components/views/Spotlight'
 
 let mockFrame: (frame: { timestamp: number }) => void
 let mockActive = false
+let mockCompletionCallbacks: ((finished: boolean) => void)[] = []
 let mockBounds = { pageX: 20, pageY: 100, width: 300, height: 80 }
 jest.mock('react-native-worklets', () => ({
     scheduleOnRN: (callback: (...args: unknown[]) => void, ...args: unknown[]) => callback(...args),
-}))
-jest.mock('expo-router', () => ({
-    useFocusEffect: (effect: () => void) => require('react').useEffect(effect, [effect]),
 }))
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('react-native-safe-area-context', () => ({
@@ -59,9 +58,13 @@ jest.mock('react-native-reanimated', () => ({
             }),
             []
         ),
+    cancelAnimation: jest.fn(),
     measure: () => mockBounds,
     useAnimatedStyle: (callback: () => unknown) => callback(),
-    withTiming: (value: unknown) => value,
+    withTiming: (value: unknown, config: unknown, callback?: (finished: boolean) => void) => {
+        if (callback) mockCompletionCallbacks.push(callback)
+        return value
+    },
     Easing: { out: (value: unknown) => value, cubic: (value: number) => value },
     FadeIn: { duration: () => undefined },
     runOnJS: (callback: unknown) => callback,
@@ -79,6 +82,8 @@ jest.mock('react-native-reanimated', () => ({
 }))
 beforeEach(() => {
     mockActive = false
+    mockCompletionCallbacks = []
+    jest.mocked(cancelAnimation).mockClear()
 })
 const { create } = require('react-test-renderer')
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
@@ -229,4 +234,40 @@ test('the bubble appears when native layout rounds its requested width', async (
     })
     expect(visibleBubble.length).toBeGreaterThan(0)
     await act(async () => screen.unmount())
+})
+
+test('layout changes do not restart closing; only a finished fade completes dismissal', async () => {
+    const complete = jest.fn()
+    let screen: ReturnType<typeof create>
+    const render = (closing: boolean) => (
+        <Spotlight
+            visible
+            blockInteraction
+            closing={closing}
+            description="Guide"
+            onDismiss={jest.fn()}
+            onCloseComplete={complete}
+            portalName="closing"
+        />
+    )
+    await act(async () => {
+        screen = create(render(false))
+    })
+    await frame(0, 100)
+    await frame(201, 100)
+    await act(async () => screen.update(render(true)))
+    expect(mockCompletionCallbacks).toHaveLength(1)
+    const content = screen.root.findAll(
+        (node: { props: { onLayout?: unknown } }) => typeof node.props.onLayout === 'function'
+    )[0]
+    await act(async () => content.props.onLayout({ nativeEvent: { layout: { height: 180 } } }))
+    await frame(250, 120)
+    expect(mockCompletionCallbacks).toHaveLength(1)
+    await act(async () => mockCompletionCallbacks[0](false))
+    expect(complete).not.toHaveBeenCalled()
+    await act(async () => mockCompletionCallbacks[0](true))
+    expect(complete).toHaveBeenCalledTimes(1)
+    const cancellations = jest.mocked(cancelAnimation).mock.calls.length
+    await act(async () => screen.unmount())
+    expect(jest.mocked(cancelAnimation).mock.calls.length).toBeGreaterThan(cancellations)
 })

@@ -27,7 +27,7 @@ test('fresh users become eligible only after onboarding is complete', () => {
     expect(useGuideState.getState().active).toEqual({ id: 'main-ui', step: 0 })
 })
 
-test('ordered steps support Back and only dismiss the guide after its final step', () => {
+test('ordered steps support Back and wait for explicit dismissal at the final step', () => {
     const state = useGuideState.getState()
     state.start('main-ui', fresh)
     state.next()
@@ -39,6 +39,9 @@ test('ordered steps support Back and only dismiss the guide after its final step
     expect(useGuideStore.getState().dismissed['main-ui']).toBeUndefined()
     state.next()
     state.next()
+    expect(useGuideState.getState().active).toEqual({ id: 'main-ui', step: 3 })
+    expect(useGuideStore.getState().dismissed['main-ui']).toBeUndefined()
+    state.dismiss('main-ui')
     expect(useGuideState.getState().active).toBeUndefined()
     expect(useGuideStore.getState().dismissed['main-ui']).toBe(true)
     state.start('main-ui', fresh)
@@ -49,7 +52,7 @@ test('Skip works midway and prevents an automatic restart', () => {
     const state = useGuideState.getState()
     state.start('main-ui', fresh)
     state.next()
-    state.skip()
+    state.dismiss('main-ui')
     state.start('main-ui', fresh)
     expect(useGuideState.getState().active).toBeUndefined()
     expect(useGuideStore.getState().dismissed['main-ui']).toBe(true)
@@ -60,6 +63,7 @@ test('another screen cannot replace the active guide', () => {
     state.start('main-ui', fresh)
     state.start('chat-ui', fresh)
     state.stop('chat-ui')
+    state.dismiss('chat-ui')
     expect(useGuideState.getState().active?.id).toBe('main-ui')
 })
 
@@ -80,7 +84,7 @@ test('manual replay bypasses legacy eligibility and completion once, without cha
     state.start('main-ui', legacy)
     expect(useGuideState.getState().active?.id).toBe('main-ui')
     expect(useGuideStore.getState().dismissed['main-ui']).toBe(true)
-    state.skip()
+    state.dismiss('main-ui')
     state.start('main-ui', legacy)
     expect(useGuideState.getState().active).toBeUndefined()
 })
