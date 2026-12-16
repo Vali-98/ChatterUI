@@ -47,6 +47,7 @@ export const ActivityContext = createContext<{
 } | null>(null)
 
 const ACTIVITY_SCOPES = ['chat', 'app'] as const
+const ALERT_VARIANTS = ['error', 'warning'] as const
 
 const ActivityMenu = ({ children }: { children: ReactNode }) => {
     const { t } = useTranslation()
@@ -119,14 +120,12 @@ const ActivityMenu = ({ children }: { children: ReactNode }) => {
         return () => listener.remove()
     }, [open, focused, close])
     const values = Object.values(items)
-    /* eslint-disable i18next/no-literal-string -- Theme variant identifiers. */
-    const variant = values.some((item) => item.variant === 'error')
-        ? 'error'
-        : values.some((item) => item.variant === 'warning')
-          ? 'warning'
-          : 'primary'
-    /* eslint-enable i18next/no-literal-string */
-    const badgeColor = getFloatingPanelColor(color, variant)
+    const alertVariant = ALERT_VARIANTS.find((variant) =>
+        values.some((item) => item.variant === variant)
+    )
+    const badgeColor = alertVariant
+        ? getFloatingPanelColor(color, alertVariant)
+        : color.primary._500
     const previewItem = preview && items[preview.id]
     const show = () => {
         measure()

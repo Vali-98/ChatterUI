@@ -1,4 +1,5 @@
 {
+    "users.defaultName": "User",
     "users.create": "Create New User",
     "users.edit.card.clone": "Clone User",
     "users.edit.card.clonedesc": "Are you sure you want to clone '{{name}}'?",

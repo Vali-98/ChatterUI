@@ -63,7 +63,6 @@ const RecordingControls = ({
         try {
             const converted = await convertAudioAttachment(
                 uri,
-                // eslint-disable-next-line i18next/no-literal-string -- Fallback filename, not display copy.
                 uri.split('/').pop() ?? 'recording.m4a'
             )
             file.current = converted.uri

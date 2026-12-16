@@ -83,7 +83,6 @@ const ThemePicker = ({
                                 icon="upload"
                                 onPress={async () => {
                                     const filename =
-                                        // eslint-disable-next-line i18next/no-literal-string
                                         selected.name.replace(/[^a-zA-Z0-9_-]/g, '_') + '.json'
                                     await FileOperations.saveStringToDownload(
                                         JSON.stringify(selected, null, 2),

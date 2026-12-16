@@ -51,7 +51,6 @@ export type ListEditorSheetProps<T> = {
 
 // Show whitespace without changing the value passed to createItem/onChangeValue.
 const previewText = (text: string) =>
-    // eslint-disable-next-line i18next/no-literal-string -- Display escape sequences literally.
     text.replaceAll('\r', '\\r').replaceAll('\n', '\\n').replaceAll('\t', '\\t')
 
 const ListEditorSheet = <T,>({

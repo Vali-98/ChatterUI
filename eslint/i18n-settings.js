@@ -319,6 +319,16 @@ module.exports = {
             /rgba\([^)${]*\)/,
             'Courier',
             'monospace',
+            // File names and extensions, including static parts of generated log names.
+            /^recording\.m4a$/,
+            /^logs-chatterui-$/,
+            /^\.(?:json|txt)$/,
+            // Template literals are checked one static segment at a time.
+            /^rgba\($/,
+            // Visible representations of whitespace characters.
+            /^\\[rnt]$/,
+            // The developer menu is intentionally untranslated, like the test screens.
+            /^\[DEV\] Test Screens$/,
         ],
     },
     callees: {
@@ -326,6 +336,7 @@ module.exports = {
             'i18n(ext)?',
             't',
             'require',
+            'Error',
             'addEventListener',
             'removeEventListener',
             'postMessage',
@@ -355,6 +366,10 @@ module.exports = {
             'id',
             'displayName',
             'value',
+            'icon',
+            'translationKey',
+            'postScriptName',
+            'fontFileName',
         ],
     },
     'class-properties': {

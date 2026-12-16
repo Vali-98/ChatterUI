@@ -1,4 +1,5 @@
 {
+    "users.defaultName": "Pengguna",
     "users.create": "Buat Pengguna Baru",
     "users.edit.card.clone": "Kloning Pengguna",
     "users.edit.card.clonedesc": "Apakah Anda yakin ingin mengkloning '{{name}}'?",

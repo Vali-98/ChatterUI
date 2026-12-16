@@ -1,4 +1,3 @@
-/* eslint-disable i18next/no-literal-string */
 import { createIconSet } from '@react-native-vector-icons/common'
 const glyphMap = {
     ollama: 0xf000,

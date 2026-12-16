@@ -1,4 +1,5 @@
 {
+    "users.defaultName": "用户",
     "users.create": "创建新用户",
     "users.edit.card.clone": "克隆用户",
     "users.edit.card.clonedesc": "确定要克隆 '{{name}}' 吗？",

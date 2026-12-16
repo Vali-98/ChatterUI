@@ -22,7 +22,6 @@ export const ChatActionAnchorProvider = ({ children }: { children: ReactNode }) 
 }
 export const useChatActionBounds = () => {
     const context = useContext(Context)
-    // eslint-disable-next-line i18next/no-literal-string -- Internal provider invariant.
     if (!context) throw new Error('Chat action anchors require a provider')
     return context
 }

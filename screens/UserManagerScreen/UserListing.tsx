@@ -46,8 +46,7 @@ const UserListing: React.FC<UserListingProps> = ({ user }) => {
                         await Characters.actions.deleteCard(user.id)
                         await Characters.db.query.cardList({ type: 'user' }).then(async (list) => {
                             if (list.length === 0) {
-                                // eslint-disable-next-line i18next/no-literal-string
-                                const defaultName = 'User'
+                                const defaultName = t('users.defaultName')
                                 const id = await Characters.db.create.blankCard(defaultName, {
                                     type: 'user',
                                 })

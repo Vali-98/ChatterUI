@@ -1,4 +1,5 @@
 {
+    "users.defaultName": "Пользователь",
     "users.create": "Создать нового пользователя",
     "users.edit.card.clone": "Клонировать пользователя",
     "users.edit.card.clonedesc": "Вы уверены, что хотите клонировать '{{name}}'?",

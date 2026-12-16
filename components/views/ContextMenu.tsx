@@ -66,7 +66,6 @@ const SubmenuContext = createContext<SubmenuValue | null>(null)
 
 function useMenu() {
     const menu = useContext(RootContext)
-    // eslint-disable-next-line i18next/no-literal-string
     if (!menu) throw new Error('ContextMenu components must be inside ContextMenu')
     return menu
 }
@@ -278,7 +277,6 @@ function Submenu({
     useMenu()
     const expansion = useContext(ExpansionContext)
     const id = useId()
-    // eslint-disable-next-line i18next/no-literal-string
     if (!expansion) throw new Error('ContextMenu.Submenu must be inside ContextMenu.Body')
     if (hidden) return null
     return (
