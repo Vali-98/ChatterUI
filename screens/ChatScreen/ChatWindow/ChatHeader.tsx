@@ -1,7 +1,7 @@
 import React from 'react'
 import { View } from 'react-native'
 
-import { useChatControlLayoutState } from '@lib/state/components/ChatControls'
+import { useChatControlLayoutState } from '@lib/state/components/chatControls'
 // The inverted list's header provides space below the latest message for floating controls.
 const ChatHeader = () => {
     const chatInputHeight = useChatControlLayoutState((state) => state.inputHeight)

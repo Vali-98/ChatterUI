@@ -2,8 +2,8 @@ import type { LlamaContext, NativeSpeculativeParams } from 'cui-llama.rn'
 import { create } from 'zustand'
 
 import type { LocalModel } from './models'
+import { useLocalModelResourceState } from './operations'
 import type { LocalConfig } from './preferences'
-import { useLocalModelResourceState } from '../Local/operations'
 
 export type LocalSession = {
     context: LlamaContext

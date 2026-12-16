@@ -12,10 +12,10 @@ import { scheduleOnRN } from 'react-native-worklets'
 import IconButton from '@components/buttons/IconButton'
 import TText from '@components/text/TText'
 import BottomSheetControls, { BottomSheetButton } from '@components/views/BottomSheetControls'
-import { useAppModeStore } from '@lib/state/AppMode'
-import { Logger } from '@lib/state/Logger'
-import { Theme } from '@lib/theme/ThemeManager'
-import { readableFileSize } from '@lib/utils/File'
+import { useAppModeStore } from '@lib/state/appMode'
+import { Logger } from '@lib/state/logger'
+import { Theme } from '@lib/theme/themeManager'
+import { readableFileSize } from '@lib/utils/file'
 
 type ViewerImage = { uri: string; name: string; mime_type?: string; size?: number }
 

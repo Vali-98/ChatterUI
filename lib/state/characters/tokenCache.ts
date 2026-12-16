@@ -1,4 +1,4 @@
-import { applyMacros, MacroValues } from '@lib/utils/Macros'
+import { applyMacros, MacroValues } from '@lib/utils/macros'
 
 import type { CharacterCard, CharacterTokenCounts } from './types'
 

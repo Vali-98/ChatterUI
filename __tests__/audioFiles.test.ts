@@ -4,7 +4,7 @@ import { getDocumentAsync } from 'expo-document-picker'
 import { Directory } from 'expo-file-system'
 
 import { convertAudioAttachment, pickAudioAttachments } from '../lib/audio/files'
-import { deleteFile } from '../lib/utils/File'
+import { deleteFile } from '../lib/utils/file'
 
 jest.mock('@vali98/react-native-png-utils', () => ({ convertToWav: jest.fn() }))
 jest.mock('expo-crypto', () => ({ randomUUID: jest.fn() }))
@@ -17,7 +17,7 @@ jest.mock('expo-file-system', () => ({
         delete: jest.fn(),
     })),
 }))
-jest.mock('../lib/utils/File', () => ({ deleteFile: jest.fn() }))
+jest.mock('../lib/utils/file', () => ({ deleteFile: jest.fn() }))
 
 beforeEach(() => {
     jest.clearAllMocks()

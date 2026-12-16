@@ -11,7 +11,7 @@ import Animated, {
     withTiming,
 } from 'react-native-reanimated'
 
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 const translateMax = -8
 

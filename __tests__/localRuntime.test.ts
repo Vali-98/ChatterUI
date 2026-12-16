@@ -4,13 +4,13 @@ import {
     recordModelLoaded,
     refreshModelCapabilities,
     validateDraftPair,
-} from '../lib/engine/Local/models'
-import { localRuntime, useLocalRuntime, type LocalSession } from '../lib/engine/Local/runtime'
+} from '../lib/engine/local/models'
+import { localRuntime, useLocalRuntime, type LocalSession } from '../lib/engine/local/runtime'
 import {
     restoreLocalSession,
     saveLocalSession,
     useLocalSessionState,
-} from '../lib/engine/Local/sessions'
+} from '../lib/engine/local/sessions'
 
 let mockFileExists = true
 let mockGenerations: Record<number, { mode: string; chatId: number }> = {}
@@ -22,10 +22,10 @@ jest.mock('cui-llama.rn', () => ({
     RNLLAMA_MTMD_DEFAULT_MEDIA_MARKER: '<media>',
 }))
 jest.mock('@vali98/react-native-fs', () => ({ closeFd: jest.fn(), getContentFd: jest.fn() }))
-jest.mock('../lib/storage/MMKV', () => ({
+jest.mock('../lib/storage/mmkv', () => ({
     createMMKVStorage: () => ({ getItem: jest.fn(), setItem: jest.fn(), removeItem: jest.fn() }),
 }))
-jest.mock('../lib/utils/File', () => ({
+jest.mock('../lib/utils/file', () => ({
     AppDirectory: { SessionPath: 'file:///sessions/' },
     fileExists: () => mockFileExists,
     deleteFile: jest.fn(),
@@ -36,7 +36,7 @@ jest.mock('expo-file-system', () => ({
         create() {}
     },
 }))
-jest.mock('../lib/engine/Local/models', () => ({
+jest.mock('../lib/engine/local/models', () => ({
     getLocalModel: jest.fn(),
     recordModelLoaded: jest.fn(),
     refreshModelCapabilities: jest.fn(),

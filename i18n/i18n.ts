@@ -5,7 +5,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
 import { Storage } from '@lib/constants/storageKeys'
-import { createMMKVStorage } from '@lib/storage/MMKV'
+import { createMMKVStorage } from '@lib/storage/mmkv'
 
 import en from './locales/en'
 import id from './locales/id'

@@ -8,14 +8,14 @@ import SelectionSheet from '@components/input/SelectionSheet'
 import { useBottomSheetRef } from '@components/views/BottomSheet'
 import HeaderTitle from '@components/views/HeaderTitle'
 import { LinkType } from '@db/schema'
-import { useConnectionStore } from '@lib/engine/API/connectionStore'
-import { Model } from '@lib/engine/Local/Model'
+import { useConnectionStore } from '@lib/engine/api/connectionStore'
+import { Model } from '@lib/engine/local/model'
 import { useLiveQuerySync } from '@lib/hooks/liveQuery'
 import { Characters } from '@lib/state/characters'
 import { CharacterLinks } from '@lib/state/characters/links'
-import { Instructs } from '@lib/state/Instructs'
+import { Instructs } from '@lib/state/instructs'
 import { useSamplerStore } from '@lib/state/samplerStore'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 type Link = { value: number; label: string }
 

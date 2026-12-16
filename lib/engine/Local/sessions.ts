@@ -3,8 +3,8 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
 import { Storage } from '@lib/constants/storageKeys'
-import { createMMKVStorage } from '@lib/storage/MMKV'
-import { AppDirectory, deleteFile, fileExists, fileInfo } from '@lib/utils/File'
+import { createMMKVStorage } from '@lib/storage/mmkv'
+import { AppDirectory, deleteFile, fileExists, fileInfo } from '@lib/utils/file'
 
 import { tokenizeLocal, type LocalSession } from './runtime'
 

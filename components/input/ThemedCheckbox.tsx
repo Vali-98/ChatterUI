@@ -12,7 +12,7 @@ import Animated, {
 } from 'react-native-reanimated'
 
 import { getContrastingColor } from '@lib/theme/contrast'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 type ThemedCheckboxProps = {
     label?: string

@@ -1,7 +1,7 @@
 import React from 'react'
 import { Text, View } from 'react-native'
 
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 const ColorTestScreen = () => {
     const { color, spacing } = Theme.useTheme()

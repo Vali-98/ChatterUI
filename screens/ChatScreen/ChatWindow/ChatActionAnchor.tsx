@@ -8,7 +8,7 @@ import {
     type SharedValue,
 } from 'react-native-reanimated'
 
-import { observeChatActionSelection } from '@lib/state/components/ChatControls'
+import { observeChatActionSelection } from '@lib/state/components/chatControls'
 import type { ControlBounds } from '@lib/utils/controlPlacement'
 
 type Bounds = ControlBounds & { entryId: number }

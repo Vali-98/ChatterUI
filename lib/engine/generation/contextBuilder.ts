@@ -2,12 +2,12 @@ import { t } from 'i18next'
 
 import { AppSettings } from '@lib/constants/appSettings'
 import { DEFAULT_CONTINUATION_PROMPT } from '@lib/constants/generation'
-import { Logger } from '@lib/state/Logger'
-import { mmkv } from '@lib/storage/MMKV'
-import { readBase64Async } from '@lib/utils/File'
-import { applyMacros } from '@lib/utils/Macros'
+import { Logger } from '@lib/state/logger'
+import { mmkv } from '@lib/storage/mmkv'
+import { readBase64Async } from '@lib/utils/file'
+import { applyMacros } from '@lib/utils/macros'
 
-import type { APIConfiguration, Message } from '../API/APIBuilder.types'
+import type { APIConfiguration, Message } from '../api/builder.types'
 import type {
     ContextItem,
     ContextMessage,
@@ -19,7 +19,7 @@ import type {
     MetadataLoader,
     ReplacementDataSource,
     SourceContext,
-} from '../DataSources/types'
+} from '../dataSources/types'
 import { getSystemPrompt } from '../promptFormat'
 
 export type ContextStats = {

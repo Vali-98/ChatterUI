@@ -15,8 +15,8 @@ import IconButton from '@components/buttons/IconButton'
 import TText from '@components/text/TText'
 import { playAudio } from '@lib/audio/player'
 import { useAudioState, type AudioSource } from '@lib/audio/state'
-import { Logger } from '@lib/state/Logger'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Logger } from '@lib/state/logger'
+import { Theme } from '@lib/theme/themeManager'
 
 const AudioAttachment = ({ source }: { source: AudioSource }) => {
     const { t } = useTranslation()

@@ -4,8 +4,8 @@ import { ScrollView } from 'react-native'
 import Animated, { FadeInUp } from 'react-native-reanimated'
 
 import TText from '@components/text/TText'
-import { fileSidecar } from '@lib/engine/Local/GGML'
-import { Model } from '@lib/engine/Local/Model'
+import { fileSidecar } from '@lib/engine/local/ggml'
+import { Model } from '@lib/engine/local/model'
 import { useLiveQueryAsync } from '@lib/hooks/liveQuery'
 import { useOnboardingStore } from '@lib/onboarding/store'
 

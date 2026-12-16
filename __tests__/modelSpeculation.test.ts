@@ -1,7 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 
-import { modelCapabilities } from '../lib/engine/Local/metadata'
+import { modelCapabilities } from '../lib/engine/local/metadata'
 
 jest.mock('@vali98/react-native-fs', () => ({ closeFd: jest.fn(), getContentFd: jest.fn() }))
 jest.mock('cui-llama.rn', () => ({ loadLlamaModelInfo: jest.fn() }))

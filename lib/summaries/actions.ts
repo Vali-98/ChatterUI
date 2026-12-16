@@ -1,4 +1,4 @@
-import type { ContextItem, MessageMetadata } from '@lib/engine/DataSources/types'
+import type { ContextItem, MessageMetadata } from '@lib/engine/dataSources/types'
 import { Chats, type ChatMessage } from '@lib/state/chat'
 import { assertChatEditable } from '@lib/state/chat/access'
 

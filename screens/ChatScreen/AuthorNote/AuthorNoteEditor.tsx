@@ -9,14 +9,14 @@ import ThemedTextInput from '@components/input/ThemedTextInput'
 import Alert from '@components/views/Alert'
 import BottomSheet from '@components/views/BottomSheet'
 import BottomSheetControls, { BottomSheetButton } from '@components/views/BottomSheetControls'
-import { Tokenizer } from '@lib/engine/Tokenizer'
+import { Tokenizer } from '@lib/engine/tokenizer'
 import { useLiveQueryAsync } from '@lib/hooks/liveQuery'
 import { useDebounceTokenizer } from '@lib/hooks/Tokenizer'
-import { AuthorNote, AuthorNotes, NoteType } from '@lib/state/AuthorNotes'
+import { AuthorNote, AuthorNotes, NoteType } from '@lib/state/authorNotes'
 import { Characters } from '@lib/state/characters'
 import { Chats } from '@lib/state/chat'
-import { authorNoteBodyState, authorNoteEditorState } from '@lib/state/components/AuthorNotes'
-import { Theme } from '@lib/theme/ThemeManager'
+import { authorNoteBodyState, authorNoteEditorState } from '@lib/state/components/authorNotes'
+import { Theme } from '@lib/theme/themeManager'
 
 const getNoteTypeFromIds = (note: AuthorNote) => {
     if (note.chat_id) return NoteType.CHAT

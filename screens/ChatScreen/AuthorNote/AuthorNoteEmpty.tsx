@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Text, View } from 'react-native'
 
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 const AuthorNoteEmpty = () => {
     const { t } = useTranslation()

@@ -13,9 +13,9 @@ import Avatar from '@components/views/Avatar'
 import AvatarViewer from '@components/views/AvatarViewer'
 import ContextMenu from '@components/views/ContextMenu'
 import { CharacterCard, Characters } from '@lib/state/characters'
-import { useAvatarViewerStore } from '@lib/state/components/AvatarViewer'
-import { Logger } from '@lib/state/Logger'
-import { Theme } from '@lib/theme/ThemeManager'
+import { useAvatarViewerStore } from '@lib/state/components/avatarViewer'
+import { Logger } from '@lib/state/logger'
+import { Theme } from '@lib/theme/themeManager'
 
 const UserCardEditor = () => {
     const { t } = useTranslation()

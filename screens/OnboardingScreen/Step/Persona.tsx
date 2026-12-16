@@ -11,7 +11,7 @@ import TText from '@components/text/TText'
 import Avatar from '@components/views/Avatar'
 import { useOnboardingStore } from '@lib/onboarding/store'
 import { Characters } from '@lib/state/characters'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 const PersonaSetup = () => {
     const { name, description, avatar, setName, setDescription, setAvatar } = useOnboardingStore()

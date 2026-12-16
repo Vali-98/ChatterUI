@@ -1,9 +1,9 @@
-import * as Speech from 'expo-speech'
 import { router } from 'expo-router'
+import * as Speech from 'expo-speech'
 
 import { Characters } from '../lib/state/characters'
 import { Chats } from '../lib/state/chat'
-import { Logger } from '../lib/state/Logger'
+import { Logger } from '../lib/state/logger'
 import { jumpToTTSSource, previewSpeech, speakMessage } from '../lib/tts/actions'
 import { stopTTS } from '../lib/tts/player'
 import { useTTSSettingsStore } from '../lib/tts/settingsStore'
@@ -16,10 +16,10 @@ jest.mock('expo-speech', () => ({
 }))
 jest.mock('expo-router', () => ({ router: { navigate: jest.fn() } }))
 jest.mock('i18next', () => ({ t: (key: string) => key }))
-jest.mock('../lib/state/Logger', () => ({
+jest.mock('../lib/state/logger', () => ({
     Logger: { errorToast: jest.fn(), warnToast: jest.fn(), stackTrace: jest.fn() },
 }))
-jest.mock('../lib/storage/MMKV', () => ({
+jest.mock('../lib/storage/mmkv', () => ({
     createMMKVStorage: () => ({ getItem: () => null, setItem: jest.fn(), removeItem: jest.fn() }),
 }))
 jest.mock('../lib/state/characters', () => ({

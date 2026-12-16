@@ -15,8 +15,8 @@ import { useCanStartGeneration } from '@lib/engine/generation/hooks'
 import { useLiveQueryAsync } from '@lib/hooks/liveQuery'
 import { Chats } from '@lib/state/chat'
 import { chatSwipeControlBounds } from '@lib/state/components/chatControlBounds'
-import { useChatControlLayoutState } from '@lib/state/components/ChatControls'
-import { Theme } from '@lib/theme/ThemeManager'
+import { useChatControlLayoutState } from '@lib/state/components/chatControls'
+import { Theme } from '@lib/theme/themeManager'
 
 type SwipesProps = {
     isGenerating: boolean

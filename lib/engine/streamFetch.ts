@@ -1,8 +1,8 @@
 import { fetch } from 'expo/fetch'
 
-import { Logger } from '@lib/state/Logger'
+import { Logger } from '@lib/state/logger'
 
-type SSEValues = {
+type StreamFetchValues = {
     endpoint: string
     method: 'POST' | 'GET'
     body: string
@@ -62,7 +62,7 @@ class StreamRecords {
     }
 }
 
-export class SSEFetch {
+export class StreamFetch {
     private abortController = new AbortController()
     private onEvent = (_data: string) => {}
     private onError = () => {}
@@ -76,7 +76,7 @@ export class SSEFetch {
         void this.reader?.cancel().catch(() => {})
     }
 
-    public async start(values: SSEValues) {
+    public async start(values: StreamFetchValues) {
         this.abortController = new AbortController()
         this.cancelled = false
         const decoder = new TextDecoder()

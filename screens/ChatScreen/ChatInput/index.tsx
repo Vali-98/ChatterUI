@@ -36,11 +36,11 @@ import { useChatGenerating, useCanStartGeneration } from '@lib/engine/generation
 import { useActiveProvider } from '@lib/hooks/ActiveProvider'
 import { useUnfocusTextInput } from '@lib/hooks/UnfocusTextInput'
 import { Chats } from '@lib/state/chat'
-import { useChatControlLayoutState } from '@lib/state/components/ChatControls'
-import { useChatInputTextStore } from '@lib/state/components/ChatInput'
-import { Logger } from '@lib/state/Logger'
+import { useChatControlLayoutState } from '@lib/state/components/chatControls'
+import { useChatInputTextStore } from '@lib/state/components/chatInput'
+import { Logger } from '@lib/state/logger'
 import { getContrastingColor, getShadowColor } from '@lib/theme/contrast'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 import ChatOptions from './ChatInputOptions'
 

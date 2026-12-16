@@ -8,7 +8,7 @@ import Spotlight from '@components/views/Spotlight'
 import { guides, type GuideId, type GuideStep, type GuideTargetId } from '@lib/guides/definitions'
 import { useGuideState } from '@lib/guides/state'
 import { useOnboardingStore } from '@lib/onboarding/store'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 const GuideHost = ({ id, enabled = true }: { id: GuideId; enabled?: boolean }) => {
     const { t } = useTranslation()

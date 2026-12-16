@@ -2,11 +2,11 @@ import { useMMKVBoolean } from 'react-native-mmkv'
 import { useShallow } from 'zustand/react/shallow'
 
 import { AppSettings } from '@lib/constants/appSettings'
-import { useAppModeStore } from '@lib/state/AppMode'
+import { useAppModeStore } from '@lib/state/appMode'
 import { useChatAccessState } from '@lib/state/chat/access'
 
 import { useGenerationQueue, type Generation } from './store'
-import { useLocalModelResourceState } from '../Local/operations'
+import { useLocalModelResourceState } from '../local/operations'
 
 export type GenerationStatus = Pick<
     Generation,

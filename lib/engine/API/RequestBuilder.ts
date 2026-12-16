@@ -1,11 +1,11 @@
 import merge from 'lodash.merge'
 
-import { SamplerConfigData, SamplerID, Samplers } from '@lib/constants/SamplerData'
-import { InstructType } from '@lib/state/Instructs'
-import { getNestedValue } from '@lib/utils/Parsing'
+import { SamplerConfigData, SamplerID, Samplers } from '@lib/constants/samplerData'
+import { InstructType } from '@lib/state/instructs'
+import { getNestedValue } from '@lib/utils/parsing'
 
-import { APIConfiguration, APISampler, APIValues } from './APIBuilder.types'
-import type { Message } from './APIBuilder.types'
+import { APIConfiguration, APISampler, APIValues } from './builder.types'
+import type { Message } from './builder.types'
 
 export interface RequestBuilderParams {
     apiConfig: APIConfiguration

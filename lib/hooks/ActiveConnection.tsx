@@ -1,4 +1,4 @@
-import { useActiveConnectionTemplate } from '@lib/engine/API/connectionStore'
+import { useActiveConnectionTemplate } from '@lib/engine/api/connectionStore'
 
 export const useActiveConnection = () => {
     const { apiValue, apiConfig } = useActiveConnectionTemplate()

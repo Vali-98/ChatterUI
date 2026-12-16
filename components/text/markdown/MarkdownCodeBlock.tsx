@@ -11,7 +11,7 @@ import {
 } from 'react-native'
 
 import IconButton from '@components/buttons/IconButton'
-import { Logger } from '@lib/state/Logger'
+import { Logger } from '@lib/state/logger'
 
 const CodeCopyButton = React.memo(function CodeCopyButton({
     content,

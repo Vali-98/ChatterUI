@@ -4,7 +4,7 @@ import { useShallow } from 'zustand/react/shallow'
 
 import ThemedButton from '@components/buttons/ThemedButton'
 import Alert from '@components/views/Alert'
-import { useBackgroundStore } from '@lib/state/BackgroundImage'
+import { useBackgroundStore } from '@lib/state/backgroundImage'
 
 const StyleSettings = () => {
     const { t } = useTranslation()

@@ -4,7 +4,7 @@ import { Text, TouchableOpacity, View } from 'react-native'
 
 import IconButton from '@components/buttons/IconButton'
 import ThemedButton from '@components/buttons/ThemedButton'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 type CharacterListingTagsProps = {
     tags: string[]

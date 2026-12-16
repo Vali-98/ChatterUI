@@ -1,7 +1,7 @@
 import { act, createRef } from 'react'
 
 import type { BottomSheetRefFunctions } from '../components/views/BottomSheet'
-import type { Connection } from '../lib/engine/API/connectionStore'
+import type { Connection } from '../lib/engine/api/connectionStore'
 import ConnectionEditor from '../screens/ConnectionsManagerScreen/ConnectionEditor'
 
 jest.mock('../components/views/BottomSheet', () => ({
@@ -27,8 +27,8 @@ jest.mock('../components/input/MultiDropdownSheet', () => ({
     default: () => null,
 }))
 jest.mock('../components/views/Alert', () => ({ __esModule: true, default: { alert: jest.fn() } }))
-jest.mock('../lib/state/Logger', () => ({ Logger: { errorToast: jest.fn() } }))
-jest.mock('../lib/theme/ThemeManager', () => ({
+jest.mock('../lib/state/logger', () => ({ Logger: { errorToast: jest.fn() } }))
+jest.mock('../lib/theme/themeManager', () => ({
     Theme: {
         useTheme: () => ({
             color: {
@@ -42,7 +42,7 @@ jest.mock('../lib/theme/ThemeManager', () => ({
     },
 }))
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
-jest.mock('../lib/engine/API/connectionStore', () => {
+jest.mock('../lib/engine/api/connectionStore', () => {
     const template = {
         name: 'Test',
         features: { useModel: true, useKey: true },

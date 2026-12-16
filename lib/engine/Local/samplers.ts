@@ -1,6 +1,6 @@
-import { SamplerConfigData, SamplerID, Samplers } from '@lib/constants/SamplerData'
+import { SamplerConfigData, SamplerID, Samplers } from '@lib/constants/samplerData'
 
-import type { APISampler } from '../API/APIBuilder.types'
+import type { APISampler } from '../api/builder.types'
 
 export const localSamplerData: APISampler[] = [
     { externalName: 'n_predict', samplerID: SamplerID.GENERATED_LENGTH },

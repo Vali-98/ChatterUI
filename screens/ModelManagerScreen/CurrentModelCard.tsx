@@ -6,10 +6,10 @@ import { useShallow } from 'zustand/react/shallow'
 import IconButton from '@components/buttons/IconButton'
 import TText from '@components/text/TText'
 import ListCard from '@components/views/ListCard'
-import { useLocalModelResourceState } from '@lib/engine/Local/operations'
-import { localRuntime, useLocalRuntime } from '@lib/engine/Local/runtime'
-import { Logger } from '@lib/state/Logger'
-import { Theme } from '@lib/theme/ThemeManager'
+import { useLocalModelResourceState } from '@lib/engine/local/operations'
+import { localRuntime, useLocalRuntime } from '@lib/engine/local/runtime'
+import { Logger } from '@lib/state/logger'
+import { Theme } from '@lib/theme/themeManager'
 
 const CurrentModelCard = ({ importing }: { importing: boolean }) => {
     const { t } = useTranslation()

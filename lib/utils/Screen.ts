@@ -2,7 +2,7 @@ import { DeviceType, getDeviceTypeAsync } from 'expo-device'
 import { lockAsync, OrientationLock } from 'expo-screen-orientation'
 
 import { AppSettings } from '@lib/constants/appSettings'
-import { mmkv } from '@lib/storage/MMKV'
+import { mmkv } from '@lib/storage/mmkv'
 
 export const lockScreenOrientation = async () => {
     const result = await getDeviceTypeAsync()

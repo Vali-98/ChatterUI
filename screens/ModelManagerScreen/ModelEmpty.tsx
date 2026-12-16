@@ -2,7 +2,7 @@ import AntDesign from '@react-native-vector-icons/ant-design/static'
 import { Trans } from 'react-i18next'
 import { Text, View } from 'react-native'
 
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 const ModelEmpty = () => {
     const { color, spacing, fontSize, iconSize } = Theme.useTheme()

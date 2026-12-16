@@ -7,7 +7,7 @@ import ThemedButton, { ThemedButtonProps } from '@components/buttons/ThemedButto
 import TText from '@components/text/TText'
 import BottomSheet, { BottomSheetHeader, type BottomSheetRef } from '@components/views/BottomSheet'
 import { EdgeFadeFlatList } from '@components/views/EdgeFade'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 export type SelectionKey = string | number
 export type SelectionRow<T> = { item: T; selected: boolean; disabled: boolean; onPress: () => void }

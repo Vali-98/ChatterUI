@@ -23,7 +23,7 @@ import HeaderButton from '@components/views/HeaderButton'
 import InputSheet from '@components/views/InputSheet'
 import Notice, { NoticeAction } from '@components/views/Notice'
 import NoticeProgress from '@components/views/NoticeProgress'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 import MediaCardsTest from './MediaCardsTest'
 

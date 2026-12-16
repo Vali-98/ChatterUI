@@ -4,8 +4,8 @@ import { Pressable, Text, View } from 'react-native'
 
 import IconButton from '@components/buttons/IconButton'
 import { EdgeFadeScrollView, type EdgeFadeOptions } from '@components/views/EdgeFade'
-import { DefaultColorSchemes, type ThemeColor } from '@lib/theme/ThemeColor'
-import { Theme } from '@lib/theme/ThemeManager'
+import { DefaultColorSchemes, type ThemeColor } from '@lib/theme/themeColor'
+import { Theme } from '@lib/theme/themeManager'
 
 const ThemePalettePicker = ({
     themes,

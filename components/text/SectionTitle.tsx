@@ -1,7 +1,7 @@
 import React, { ReactNode } from 'react'
 import { TextProps, TextStyle } from 'react-native'
 
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 import TText from './TText'
 

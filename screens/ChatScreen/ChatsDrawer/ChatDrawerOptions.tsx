@@ -9,7 +9,7 @@ import InputSheet from '@components/views/InputSheet'
 import { Characters } from '@lib/state/characters'
 import { Chats } from '@lib/state/chat'
 import { useChatEditable } from '@lib/state/chat/access'
-import { Logger } from '@lib/state/Logger'
+import { Logger } from '@lib/state/logger'
 
 type ChatEditPopupProps = {
     item: Awaited<ReturnType<typeof Chats.db.live.chatList>>[0]

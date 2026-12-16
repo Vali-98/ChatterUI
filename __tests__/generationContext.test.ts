@@ -1,6 +1,6 @@
-import { defaultTemplates } from '../lib/engine/API/DefaultAPI'
-import { createRequestSource } from '../lib/engine/DataSources/requestSource'
-import type { DataSource, MetadataLoader } from '../lib/engine/DataSources/types'
+import { defaultTemplates } from '../lib/engine/api/prebuiltTemplates'
+import { createRequestSource } from '../lib/engine/dataSources/requestSource'
+import type { DataSource, MetadataLoader } from '../lib/engine/dataSources/types'
 import {
     buildContext,
     estimateContext,
@@ -8,21 +8,21 @@ import {
 } from '../lib/engine/generation/contextBuilder'
 import { getSystemPrompt } from '../lib/engine/promptFormat'
 import type { CharacterCard } from '../lib/state/characters'
-import { defaultInstructs } from '../lib/state/Instructs/defaults'
-import { Logger } from '../lib/state/Logger'
-import { mmkv } from '../lib/storage/MMKV'
-import { readBase64Async } from '../lib/utils/File'
+import { defaultInstructs } from '../lib/state/instructs/defaults'
+import { Logger } from '../lib/state/logger'
+import { mmkv } from '../lib/storage/mmkv'
+import { readBase64Async } from '../lib/utils/file'
 
-jest.mock('../lib/state/Instructs', () => ({ defaultSystemPromptFormat: '{{system_prompt}}' }))
-jest.mock('../lib/state/Logger', () => ({
+jest.mock('../lib/state/instructs', () => ({ defaultSystemPromptFormat: '{{system_prompt}}' }))
+jest.mock('../lib/state/logger', () => ({
     Logger: { info: jest.fn(), warn: jest.fn(), warnToast: jest.fn() },
 }))
-jest.mock('../lib/storage/MMKV', () => ({ mmkv: { getBoolean: jest.fn(() => false) } }))
-jest.mock('../lib/state/Macros', () => ({
+jest.mock('../lib/storage/mmkv', () => ({ mmkv: { getBoolean: jest.fn(() => false) } }))
+jest.mock('../lib/state/macros', () => ({
     getActiveMacros: () => ({}),
     replaceMacros: (text: string) => text,
 }))
-jest.mock('../lib/utils/File', () => ({ readBase64Async: jest.fn() }))
+jest.mock('../lib/utils/file', () => ({ readBase64Async: jest.fn() }))
 
 beforeEach(() => {
     jest.clearAllMocks()

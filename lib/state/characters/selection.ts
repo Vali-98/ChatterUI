@@ -1,7 +1,7 @@
 import type { StateCreator, StoreApi } from 'zustand'
 
 import { createLiveQueryState, type LiveQueryStateBinding } from '@lib/state/createLiveQueryState'
-import { Logger } from '@lib/state/Logger'
+import { Logger } from '@lib/state/logger'
 
 import { db } from './db'
 import { getCardImageUri } from './images'

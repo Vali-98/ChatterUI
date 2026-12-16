@@ -6,7 +6,7 @@ import { useMMKVBoolean } from 'react-native-mmkv'
 import ThemedSwitchRow from '@components/input/ThemedSwitchRow'
 import SectionTitle from '@components/text/SectionTitle'
 import { AppSettings } from '@lib/constants/appSettings'
-import { registerForPushNotificationsAsync } from '@lib/notifications/Notifications'
+import { registerForPushNotificationsAsync } from '@lib/notifications/notifications'
 
 const NotificationSettings = () => {
     const { t } = useTranslation()

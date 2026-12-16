@@ -19,7 +19,7 @@ import { ListCardSection } from '@components/views/ListCard'
 import { LorebookType } from '@db/schema'
 import { useLiveQueryAsync } from '@lib/hooks/liveQuery'
 import { Lorebooks } from '@lib/state/lorebooks'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 import { useLorebookInfoState } from './LorebookInfo'
 import LorebookPreferenceEditor from './LorebookPreferenceEditor'

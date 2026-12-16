@@ -8,17 +8,17 @@ import ThemedSlider from '@components/input/ThemedSlider'
 import ThemedSwitchRow from '@components/input/ThemedSwitchRow'
 import TText from '@components/text/TText'
 import ThemedSpinner from '@components/views/ThemedSpinner'
-import { fileSidecar } from '@lib/engine/Local/GGML'
-import { Model, type ModelListQueryType } from '@lib/engine/Local/Model'
+import { fileSidecar } from '@lib/engine/local/ggml'
+import { Model, type ModelListQueryType } from '@lib/engine/local/model'
 import {
     linkDraftModel,
     refreshModelCapabilities,
     setSpeculation,
     unlinkDraftModel,
-} from '@lib/engine/Local/models'
-import { Logger } from '@lib/state/Logger'
-import { Theme } from '@lib/theme/ThemeManager'
-import { readableFileSize } from '@lib/utils/File'
+} from '@lib/engine/local/models'
+import { Logger } from '@lib/state/logger'
+import { Theme } from '@lib/theme/themeManager'
+import { readableFileSize } from '@lib/utils/file'
 
 const ModelSpeculation = ({
     item,

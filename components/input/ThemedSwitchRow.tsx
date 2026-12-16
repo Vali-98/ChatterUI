@@ -1,7 +1,7 @@
 import { Switch, View } from 'react-native'
 
 import TText from '@components/text/TText'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 type ThemedSwitchRowProps = {
     label?: string

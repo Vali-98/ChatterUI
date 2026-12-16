@@ -1,10 +1,10 @@
-import { Instructs } from '../lib/state/Instructs'
-import { Logger } from '../lib/state/Logger'
+import { Instructs } from '../lib/state/instructs'
+import { Logger } from '../lib/state/logger'
 
 let mockRows: Record<string, unknown>[] = []
 let mockReadError: Error | undefined
 const mockWrite = jest.fn()
-jest.mock('../lib/state/Logger', () => ({ Logger: { info: jest.fn(), error: jest.fn() } }))
+jest.mock('../lib/state/logger', () => ({ Logger: { info: jest.fn(), error: jest.fn() } }))
 jest.mock('../db/db', () => ({
     db: {
         select: () => ({
@@ -17,7 +17,7 @@ jest.mock('../db/db', () => ({
         }),
     },
 }))
-jest.mock('../lib/storage/MMKV', () => ({
+jest.mock('../lib/storage/mmkv', () => ({
     createMMKVStorage: () => ({
         getItem: () => null,
         setItem: (...args: unknown[]) => mockWrite(...args),

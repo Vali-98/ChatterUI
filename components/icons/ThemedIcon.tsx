@@ -5,7 +5,7 @@ import MaterialIcons, {
 import Octicons, { type OcticonsIconName } from '@react-native-vector-icons/octicons/static'
 import { StyleSheet, View, type ColorValue, type StyleProp, type TextStyle } from 'react-native'
 
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 type FamilyIcon =
     | { family?: 'antdesign'; name: AntDesignIconName }

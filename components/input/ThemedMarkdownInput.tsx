@@ -8,7 +8,7 @@ import { StyleSheet } from 'react-native'
 
 import { markdownRules } from '@components/text/markdown/renderRules'
 import { useMarkdownStyles } from '@components/text/markdown/styles'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 export type { MarkdownInputRef }
 export type ThemedMarkdownInputProps = Omit<MarkdownInputProps, 'markdownStyle' | 'renderRules'>

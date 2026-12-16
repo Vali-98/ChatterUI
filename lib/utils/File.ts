@@ -2,7 +2,7 @@ import { localDownload } from '@vali98/react-native-fs'
 import { getDocumentAsync } from 'expo-document-picker'
 import { Directory, File, FileMode, Paths } from 'expo-file-system'
 
-import { Logger } from '../state/Logger'
+import { Logger } from '../state/logger'
 
 export { AppDirectory } from '../constants/directories'
 

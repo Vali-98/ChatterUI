@@ -1,8 +1,8 @@
 import { Storage } from '../lib/constants/storageKeys'
-import { useLocalPreferences } from '../lib/engine/Local/preferences'
-import { useLocalSessionState, sessionFile } from '../lib/engine/Local/sessions'
+import { useLocalPreferences } from '../lib/engine/local/preferences'
+import { useLocalSessionState, sessionFile } from '../lib/engine/local/sessions'
 
-jest.mock('../lib/storage/MMKV', () => ({
+jest.mock('../lib/storage/mmkv', () => ({
     createMMKVStorage: () => ({
         getItem: (key: string) => {
             if (key === 'storage-local-model-preferences')
@@ -32,8 +32,8 @@ jest.mock('../lib/storage/MMKV', () => ({
         removeItem: jest.fn(),
     }),
 }))
-jest.mock('../lib/engine/Local/runtime', () => ({ tokenizeLocal: jest.fn() }))
-jest.mock('../lib/utils/File', () => ({ AppDirectory: { SessionPath: 'file:///session/' } }))
+jest.mock('../lib/engine/local/runtime', () => ({ tokenizeLocal: jest.fn() }))
+jest.mock('../lib/utils/file', () => ({ AppDirectory: { SessionPath: 'file:///session/' } }))
 jest.mock('expo-file-system', () => ({ Directory: jest.fn() }))
 
 test('engine upgrade preserves load settings and replaces the old model snapshot with its ID', () => {

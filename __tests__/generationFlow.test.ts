@@ -1,12 +1,12 @@
 import type { ChatSummary } from '../db/schema'
 import { AppSettings } from '../lib/constants/appSettings'
-import { defaultSamplerConfig } from '../lib/constants/SamplerData'
-import type { APIRequestParams, CompletionReason } from '../lib/engine/API/APIBuilder'
-import { useConnectionStore } from '../lib/engine/API/connectionStore'
-import { defaultTemplates } from '../lib/engine/API/DefaultAPI'
-import { buildRequest } from '../lib/engine/API/RequestBuilder'
-import { getDataSources } from '../lib/engine/DataSources'
-import type { ContextItem } from '../lib/engine/DataSources/types'
+import { defaultSamplerConfig } from '../lib/constants/samplerData'
+import type { APIRequestParams, CompletionReason } from '../lib/engine/api/builder'
+import { useConnectionStore } from '../lib/engine/api/connectionStore'
+import { defaultTemplates } from '../lib/engine/api/prebuiltTemplates'
+import { buildRequest } from '../lib/engine/api/requestBuilder'
+import { getDataSources } from '../lib/engine/dataSources'
+import type { ContextItem } from '../lib/engine/dataSources/types'
 import { obtainFields } from '../lib/engine/generation/fields'
 import type { CompletionRequest } from '../lib/engine/generation/flow/completion'
 import { generateCompletion } from '../lib/engine/generation/flow/completion'
@@ -18,18 +18,18 @@ import {
 import { generateTitle } from '../lib/engine/generation/flow/title'
 import type { Generation } from '../lib/engine/generation/store'
 import { useGenerationQueue } from '../lib/engine/generation/store'
-import { selectLocalModel } from '../lib/engine/Local/models'
-import { localRuntime, useLocalRuntime } from '../lib/engine/Local/runtime'
-import { restoreLocalSession, saveLocalSession } from '../lib/engine/Local/sessions'
-import { Tokenizer } from '../lib/engine/Tokenizer'
+import { selectLocalModel } from '../lib/engine/local/models'
+import { localRuntime, useLocalRuntime } from '../lib/engine/local/runtime'
+import { restoreLocalSession, saveLocalSession } from '../lib/engine/local/sessions'
+import { Tokenizer } from '../lib/engine/tokenizer'
 import { Characters } from '../lib/state/characters'
 import { buildBlankCharacterCard } from '../lib/state/characters/schema'
 import { Chats, type ChatMessage } from '../lib/state/chat'
 import { acquireChatLease, releaseChatLease, useChatAccessState } from '../lib/state/chat/access'
-import { Instructs } from '../lib/state/Instructs'
-import { defaultInstructs } from '../lib/state/Instructs/defaults'
+import { Instructs } from '../lib/state/instructs'
+import { defaultInstructs } from '../lib/state/instructs/defaults'
 import { getCurrentSampler } from '../lib/state/samplerStore'
-import { mmkv } from '../lib/storage/MMKV'
+import { mmkv } from '../lib/storage/mmkv'
 import {
     deleteSummary,
     saveSummary,
@@ -45,14 +45,14 @@ jest.mock('../lib/background/service', () => ({
     runBackgroundTask: (run: () => Promise<void>) => run(),
 }))
 jest.mock('expo-application', () => ({ nativeApplicationVersion: 'test' }))
-jest.mock('../lib/engine/API/RequestBuilder', () => ({
+jest.mock('../lib/engine/api/requestBuilder', () => ({
     buildRequest: jest.fn(async (params) => {
         const id = mockRequests.push(params) - 1
         return { request: id }
     }),
 }))
-jest.mock('../lib/engine/SSEFetch', () => ({
-    SSEFetch: class {
+jest.mock('../lib/engine/streamFetch', () => ({
+    StreamFetch: class {
         onEvent = (_event: string) => {}
         onError = () => {}
         setOnEvent(callback: (event: string) => void) {
@@ -87,30 +87,30 @@ jest.mock('../lib/engine/SSEFetch', () => ({
         }
     },
 }))
-jest.mock('../lib/engine/API/connectionStore', () => ({
+jest.mock('../lib/engine/api/connectionStore', () => ({
     useConnectionStore: { getState: jest.fn() },
 }))
-jest.mock('../lib/engine/DataSources', () => ({ getDataSources: jest.fn(async () => []) }))
-jest.mock('../lib/engine/Tokenizer', () => ({
+jest.mock('../lib/engine/dataSources', () => ({ getDataSources: jest.fn(async () => []) }))
+jest.mock('../lib/engine/tokenizer', () => ({
     Tokenizer: { useTokenizerState: { getState: jest.fn() } },
 }))
 jest.mock('../lib/hooks/TextFilter', () => ({
     useTextFilterStore: { getState: () => ({ sendFilteredText: true, filter: [] }) },
 }))
-jest.mock('../lib/state/AppMode', () => ({
+jest.mock('../lib/state/appMode', () => ({
     useAppModeStore: { getState: () => ({ appMode: mockMode }) },
 }))
 jest.mock('../components/views/Alert', () => ({ __esModule: true, default: { alert: jest.fn() } }))
-jest.mock('../lib/state/components/Alert', () => ({
+jest.mock('../lib/state/components/alert', () => ({
     useAlertStore: { getState: () => ({ props: {}, hide: jest.fn() }) },
 }))
-jest.mock('../lib/engine/Local/models', () => ({ selectLocalModel: jest.fn() }))
-jest.mock('../lib/engine/Local/runtime', () => ({
+jest.mock('../lib/engine/local/models', () => ({ selectLocalModel: jest.fn() }))
+jest.mock('../lib/engine/local/runtime', () => ({
     localRuntime: { load: jest.fn(), complete: jest.fn() },
     useLocalRuntime: { getState: jest.fn() },
     countLocalTokens: async (_session: unknown, text: string) => Math.ceil(text.length / 4),
 }))
-jest.mock('../lib/engine/Local/preferences', () => ({
+jest.mock('../lib/engine/local/preferences', () => ({
     useLocalPreferences: {
         getState: () => ({
             config: { context_length: 1024, threads: 2 },
@@ -119,7 +119,7 @@ jest.mock('../lib/engine/Local/preferences', () => ({
         }),
     },
 }))
-jest.mock('../lib/engine/Local/sessions', () => ({
+jest.mock('../lib/engine/local/sessions', () => ({
     restoreLocalSession: jest.fn(async () => true),
     saveLocalSession: jest.fn(async () => {}),
 }))
@@ -170,20 +170,20 @@ jest.mock('../lib/state/generationSettingsStore', () => ({
     useGenerationSettingsStore: { getState: () => ({ continuationPrompt: 'Continue' }) },
 }))
 jest.mock('../lib/state/chat/notifications', () => ({ notifyGenerationComplete: jest.fn() }))
-jest.mock('../lib/state/Instructs', () => ({
-    ...jest.requireActual('../lib/state/Instructs/defaults'),
+jest.mock('../lib/state/instructs', () => ({
+    ...jest.requireActual('../lib/state/instructs/defaults'),
     Instructs: { useInstruct: { getState: jest.fn() } },
 }))
 jest.mock('../lib/state/samplerStore', () => ({ getCurrentSampler: jest.fn() }))
-jest.mock('../lib/state/Logger', () => ({
+jest.mock('../lib/state/logger', () => ({
     Logger: { stackTrace: jest.fn(), warn: jest.fn(), info: jest.fn(), error: jest.fn() },
 }))
-jest.mock('../lib/state/Macros', () => ({
+jest.mock('../lib/state/macros', () => ({
     getActiveMacros: () => ({}),
     replaceMacros: (text: string) => text,
 }))
-jest.mock('../lib/utils/File', () => ({ readBase64Async: jest.fn() }))
-jest.mock('../lib/storage/MMKV', () => ({ mmkv: { getBoolean: jest.fn(() => false) } }))
+jest.mock('../lib/utils/file', () => ({ readBase64Async: jest.fn() }))
+jest.mock('../lib/storage/mmkv', () => ({ mmkv: { getBoolean: jest.fn(() => false) } }))
 jest.mock('../lib/tts/player', () => ({
     appendTTSText: jest.fn(),
     finishTTSSource: jest.fn(),

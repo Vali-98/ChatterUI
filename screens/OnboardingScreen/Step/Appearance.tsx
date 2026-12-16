@@ -6,8 +6,8 @@ import ChatAppearancePreview from '@components/settings/ChatAppearancePreview'
 import ThemePalettePicker from '@components/settings/ThemePalettePicker'
 import TText from '@components/text/TText'
 import { useOnboardingStore } from '@lib/onboarding/store'
-import { DefaultColorSchemes } from '@lib/theme/ThemeColor'
-import { Theme } from '@lib/theme/ThemeManager'
+import { DefaultColorSchemes } from '@lib/theme/themeColor'
+import { Theme } from '@lib/theme/themeManager'
 
 const AppearanceSetup = () => {
     const selected = useOnboardingStore((state) => state.theme)

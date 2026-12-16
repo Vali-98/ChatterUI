@@ -114,7 +114,7 @@ test('MMKV initialization migrates keys before its Zustand storage adapter can h
     const envelope = { state: { connections: [{ id: 7 }] }, version: 1 }
     mockValues.set('api-storage', JSON.stringify(envelope))
     jest.isolateModules(() => {
-        const { createMMKVStorage } = require('../lib/storage/MMKV')
+        const { createMMKVStorage } = require('../lib/storage/mmkv')
         expect(createMMKVStorage().getItem(Storage.API)).toEqual(envelope)
         expect(mockValues.has('api-storage')).toBe(false)
     })

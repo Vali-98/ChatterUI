@@ -3,7 +3,7 @@ import { Pressable, ScrollView, View } from 'react-native'
 
 import TText from '@components/text/TText'
 import { useContextAllocation } from '@lib/hooks/ContextAllocation'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 import type { ContextAllocation } from '@lib/utils/contextAllocation'
 
 import BottomSheet, { useBottomSheetRef } from './BottomSheet'

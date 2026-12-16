@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware'
 
 import { DEFAULT_CONTINUATION_PROMPT } from '@lib/constants/generation'
 import { Storage } from '@lib/constants/storageKeys'
-import { createMMKVStorage } from '@lib/storage/MMKV'
+import { createMMKVStorage } from '@lib/storage/mmkv'
 
 type GenerationSettings = {
     continuationPrompt: string

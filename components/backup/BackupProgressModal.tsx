@@ -4,7 +4,7 @@ import { Bar } from 'react-native-progress'
 
 import TText from '@components/text/TText'
 import type { BackupProgress } from '@lib/backup/actions'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 export type BackupActivity = { stage: Parameters<BackupProgress>[0]; progress?: number }
 

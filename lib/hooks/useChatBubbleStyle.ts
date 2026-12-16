@@ -1,7 +1,7 @@
 import type { ViewStyle } from 'react-native'
 
 import { getShadowColor } from '@lib/theme/contrast'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 export const useChatBubbleStyle = (isUser = false): ViewStyle => {
     const { color, borderRadius } = Theme.useTheme()

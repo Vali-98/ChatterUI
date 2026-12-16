@@ -4,11 +4,11 @@ import { useShallow } from 'zustand/react/shallow'
 
 import { Storage } from '@lib/constants/storageKeys'
 import { CharacterLinks } from '@lib/state/characters/links'
-import { Logger } from '@lib/state/Logger'
-import { createMMKVStorage } from '@lib/storage/MMKV'
+import { Logger } from '@lib/state/logger'
+import { createMMKVStorage } from '@lib/storage/mmkv'
 
-import { APIConfiguration, APIValues } from './APIBuilder.types'
-import { defaultTemplates } from './DefaultAPI'
+import { APIConfiguration, APIValues } from './builder.types'
+import { defaultTemplates } from './prebuiltTemplates'
 
 export interface Connection extends APIValues {
     id: number

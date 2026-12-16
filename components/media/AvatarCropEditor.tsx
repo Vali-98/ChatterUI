@@ -9,8 +9,8 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import TText from '@components/text/TText'
 import BottomSheetControls, { BottomSheetButton } from '@components/views/BottomSheetControls'
 import type { AvatarCrop } from '@db/schema'
-import { Logger } from '@lib/state/Logger'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Logger } from '@lib/state/logger'
+import { Theme } from '@lib/theme/themeManager'
 import { clampCrop, DEFAULT_AVATAR_CROP, getAvatarBounds } from '@lib/utils/avatarCrop'
 
 const AvatarCropEditor = ({

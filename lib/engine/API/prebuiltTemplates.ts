@@ -1,6 +1,6 @@
-import { SamplerID } from '@lib/constants/SamplerData'
+import { SamplerID } from '@lib/constants/samplerData'
 
-import { APIConfiguration } from './APIBuilder.types'
+import { APIConfiguration } from './builder.types'
 
 export const defaultTemplates: APIConfiguration[] = [
     // OPENAI

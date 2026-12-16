@@ -1,18 +1,18 @@
 import * as Notifications from 'expo-notifications'
 import { router } from 'expo-router'
-import { Chats } from '../lib/state/chat'
-import { Characters } from '../lib/state/characters'
 import { act, createElement } from 'react'
 import { AppState, Platform } from 'react-native'
 
 import Alert from '../components/views/Alert'
+import { COMPLETION_VIBRATION_PATTERN } from '../lib/notifications/channels'
 import {
     registerForPushNotificationsAsync,
     setupNotifications,
     useAppStateNotificationObserver,
-} from '../lib/notifications/Notifications'
+} from '../lib/notifications/notifications'
+import { Characters } from '../lib/state/characters'
+import { Chats } from '../lib/state/chat'
 import { notifyGenerationComplete } from '../lib/state/chat/notifications'
-import { COMPLETION_VIBRATION_PATTERN } from '../lib/notifications/channels'
 
 jest.mock('expo-notifications', () => ({
     setNotificationHandler: jest.fn(),
@@ -33,14 +33,14 @@ jest.mock('expo-notifications', () => ({
 jest.mock('expo-router', () => ({ router: { navigate: jest.fn() } }))
 jest.mock('i18next', () => ({ t: (key: string) => key }))
 jest.mock('react-native-mmkv', () => ({ useMMKVBoolean: () => [false, jest.fn()] }))
-jest.mock('../lib/storage/MMKV', () => ({ mmkv: { getBoolean: () => false } }))
+jest.mock('../lib/storage/mmkv', () => ({ mmkv: { getBoolean: () => false } }))
 jest.mock('../lib/state/characters', () => ({
     Characters: { useCharacterState: jest.fn(() => ({ setCard: jest.fn() })) },
 }))
 jest.mock('../lib/state/chat', () => ({
     Chats: { useChat: jest.fn(() => ({ chatId: 1, setId: jest.fn(async () => true) })) },
 }))
-jest.mock('../lib/state/Logger', () => ({ Logger: { info: jest.fn(), error: jest.fn() } }))
+jest.mock('../lib/state/logger', () => ({ Logger: { info: jest.fn(), error: jest.fn() } }))
 jest.mock('../components/views/Alert', () => ({
     __esModule: true,
     default: { alert: jest.fn() },

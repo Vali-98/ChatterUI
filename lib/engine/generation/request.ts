@@ -2,8 +2,8 @@ import type { CompletionTimings } from '@db/schema'
 
 import type { GenerationFields } from './fields'
 import { executeLocalRequest } from './local'
-import { executeRequest, type APIRequestParams } from '../API/APIBuilder'
-import { formatLocalContinuation } from '../Local/format'
+import { executeRequest, type APIRequestParams } from '../api/builder'
+import { formatLocalContinuation } from '../local/format'
 
 export type GenerationRequest = Pick<
     APIRequestParams,

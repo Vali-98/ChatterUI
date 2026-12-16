@@ -8,7 +8,7 @@ import GuideHost from '@components/guides/GuideHost'
 import GuideTarget from '@components/guides/GuideTarget'
 import Drawer from '@components/views/Drawer'
 import { AppSettings } from '@lib/constants/appSettings'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 import AppModeToggle from './AppModeToggle'
 import RouteList from './RouteList'

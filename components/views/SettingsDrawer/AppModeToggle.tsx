@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Platform } from 'react-native'
 
 import HorizontalSelector from '@components/input/HorizontalSelector'
-import { useAppMode } from '@lib/state/AppMode'
+import { useAppMode } from '@lib/state/appMode'
 
 const AppModeToggle = () => {
     const { t } = useTranslation()

@@ -14,7 +14,7 @@ import BottomSheetControls, { BottomSheetButton } from '@components/views/Bottom
 import { LorebookEntryType } from '@db/schema'
 import { useLiveQueryAsync } from '@lib/hooks/liveQuery'
 import { Lorebooks } from '@lib/state/lorebooks'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 type LorebookEntryEditorStateProps = {
     ref: BottomSheetRef | null

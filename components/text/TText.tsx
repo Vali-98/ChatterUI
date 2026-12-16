@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react'
 import { StyleSheet, Text, TextProps } from 'react-native'
 
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 type FontColor = '100' | '200' | '300' | '400' | '500' | '600' | '700' | '800' | '900'
 

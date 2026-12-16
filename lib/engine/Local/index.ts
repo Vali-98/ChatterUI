@@ -1,4 +1,4 @@
-export * from './GGML'
+export * from './ggml'
 export { selectLocalModel, getLocalModel, getRecentlyLoadedModel, type LocalModel } from './models'
 export { useLocalPreferences, type LocalConfig } from './preferences'
 export {

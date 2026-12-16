@@ -15,7 +15,7 @@ import OperationNotices from '@components/views/OperationNotices'
 import { useLiveQueryAsync } from '@lib/hooks/liveQuery'
 import { Characters, CharacterCardSummary } from '@lib/state/characters'
 import { useCharacterSortStore } from '@lib/state/characters/sortStore'
-import { TagHider } from '@lib/state/TagHider'
+import { TagHider } from '@lib/state/tagHider'
 
 import CharacterListHeader from './CharacterListHeader'
 import CharacterListing from './CharacterListing'

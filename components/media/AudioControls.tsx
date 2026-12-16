@@ -9,7 +9,7 @@ import TText from '@components/text/TText'
 import ThemedSpinner from '@components/views/ThemedSpinner'
 import { pauseAudio, resumeAudio, seekAudio, stopAudio } from '@lib/audio/player'
 import { useAudioState } from '@lib/audio/state'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 const time = (seconds: number) =>
     `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`

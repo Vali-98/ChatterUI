@@ -7,9 +7,9 @@ import {
     NativeSpeculativeParams,
 } from 'cui-llama.rn'
 
-import { fileExists } from '@lib/utils/File'
+import { fileExists } from '@lib/utils/file'
 
-import { checkGGMLDeprecated } from './GGML'
+import { checkGGMLDeprecated } from './ggml'
 import {
     getLocalModel,
     recordModelLoaded,
@@ -17,14 +17,14 @@ import {
     validateDraftPair,
     type LocalModel,
 } from './models'
-import type { LocalConfig } from './preferences'
-import { useLocalRuntime, type LocalSession } from './state'
-import { useGenerationQueue } from '../generation/store'
 import {
     runLocalModelOperation,
     startLocalModelActivity,
     useLocalModelResourceState,
-} from '../Local/operations'
+} from './operations'
+import type { LocalConfig } from './preferences'
+import { useLocalRuntime, type LocalSession } from './state'
+import { useGenerationQueue } from '../generation/store'
 
 export { useLocalRuntime, type LocalSession } from './state'
 let modelFd: string | undefined

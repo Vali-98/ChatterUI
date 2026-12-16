@@ -21,8 +21,8 @@ import { useLiveQueryAsync } from '@lib/hooks/liveQuery'
 import { useUnfocusTextInput } from '@lib/hooks/UnfocusTextInput'
 import { Chats, type ChatMessage } from '@lib/state/chat'
 import { useChatEditable } from '@lib/state/chat/access'
-import { Logger } from '@lib/state/Logger'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Logger } from '@lib/state/logger'
+import { Theme } from '@lib/theme/themeManager'
 
 type EditorField = 'content' | 'reasoning' | 'attachments'
 type DraftAttachment = { id?: number; uri: string; name: string; type: string; mime_type?: string }

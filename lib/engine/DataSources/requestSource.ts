@@ -1,5 +1,5 @@
 import type { DataSource, DataSourceResult, SourceContext } from './types'
-import type { APIConfiguration } from '../API/APIBuilder.types'
+import type { APIConfiguration } from '../api/builder.types'
 
 // Reserve fixed request content using the ordinary source budget before history fitting.
 export const createRequestSource = async (

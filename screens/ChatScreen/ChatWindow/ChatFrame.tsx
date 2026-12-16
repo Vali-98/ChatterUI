@@ -7,8 +7,8 @@ import Avatar from '@components/views/Avatar'
 import { AppSettings } from '@lib/constants/appSettings'
 import { Characters } from '@lib/state/characters'
 import { ChatMessage } from '@lib/state/chat'
-import { useAvatarViewerStore } from '@lib/state/components/AvatarViewer'
-import { Theme } from '@lib/theme/ThemeManager'
+import { useAvatarViewerStore } from '@lib/state/components/avatarViewer'
+import { Theme } from '@lib/theme/themeManager'
 
 type ChatFrameProps = {
     children?: ReactNode

@@ -15,9 +15,9 @@ import { characterTags, tags } from '@db/schema'
 import { AppSettings } from '@lib/constants/appSettings'
 import { useLiveQueryAsync } from '@lib/hooks/liveQuery'
 import { useCharacterSortStore } from '@lib/state/characters/sortStore'
-import { Logger } from '@lib/state/Logger'
-import { TagHider } from '@lib/state/TagHider'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Logger } from '@lib/state/logger'
+import { TagHider } from '@lib/state/tagHider'
+import { Theme } from '@lib/theme/themeManager'
 
 import SortButton from './SortButton'
 

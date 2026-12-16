@@ -23,7 +23,7 @@ import {
     type SpotlightPlacementOptions,
     type SpotlightRect,
 } from '@lib/guides/placement'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 type SpotlightProps = SpotlightPlacementOptions & {
     children?: ReactNode

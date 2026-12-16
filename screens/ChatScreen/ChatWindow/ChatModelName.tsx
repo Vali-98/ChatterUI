@@ -4,8 +4,8 @@ import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, TouchableOpacity, View } from 'react-native'
 
-import { useLocalRuntime } from '@lib/engine/Local/runtime'
-import { Theme } from '@lib/theme/ThemeManager'
+import { useLocalRuntime } from '@lib/engine/local/runtime'
+import { Theme } from '@lib/theme/themeManager'
 
 const ChatModelName = () => {
     const { t } = useTranslation()

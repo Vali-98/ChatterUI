@@ -24,7 +24,7 @@ import {
     chatSwipes,
     swipeReasoning,
 } from '@db/schema'
-import type { ContextItem, MessageMetadata } from '@lib/engine/DataSources/types'
+import type { ContextItem, MessageMetadata } from '@lib/engine/dataSources/types'
 import { splitReasoning } from '@lib/engine/reasoning/parser'
 import { invalidateSummarySources } from '@lib/summaries/db'
 

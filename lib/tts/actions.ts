@@ -3,7 +3,7 @@ import { t } from 'i18next'
 
 import { Characters } from '@lib/state/characters'
 import { Chats } from '@lib/state/chat'
-import { Logger } from '@lib/state/Logger'
+import { Logger } from '@lib/state/logger'
 
 import { appendTTSText, finishTTSSource, startTTSSession } from './player'
 import { useTTSState } from './state'

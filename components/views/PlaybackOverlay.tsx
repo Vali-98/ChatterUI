@@ -12,7 +12,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { chatSwipeControlBounds, chatControlLift } from '@lib/state/components/chatControlBounds'
-import { useChatControlLayoutState } from '@lib/state/components/ChatControls'
+import { useChatControlLayoutState } from '@lib/state/components/chatControls'
 import { getChatControlLift } from '@lib/utils/controlPlacement'
 
 import { ChatControlColumn, ChatControlPanel } from './ChatControlColumn'

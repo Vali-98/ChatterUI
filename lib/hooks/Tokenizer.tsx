@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 
-import { Tokenizer } from '@lib/engine/Tokenizer'
+import { Tokenizer } from '@lib/engine/tokenizer'
 
 import { useDebounce } from './Debounce'
 

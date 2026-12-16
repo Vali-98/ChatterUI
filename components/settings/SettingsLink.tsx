@@ -5,7 +5,7 @@ import { View } from 'react-native'
 import ListButton from '@components/buttons/ListButton'
 import TText from '@components/text/TText'
 import { ListCardSection } from '@components/views/ListCard'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 const SettingsLink = ({
     href,

@@ -3,7 +3,7 @@ import { randomUUID } from 'expo-crypto'
 import { getDocumentAsync } from 'expo-document-picker'
 import { Directory, Paths } from 'expo-file-system'
 
-import { deleteFile } from '@lib/utils/File'
+import { deleteFile } from '@lib/utils/file'
 
 export type AudioAttachmentFile = { uri: string; name: string; type: 'audio' }
 

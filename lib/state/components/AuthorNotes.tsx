@@ -2,7 +2,7 @@ import { create } from 'zustand'
 
 import { BottomSheetRef, createBottomSheetRef } from '@components/views/BottomSheet'
 
-import { NoteType } from '../AuthorNotes'
+import { NoteType } from '../authorNotes'
 
 type AuthorNoteEditorStateProps = {
     ref: BottomSheetRef | null

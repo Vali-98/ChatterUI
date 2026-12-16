@@ -1,5 +1,6 @@
 import React, { act, createRef } from 'react'
 import { Modal, View } from 'react-native'
+
 import BottomSheet, { type BottomSheetRefFunctions } from '../components/views/BottomSheet'
 
 const mockFinishes: ((finished: boolean) => void)[] = []
@@ -34,7 +35,7 @@ jest.mock('react-native-keyboard-controller', () => ({
 jest.mock('react-native-safe-area-context', () => ({
     useSafeAreaInsets: () => ({ top: 0, bottom: 24, left: 0, right: 0 }),
 }))
-jest.mock('../lib/theme/ThemeManager', () => ({
+jest.mock('../lib/theme/themeManager', () => ({
     Theme: {
         useTheme: () => ({ color: { neutral: { _100: '#fff' } }, borderRadius: { xl2: 24 } }),
     },

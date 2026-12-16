@@ -1,7 +1,7 @@
 import { useGuideState } from '../lib/guides/state'
 import { useGuideStore } from '../lib/guides/store'
 
-jest.mock('../lib/storage/MMKV', () => ({
+jest.mock('../lib/storage/mmkv', () => ({
     createMMKVStorage: () => ({ getItem: () => null, setItem: jest.fn(), removeItem: jest.fn() }),
 }))
 const fresh = { origin: 'fresh' as const, onboardingComplete: true }

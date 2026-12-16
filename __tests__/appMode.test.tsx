@@ -1,25 +1,25 @@
 import { act } from 'react'
 
 import Alert from '../components/views/Alert'
-import { useAppMode, useAppModeStore } from '../lib/state/AppMode'
-import { Logger } from '../lib/state/Logger'
+import { useAppMode, useAppModeStore } from '../lib/state/appMode'
+import { Logger } from '../lib/state/logger'
 
 let mockGenerations: Record<number, object> = {}
 let mockModelOperations = 0
 jest.mock('../lib/engine/generation/store', () => ({
     useGenerationQueue: { getState: () => ({ generations: mockGenerations }) },
 }))
-jest.mock('../lib/engine/Local/operations', () => ({
+jest.mock('../lib/engine/local/operations', () => ({
     useLocalModelResourceState: { getState: () => ({ operations: mockModelOperations }) },
 }))
-jest.mock('../lib/engine/Local/runtime', () => ({
+jest.mock('../lib/engine/local/runtime', () => ({
     localRuntime: { unload: jest.fn(async () => {}) },
     useLocalRuntime: (select: (state: object) => unknown) => select({ session: { context: {} } }),
 }))
-jest.mock('../lib/storage/MMKV', () => ({
+jest.mock('../lib/storage/mmkv', () => ({
     createMMKVStorage: () => ({ getItem: () => null, setItem: jest.fn(), removeItem: jest.fn() }),
 }))
-jest.mock('../lib/state/Logger', () => ({ Logger: { infoToast: jest.fn() } }))
+jest.mock('../lib/state/logger', () => ({ Logger: { infoToast: jest.fn() } }))
 jest.mock('../components/views/Alert', () => ({
     __esModule: true,
     default: { alert: jest.fn() },

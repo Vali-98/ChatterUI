@@ -22,7 +22,7 @@ import BottomSheet, { BottomSheetHeader, useBottomSheetRef } from '@components/v
 import BottomSheetControls, { BottomSheetButton } from '@components/views/BottomSheetControls'
 import { EdgeFadeScrollView } from '@components/views/EdgeFade'
 import ListCard from '@components/views/ListCard'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 import type { SelectionKey } from './SelectionSheet'
 import ThemedTextInput from './ThemedTextInput'

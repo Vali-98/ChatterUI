@@ -1,7 +1,7 @@
 import type { CharacterCard, CharacterTokenCounts } from '@lib/state/characters'
 import type { ChatMessage } from '@lib/state/chat/types'
-import type { InstructType, InstructTokenCache } from '@lib/state/Instructs'
-import type { MacroValues } from '@lib/utils/Macros'
+import type { InstructType, InstructTokenCache } from '@lib/state/instructs'
+import type { MacroValues } from '@lib/utils/macros'
 
 export type SourceContext = {
     character: CharacterCard

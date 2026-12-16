@@ -5,10 +5,10 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
 import { Storage } from '@lib/constants/storageKeys'
-import { createMMKVStorage } from '@lib/storage/MMKV'
-import { AppDirectory, copyFile, deleteFile } from '@lib/utils/File'
+import { createMMKVStorage } from '@lib/storage/mmkv'
+import { AppDirectory, copyFile, deleteFile } from '@lib/utils/file'
 
-import { Logger } from './Logger'
+import { Logger } from './logger'
 
 type BackgroundImageStateProps = {
     image?: string

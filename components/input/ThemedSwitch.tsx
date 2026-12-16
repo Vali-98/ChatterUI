@@ -1,7 +1,7 @@
 import React from 'react'
 import { Switch, Text, View } from 'react-native'
 
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 interface ThemedSwitchProps {
     disabled?: boolean

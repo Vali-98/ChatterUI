@@ -5,7 +5,7 @@ import ThemedButton from '@components/buttons/ThemedButton'
 import SectionTitle from '@components/text/SectionTitle'
 import Alert from '@components/views/Alert'
 import { Characters } from '@lib/state/characters'
-import { Logger } from '@lib/state/Logger'
+import { Logger } from '@lib/state/logger'
 
 const CharacterSettings = () => {
     const { t } = useTranslation()

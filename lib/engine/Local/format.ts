@@ -1,10 +1,10 @@
 import type { CompletionParams, JinjaFormattedChatResult } from 'cui-llama.rn'
 
-import type { SamplerConfigData } from '@lib/constants/SamplerData'
+import type { SamplerConfigData } from '@lib/constants/samplerData'
 
 import { getLocalSamplerFields } from './samplers'
 import type { LocalSession } from './state'
-import type { Message } from '../API/APIBuilder.types'
+import type { Message } from '../api/builder.types'
 
 export type LocalPrompt = {
     prompt: string | Message[]

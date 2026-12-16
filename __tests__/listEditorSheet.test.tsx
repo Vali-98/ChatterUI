@@ -42,7 +42,7 @@ jest.mock('../components/text/TText', () => ({
     __esModule: true,
     default: ({ children }: any) => require('react').createElement('Label', null, children),
 }))
-jest.mock('../lib/theme/ThemeManager', () => ({
+jest.mock('../lib/theme/themeManager', () => ({
     Theme: {
         useTheme: () => ({
             color: { neutral: { _200: '#222', _300: '#333' }, error: { _400: '#f00' } },

@@ -1,12 +1,12 @@
 import { create } from 'zustand'
 
 import { AppSettings } from '@lib/constants/appSettings'
-import { useAppModeStore } from '@lib/state/AppMode'
+import { useAppModeStore } from '@lib/state/appMode'
 import { acquireChatLease, releaseChatLease, useChatAccessState } from '@lib/state/chat/access'
-import { mmkv } from '@lib/storage/MMKV'
+import { mmkv } from '@lib/storage/mmkv'
 
 import type { ContextStats } from './contextBuilder'
-import { useLocalModelResourceState } from '../Local/operations'
+import { useLocalModelResourceState } from '../local/operations'
 
 export type Generation = {
     chatId: number

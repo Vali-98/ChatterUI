@@ -1,4 +1,4 @@
-import { APIConfiguration, APIValues } from '@lib/engine/API/APIBuilder.types'
+import { APIConfiguration, APIValues } from '@lib/engine/api/builder.types'
 
 export type ConnectionDraft = APIValues & { friendlyName: string }
 

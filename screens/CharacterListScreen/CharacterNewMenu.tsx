@@ -8,7 +8,7 @@ import ContextMenu from '@components/views/ContextMenu'
 import InputSheet from '@components/views/InputSheet'
 import { Characters } from '@lib/state/characters'
 import { useCharacterImportState } from '@lib/state/characters/importState'
-import { Logger } from '@lib/state/Logger'
+import { Logger } from '@lib/state/logger'
 
 type CharacterNewMenuProps = {
     navigationPendingRef: RefObject<boolean>

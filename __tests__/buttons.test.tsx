@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native'
 import IconButton from '../components/buttons/IconButton'
 import ThemedButton, { type ButtonVariant } from '../components/buttons/ThemedButton'
 
-jest.mock('../lib/components/AnimatedComponents', () => ({
+jest.mock('../components/animated', () => ({
     AnimatedPressable: (props: object) => require('react').createElement('Button', props),
 }))
 jest.mock('../components/text/TText', () => ({
@@ -28,7 +28,7 @@ jest.mock('@react-native-vector-icons/octicons/static', () => ({
     __esModule: true,
     default: (props: object) => require('react').createElement('Octicon', props),
 }))
-jest.mock('../lib/theme/ThemeManager', () => ({
+jest.mock('../lib/theme/themeManager', () => ({
     Theme: {
         useTheme: () => ({
             color: {

@@ -5,7 +5,7 @@ import { useContextAllocation } from '../lib/hooks/ContextAllocation'
 jest.mock('../lib/engine/promptFormat', () => ({
     getSystemPrompt: () => ({ components: [{ key: 'system_prompt', tokens: 5 }] }),
 }))
-jest.mock('../lib/engine/API/connectionStore', () => ({ useActiveConnectionTemplate: () => ({}) }))
+jest.mock('../lib/engine/api/connectionStore', () => ({ useActiveConnectionTemplate: () => ({}) }))
 jest.mock('react-native-mmkv', () => ({ useMMKVBoolean: () => [false] }))
 jest.mock('../lib/hooks/ContextLimit', () => ({ useContextLimit: () => 200 }))
 jest.mock('../lib/hooks/liveQuery', () => ({
@@ -20,7 +20,7 @@ jest.mock('../lib/summaries/db', () => ({ summaryList: () => ({ source: 'summari
 jest.mock('../lib/summaries/settingsStore', () => ({
     useSummarySettingsStore: (select: any) => select({ enabled: true }),
 }))
-jest.mock('../lib/state/AppMode', () => ({ useAppMode: () => ({ appMode: 'remote' }) }))
+jest.mock('../lib/state/appMode', () => ({ useAppMode: () => ({ appMode: 'remote' }) }))
 jest.mock('../lib/state/characters', () => ({
     Characters: {
         useCharacterState: (select: any) => select({}),
@@ -30,7 +30,7 @@ jest.mock('../lib/state/characters', () => ({
 jest.mock('../lib/state/chat', () => ({
     Chats: { useChatState: (select: any) => select({ id: 1 }) },
 }))
-jest.mock('../lib/state/Instructs', () => ({
+jest.mock('../lib/state/instructs', () => ({
     Instructs: {
         useInstruct: (select: any) => select({}),
         defaultInstruct: { prompt_format: '{{system_prompt}}', system_prompt: 'test' },

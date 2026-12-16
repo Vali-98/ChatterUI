@@ -1,8 +1,8 @@
 import { useCallback, useMemo } from 'react'
 import { Platform, StyleSheet } from 'react-native'
 
-import { ChatStyle } from '@lib/state/ChatStyle'
-import { Theme } from '@lib/theme/ThemeManager'
+import { ChatStyle } from '@lib/state/chatStyle'
+import { Theme } from '@lib/theme/themeManager'
 
 export const useMarkdownStyles = () => {
     const { color, spacing, borderRadius } = Theme.useTheme()

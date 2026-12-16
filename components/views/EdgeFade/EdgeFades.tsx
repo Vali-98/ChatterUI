@@ -2,7 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { processColor, StyleSheet, View } from 'react-native'
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
 
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 export type EdgeFadeOptions = {
     edgeLength?: number

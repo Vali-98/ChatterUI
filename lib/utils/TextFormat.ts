@@ -1,4 +1,4 @@
-import { Instructs } from '@lib/state/Instructs'
+import { Instructs } from '@lib/state/instructs'
 
 export enum Formats {
     None,

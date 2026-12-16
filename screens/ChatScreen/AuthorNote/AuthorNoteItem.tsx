@@ -6,9 +6,9 @@ import { useShallow } from 'zustand/react/shallow'
 import IconButton from '@components/buttons/IconButton'
 import ThemedSwitch from '@components/input/ThemedSwitch'
 import { useLiveQuerySync } from '@lib/hooks/liveQuery'
-import { AuthorNotes } from '@lib/state/AuthorNotes'
-import { authorNoteEditorState } from '@lib/state/components/AuthorNotes'
-import { Theme } from '@lib/theme/ThemeManager'
+import { AuthorNotes } from '@lib/state/authorNotes'
+import { authorNoteEditorState } from '@lib/state/components/authorNotes'
+import { Theme } from '@lib/theme/themeManager'
 
 type AuthorNoteItemProps = {
     id: number

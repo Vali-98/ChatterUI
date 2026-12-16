@@ -7,11 +7,11 @@ import {
 } from 'react-native'
 import { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 
+import { AnimatedPressable } from '@components/animated'
 import ThemedIcon, { type IconName } from '@components/icons/ThemedIcon'
 import TText from '@components/text/TText'
-import { AnimatedPressable } from '@lib/components/AnimatedComponents'
 import { getContrastingColor } from '@lib/theme/contrast'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 export type ButtonVariant = 'primary' | 'secondary' | 'tertiary'
 export type ButtonLevel = 'neutral' | 'muted' | 'primary' | 'warning' | 'error'

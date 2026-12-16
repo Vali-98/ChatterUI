@@ -9,8 +9,8 @@ import Alert from '@components/views/Alert'
 import { AppSettings } from '@lib/constants/appSettings'
 import { Characters } from '@lib/state/characters'
 import { Chats } from '@lib/state/chat'
-import { Logger } from '@lib/state/Logger'
-import { mmkv } from '@lib/storage/MMKV'
+import { Logger } from '@lib/state/logger'
+import { mmkv } from '@lib/storage/mmkv'
 
 import { ensureCompletionNotificationChannel } from './channels'
 

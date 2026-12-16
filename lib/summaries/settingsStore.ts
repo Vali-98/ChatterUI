@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
 import { Storage } from '@lib/constants/storageKeys'
-import { createMMKVStorage } from '@lib/storage/MMKV'
+import { createMMKVStorage } from '@lib/storage/mmkv'
 
 export const defaultSummarizerPrompt =
     'Summarize this conversation as factual memory for continuing it. Preserve important events, decisions, relationships, names, unresolved questions, and relevant details. When earlier summaries precede conversation messages, use them as background and summarize only the subsequent messages without repeating the background. Do not invent information. Infer image contents only from the surrounding text. Return only the summary.'

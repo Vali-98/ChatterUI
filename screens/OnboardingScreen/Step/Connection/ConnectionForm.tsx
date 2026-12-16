@@ -7,14 +7,14 @@ import DropdownSheet from '@components/input/DropdownSheet'
 import ThemedTextInput from '@components/input/ThemedTextInput'
 import TText from '@components/text/TText'
 import { CLAUDE_VERSION } from '@lib/constants/generation'
-import type { APIConfiguration } from '@lib/engine/API/APIBuilder.types'
+import type { APIConfiguration } from '@lib/engine/api/builder.types'
 import {
     getModelEndpoint,
     isConnectionReady,
     requiresConnectionKey,
     type ConnectionDraft,
 } from '@lib/onboarding/connection'
-import { getNestedValue } from '@lib/utils/Parsing'
+import { getNestedValue } from '@lib/utils/parsing'
 
 const ConnectionForm = ({
     template,

@@ -1,10 +1,10 @@
 import { fetch } from 'expo/fetch'
 import { TextDecoder, TextEncoder } from 'util'
 
-import { SSEFetch } from '../lib/engine/SSEFetch'
+import { StreamFetch } from '../lib/engine/streamFetch'
 
 jest.mock('expo/fetch', () => ({ fetch: jest.fn() }))
-jest.mock('../lib/state/Logger', () => ({ Logger: { error: jest.fn() } }))
+jest.mock('../lib/state/logger', () => ({ Logger: { error: jest.fn() } }))
 Object.assign(global, { TextEncoder, TextDecoder })
 const encode = (text: string) => new TextEncoder().encode(text)
 const values = {
@@ -39,7 +39,7 @@ test('decodes UTF-8 and SSE records split at every byte', async () => {
             Uint8Array.of(byte)
         )
     )
-    const stream = new SSEFetch()
+    const stream = new StreamFetch()
     const output = jest.fn()
     stream.setOnEvent(output)
     await stream.start(values)
@@ -52,7 +52,7 @@ test('handles multiple records, comments, multiline SSE data, and a trailing eve
             ': ping\r\nevent: message\r\ndata: {"a":1,\r\ndata: "b":2}\r\n\r\ndata: {"last":true}'
         ),
     ])
-    const stream = new SSEFetch()
+    const stream = new StreamFetch()
     const output: string[] = []
     stream.setOnEvent((text) => output.push(text))
     await stream.start(values)
@@ -61,7 +61,7 @@ test('handles multiple records, comments, multiline SSE data, and a trailing eve
 
 test('retains split NDJSON and flushes its final line without a newline', async () => {
     respond([encode('{"text":"hel'), encode('lo"}\n{"text":"last"}')])
-    const stream = new SSEFetch()
+    const stream = new StreamFetch()
     const output = jest.fn()
     stream.setOnEvent(output)
     await stream.start(values)
@@ -70,7 +70,7 @@ test('retains split NDJSON and flushes its final line without a newline', async 
 
 test('DONE ends the stream without delivering later records', async () => {
     const reader = respond([encode('data: [DONE]\n\ndata: {"ignored":true}\n\n')])
-    const stream = new SSEFetch()
+    const stream = new StreamFetch()
     const output = jest.fn()
     stream.setOnEvent(output)
     await stream.start(values)
@@ -85,7 +85,7 @@ test.each(['http', 'network', 'truncated'])(
         if (kind === 'http') respond([], 403)
         if (kind === 'network') jest.mocked(fetch).mockRejectedValue(new Error('offline'))
         if (kind === 'truncated') respond([encode('{"text":')])
-        const stream = new SSEFetch()
+        const stream = new StreamFetch()
         const error = jest.fn()
         const close = jest.fn()
         stream.setOnError(error)
@@ -99,7 +99,7 @@ test.each(['http', 'network', 'truncated'])(
 test('an already cancelled request never fetches and closes without an error', async () => {
     const controller = new AbortController()
     controller.abort()
-    const stream = new SSEFetch()
+    const stream = new StreamFetch()
     const error = jest.fn()
     const close = jest.fn()
     stream.setOnError(error)
@@ -128,7 +128,7 @@ test('in-flight abort cancels the reader and closes without reporting a network 
         status: 200,
         body: { getReader: () => reader },
     } as unknown as Awaited<ReturnType<typeof fetch>>)
-    const stream = new SSEFetch()
+    const stream = new StreamFetch()
     const error = jest.fn()
     const close = jest.fn()
     stream.setOnError(error)

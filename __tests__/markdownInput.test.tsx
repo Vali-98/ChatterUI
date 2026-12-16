@@ -16,7 +16,7 @@ jest.mock('../components/text/markdown/renderRules', () => ({ markdownRules: {} 
 jest.mock('../components/text/markdown/styles', () => ({
     useMarkdownStyles: () => ({ paragraph: { color: '#eeeeee' } }),
 }))
-jest.mock('../lib/theme/ThemeManager', () => ({
+jest.mock('../lib/theme/themeManager', () => ({
     Theme: {
         useTheme: () => ({
             color: {

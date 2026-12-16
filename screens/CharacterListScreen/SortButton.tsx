@@ -7,7 +7,7 @@ import { useShallow } from 'zustand/react/shallow'
 import useAnimatedActiveColorStyle from '@lib/hooks/AnimatedActiveColorStyle'
 import { useCharacterSortStore } from '@lib/state/characters/sortStore'
 import type { CharacterSortBy } from '@lib/state/characters/types'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 type SortButtonProps = {
     sortBy: CharacterSortBy

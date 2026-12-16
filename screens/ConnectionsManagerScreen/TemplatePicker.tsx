@@ -9,10 +9,10 @@ import Aicons, { type AiconsGlyphName } from '@components/icons/Aicons'
 import SelectionSheet, { type SelectionRow } from '@components/input/SelectionSheet'
 import TText from '@components/text/TText'
 import { type BottomSheetRef } from '@components/views/BottomSheet'
-import { type APIConfiguration } from '@lib/engine/API/APIBuilder.types'
-import { useConnectionStore } from '@lib/engine/API/connectionStore'
-import { defaultTemplates } from '@lib/engine/API/DefaultAPI'
-import { Theme } from '@lib/theme/ThemeManager'
+import { type APIConfiguration } from '@lib/engine/api/builder.types'
+import { useConnectionStore } from '@lib/engine/api/connectionStore'
+import { defaultTemplates } from '@lib/engine/api/prebuiltTemplates'
+import { Theme } from '@lib/theme/themeManager'
 
 type TemplatePickerProps = { ref: BottomSheetRef; setPending: (connectionId: number) => void }
 const TemplateItem = ({ item, selected, onPress, disabled }: SelectionRow<APIConfiguration>) => {

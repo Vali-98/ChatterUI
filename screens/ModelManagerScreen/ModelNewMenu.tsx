@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 
 import ContextMenu from '@components/views/ContextMenu'
-import { Model } from '@lib/engine/Local/Model'
+import { Model } from '@lib/engine/local/model'
 
 type ModelNewMenuProps = {
     modelImporting: boolean

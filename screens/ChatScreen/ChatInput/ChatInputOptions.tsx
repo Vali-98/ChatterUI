@@ -10,7 +10,7 @@ import ContextUsage from '@components/views/ContextUsage'
 import Drawer from '@components/views/Drawer'
 import { Chats } from '@lib/state/chat'
 import { useSummaryPanelState } from '@lib/summaries/panelState'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 import { useAuthorNoteState } from '../AuthorNote'
 

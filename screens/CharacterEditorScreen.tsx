@@ -26,9 +26,9 @@ import { useLiveQueryAsync } from '@lib/hooks/liveQuery'
 import { useDebounceTokenizer } from '@lib/hooks/Tokenizer'
 import { CharacterCard, Characters } from '@lib/state/characters'
 import { Chats } from '@lib/state/chat'
-import { useAvatarViewerStore } from '@lib/state/components/AvatarViewer'
-import { Logger } from '@lib/state/Logger'
-import { Theme } from '@lib/theme/ThemeManager'
+import { useAvatarViewerStore } from '@lib/state/components/avatarViewer'
+import { Logger } from '@lib/state/logger'
+import { Theme } from '@lib/theme/themeManager'
 
 const CharacterEditorScreen = () => {
     const { t } = useTranslation()

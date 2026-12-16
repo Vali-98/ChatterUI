@@ -2,7 +2,7 @@ import MaterialIcons from '@react-native-vector-icons/material-icons/static'
 import { StyleSheet, Text, View } from 'react-native'
 
 import { Chats } from '@lib/state/chat'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 import ChatEditPopup from './ChatDrawerOptions'
 

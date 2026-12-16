@@ -2,8 +2,8 @@ import { View } from 'react-native'
 import Animated, { FadeInDown } from 'react-native-reanimated'
 
 import IconButton from '@components/buttons/IconButton'
-import { useChatControlLayoutState } from '@lib/state/components/ChatControls'
-import { Theme } from '@lib/theme/ThemeManager'
+import { useChatControlLayoutState } from '@lib/state/components/chatControls'
+import { Theme } from '@lib/theme/themeManager'
 
 const ChatJumpButton: React.FC<{ jump: () => void; visible: boolean }> = ({ jump, visible }) => {
     const { color } = Theme.useTheme()

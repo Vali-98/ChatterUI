@@ -8,7 +8,7 @@ import {
     COMPLETION_VIBRATION_PATTERN,
     ensureCompletionNotificationChannel,
 } from '@lib/notifications/channels'
-import { mmkv } from '@lib/storage/MMKV'
+import { mmkv } from '@lib/storage/mmkv'
 
 const COMPLETION_NOTIFICATION_ID = 'chatterui-generation-complete'
 

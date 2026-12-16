@@ -1,17 +1,17 @@
 import { fetch as streamFetch } from 'expo/fetch'
 import { TextEncoder, TextDecoder } from 'util'
 
-import { APIRequestParams, executeRequest } from '../lib/engine/API/APIBuilder'
-import { defaultTemplates } from '../lib/engine/API/DefaultAPI'
-import { buildRequest } from '../lib/engine/API/RequestBuilder'
-import { Logger } from '../lib/state/Logger'
+import { APIRequestParams, executeRequest } from '../lib/engine/api/builder'
+import { defaultTemplates } from '../lib/engine/api/prebuiltTemplates'
+import { buildRequest } from '../lib/engine/api/requestBuilder'
+import { Logger } from '../lib/state/logger'
 
 jest.mock('expo/fetch', () => ({ fetch: jest.fn() }))
 jest.mock('expo-application', () => ({ nativeApplicationVersion: 'test' }))
 jest.mock('i18next', () => ({ t: (key: string) => key }))
-jest.mock('../lib/engine/API/RequestBuilder', () => ({ buildRequest: jest.fn() }))
-jest.mock('../lib/state/Logger', () => ({ Logger: { errorToast: jest.fn(), error: jest.fn() } }))
-jest.mock('../lib/storage/MMKV', () => ({ mmkv: { getBoolean: () => false } }))
+jest.mock('../lib/engine/api/requestBuilder', () => ({ buildRequest: jest.fn() }))
+jest.mock('../lib/state/logger', () => ({ Logger: { errorToast: jest.fn(), error: jest.fn() } }))
+jest.mock('../lib/storage/mmkv', () => ({ mmkv: { getBoolean: () => false } }))
 Object.assign(global, { TextEncoder, TextDecoder })
 
 const parameters = () =>

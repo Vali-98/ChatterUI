@@ -7,7 +7,7 @@ import type { CharacterCard } from '../lib/state/characters/types'
 
 jest.mock('expo-sqlite', () => ({ addDatabaseChangeListener: jest.fn() }))
 jest.mock('../db/db', () => ({ sqliteDB: { databasePath: '/db.db' } }))
-jest.mock('../lib/state/Logger', () => ({ Logger: { error: jest.fn() } }))
+jest.mock('../lib/state/logger', () => ({ Logger: { error: jest.fn() } }))
 jest.mock('../lib/state/characters/images', () => ({
     getCardImageUri: (id: number) => `/cards/${id}.png`,
 }))
@@ -30,7 +30,7 @@ jest.mock('../lib/state/characters/db', () => {
         },
     }
 })
-jest.mock('../lib/storage/MMKV', () => {
+jest.mock('../lib/storage/mmkv', () => {
     const { createJSONStorage } = require('zustand/middleware')
     const values = new Map()
     return {
@@ -52,7 +52,7 @@ const { records, read } = require('../lib/state/characters/db') as {
     records: Map<number, CharacterCard>
     read: jest.Mock
 }
-const { values } = require('../lib/storage/MMKV') as { values: Map<string, string> }
+const { values } = require('../lib/storage/mmkv') as { values: Map<string, string> }
 const listeners = new Set<(event: DatabaseChangeEvent) => void>()
 const emit = (tableName: string, rowId: number) =>
     listeners.forEach((listener) =>

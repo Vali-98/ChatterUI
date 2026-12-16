@@ -4,7 +4,7 @@ import { useShallow } from 'zustand/react/shallow'
 
 import Avatar from '@components/views/Avatar'
 import { Characters } from '@lib/state/characters'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 const UserInfo = () => {
     const router = useRouter()

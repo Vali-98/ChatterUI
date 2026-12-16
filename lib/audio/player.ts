@@ -1,7 +1,7 @@
 import { createAudioPlayer, setAudioModeAsync, type AudioStatus } from 'expo-audio'
 import { t } from 'i18next'
 
-import { Logger } from '@lib/state/Logger'
+import { Logger } from '@lib/state/logger'
 import { stopTTS } from '@lib/tts/player'
 import { useTTSState } from '@lib/tts/state'
 

@@ -1,7 +1,7 @@
 import { useMMKVBoolean } from 'react-native-mmkv'
 
 import { AppSettings } from '@lib/constants/appSettings'
-import { useAppMode } from '@lib/state/AppMode'
+import { useAppMode } from '@lib/state/appMode'
 
 import { useActiveConnection } from './ActiveConnection'
 

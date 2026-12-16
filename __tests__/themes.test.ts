@@ -1,10 +1,10 @@
-import { DefaultColorSchemes, getThemeContrastWarnings, parseTheme } from '../lib/theme/ThemeColor'
-import { Theme } from '../lib/theme/ThemeManager'
+import { DefaultColorSchemes, getThemeContrastWarnings, parseTheme } from '../lib/theme/themeColor'
+import { Theme } from '../lib/theme/themeManager'
 
-jest.mock('../lib/state/Logger', () => ({
+jest.mock('../lib/state/logger', () => ({
     Logger: { info: jest.fn(), warnToast: jest.fn(), errorToast: jest.fn(), error: jest.fn() },
 }))
-jest.mock('../lib/storage/MMKV', () => ({
+jest.mock('../lib/storage/mmkv', () => ({
     createMMKVStorage: () => ({ getItem: () => null, setItem: jest.fn(), removeItem: jest.fn() }),
 }))
 
@@ -108,7 +108,7 @@ test('saved custom palettes migrate without losing name selections or definition
 })
 
 test('low contrast warns after import and still saves the theme', () => {
-    const { Logger } = require('../lib/state/Logger')
+    const { Logger } = require('../lib/state/logger')
     const imported = { ...source, name: 'Low contrast', chat: { text: '#ffffff' } }
     Theme.useColorState.setState({ customColors: [] })
     Theme.useColorState.getState().addCustomColor(imported)

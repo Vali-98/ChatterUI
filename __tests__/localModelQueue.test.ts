@@ -1,7 +1,4 @@
-import {
-    runLocalModelOperation,
-    useLocalModelResourceState,
-} from '../lib/engine/Local/operations'
+import { runLocalModelOperation, useLocalModelResourceState } from '../lib/engine/local/operations'
 
 const deferred = <T>() => {
     let resolve!: (value: T) => void

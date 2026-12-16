@@ -4,11 +4,11 @@ import { useCallback } from 'react'
 import { create } from 'zustand'
 
 import { tokenizerFilename } from '@lib/constants/directories'
-import { useAppModeStore } from '@lib/state/AppMode'
-import { Logger } from '@lib/state/Logger'
-import { AppDirectory, copyFile, fileExists } from '@lib/utils/File'
+import { useAppModeStore } from '@lib/state/appMode'
+import { Logger } from '@lib/state/logger'
+import { AppDirectory, copyFile, fileExists } from '@lib/utils/file'
 
-import { countLocalTokens, useLocalRuntime } from './Local/runtime'
+import { countLocalTokens, useLocalRuntime } from './local/runtime'
 
 type TokenizerState = {
     model?: LlamaContext
@@ -56,7 +56,7 @@ export namespace Tokenizer {
     const importModelFromRes = async () => {
         if (fileExists(tokenizerModelDir)) return
         Logger.info('Importing Tokenizer')
-        const [asset] = await Asset.loadAsync(require('./../../assets/models/llama3tokenizer.gguf'))
+        const [asset] = await Asset.loadAsync(require('../../assets/models/llama3tokenizer.gguf'))
         await asset.downloadAsync()
         if (!asset.localUri) throw new Error('Failed to import asset')
         const copied = await copyFile({ from: asset.localUri, to: tokenizerModelDir })

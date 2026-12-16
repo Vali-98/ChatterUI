@@ -1,8 +1,8 @@
-import { FileUtils } from '@lib/utils/File'
+import { FileUtils } from '@lib/utils/file'
 
 import { db as dbInternal } from './db'
 import { lorebookImportSchema } from './schema'
-import { Logger } from '../Logger'
+import { Logger } from '../logger'
 
 export namespace Lorebooks {
     export const db = dbInternal

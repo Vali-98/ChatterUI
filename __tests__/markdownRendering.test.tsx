@@ -7,8 +7,8 @@ import { setStringAsync } from 'expo-clipboard'
 import { act } from 'react'
 import { Text } from 'react-native'
 
-import ThemedMarkdown from '../components/text/markdown/ThemedMarkdown'
 import { markdownRules } from '../components/text/markdown/renderRules'
+import ThemedMarkdown from '../components/text/markdown/ThemedMarkdown'
 
 const mockCopyRender = jest.fn()
 jest.mock('@vali98/react-native-markdown-display', () => ({
@@ -29,7 +29,7 @@ jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(async () => {}) }))
 jest.mock('expo-image', () => ({ Image: () => null }))
 jest.mock('i18next', () => ({ t: (key: string) => key }))
 jest.mock('../components/text/markdown/styles', () => ({ useMarkdownStyles: () => ({}) }))
-jest.mock('../lib/state/Logger', () => ({
+jest.mock('../lib/state/logger', () => ({
     Logger: { infoToast: jest.fn(), errorToast: jest.fn() },
 }))
 

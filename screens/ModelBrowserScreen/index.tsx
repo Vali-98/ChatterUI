@@ -30,10 +30,10 @@ import {
 import { startDownload } from '@lib/downloads/manager'
 import { downloadModel, getDeviceMemory } from '@lib/downloads/models'
 import { useDownloadStore } from '@lib/downloads/store'
-import { GGMLNameMap, GGMLType, fileSidecar } from '@lib/engine/Local/GGML'
-import { Logger } from '@lib/state/Logger'
-import { Theme } from '@lib/theme/ThemeManager'
-import { AppDirectory, fileExists, readableFileSize } from '@lib/utils/File'
+import { GGMLNameMap, GGMLType, fileSidecar } from '@lib/engine/local/ggml'
+import { Logger } from '@lib/state/logger'
+import { Theme } from '@lib/theme/themeManager'
+import { AppDirectory, fileExists, readableFileSize } from '@lib/utils/file'
 
 const quantNames = Object.entries(GGMLNameMap)
     .filter(([type]) => ![GGMLType.UNKNOWN, GGMLType.LLAMA_FTYPE_GUESSED].includes(Number(type)))

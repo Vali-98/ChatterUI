@@ -4,8 +4,8 @@ import { Asset } from 'expo-asset'
 import * as DocumentPicker from 'expo-document-picker'
 import { t } from 'i18next'
 
-import { Logger } from '@lib/state/Logger'
-import { fileExists, readBase64Async, readStringAsync, saveStringToDownload } from '@lib/utils/File'
+import { Logger } from '@lib/state/logger'
+import { fileExists, readBase64Async, readStringAsync, saveStringToDownload } from '@lib/utils/file'
 
 import { db } from './db'
 import { copyImageFile, createImageId, deleteImageFile, getCardImageUri } from './images'

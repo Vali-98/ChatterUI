@@ -7,8 +7,8 @@ import { ReducedMotionConfig, ReduceMotion } from 'react-native-reanimated'
 import { AlertProvider } from '@components/views/Alert'
 import PlaybackPlayer from '@components/views/PlaybackPlayer'
 import { PortalHost } from '@components/views/Portal'
-import { useAppStateNotificationObserver } from '@lib/notifications/Notifications'
-import { Theme } from '@lib/theme/ThemeManager'
+import { useAppStateNotificationObserver } from '@lib/notifications/notifications'
+import { Theme } from '@lib/theme/themeManager'
 import '../i18n/i18n'
 
 SplashScreen.preventAutoHideAsync()

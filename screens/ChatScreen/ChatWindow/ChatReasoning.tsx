@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 
 import ThemedMarkdown from '@components/text/markdown/ThemedMarkdown'
 import Accordion from '@components/views/Accordion'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 const ChatReasoning = ({
     content,

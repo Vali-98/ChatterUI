@@ -11,7 +11,7 @@ import Animated, {
 
 import IconButton from '@components/buttons/IconButton'
 import ThemedIcon from '@components/icons/ThemedIcon'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 import MediaCard, { type MediaCardProps } from './MediaCard'
 

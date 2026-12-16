@@ -1,13 +1,13 @@
 import { migrateData, resetDataMigrationFlags } from '../db/dataMigrations'
 import { migrateSwipeReasoning } from '../db/reasoningMigration'
-import { mmkv } from '../lib/storage/MMKV'
+import { mmkv } from '../lib/storage/mmkv'
 
 jest.mock('../db/db', () => ({ db: { select: () => ({ from: async () => [{ swipeCount: 0 }] }) } }))
 jest.mock('../db/reasoningMigration', () => ({ migrateSwipeReasoning: jest.fn() }))
-jest.mock('../lib/storage/MMKV', () => ({
+jest.mock('../lib/storage/mmkv', () => ({
     mmkv: { getBoolean: jest.fn(), set: jest.fn(), remove: jest.fn() },
 }))
-jest.mock('../lib/state/Logger', () => ({
+jest.mock('../lib/state/logger', () => ({
     Logger: { info: jest.fn(), error: jest.fn(), errorToast: jest.fn() },
 }))
 

@@ -43,7 +43,7 @@ jest.mock('../components/input/ThemedTextInput', () => ({
         { Action: (props: any) => require('react').createElement('Button', props) }
     ),
 }))
-jest.mock('../lib/theme/ThemeManager', () => ({
+jest.mock('../lib/theme/themeManager', () => ({
     Theme: {
         useTheme: () => ({
             color: {

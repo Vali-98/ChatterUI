@@ -9,7 +9,7 @@ import { db } from '@db/db'
 import { tags as tagTable } from '@db/schema'
 import { AppSettings } from '@lib/constants/appSettings'
 import { useLiveQueryAsync } from '@lib/hooks/liveQuery'
-import { TagHider } from '@lib/state/TagHider'
+import { TagHider } from '@lib/state/tagHider'
 
 const TagHiderSettings = () => {
     const { t } = useTranslation()

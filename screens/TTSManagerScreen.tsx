@@ -12,11 +12,11 @@ import ThemedTextInput from '@components/input/ThemedTextInput'
 import SettingsPage from '@components/settings/SettingsPage'
 import SectionTitle from '@components/text/SectionTitle'
 import { isAudioActive, useAudioState } from '@lib/audio/state'
-import { Logger } from '@lib/state/Logger'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Logger } from '@lib/state/logger'
+import { Theme } from '@lib/theme/themeManager'
 import { previewSpeech } from '@lib/tts/actions'
 import { useTTSSettingsStore } from '@lib/tts/settingsStore'
-import { groupBy } from '@lib/utils/Array'
+import { groupBy } from '@lib/utils/array'
 
 type LanguageListItem = {
     [key: string]: Speech.Voice[]

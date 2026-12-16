@@ -7,8 +7,8 @@ import AvatarCropEditor from '@components/media/AvatarCropEditor'
 import ImageGallery from '@components/media/ImageGallery'
 import BottomSheetControls, { BottomSheetButton } from '@components/views/BottomSheetControls'
 import { type CharacterCard, Characters } from '@lib/state/characters'
-import { useAvatarViewerStore } from '@lib/state/components/AvatarViewer'
-import { fileExists } from '@lib/utils/File'
+import { useAvatarViewerStore } from '@lib/state/components/avatarViewer'
+import { fileExists } from '@lib/utils/file'
 
 const AvatarViewer = ({ editorButton = true }: { editorButton?: boolean }) => {
     const focused = useIsFocused()

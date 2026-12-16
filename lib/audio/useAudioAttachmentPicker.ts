@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-import { deleteFile } from '@lib/utils/File'
+import { deleteFile } from '@lib/utils/file'
 
 import { pickAudioAttachments, type AudioAttachmentFile } from './files'
 

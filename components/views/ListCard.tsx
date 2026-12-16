@@ -2,7 +2,7 @@ import { View, type ViewProps, type ViewStyle } from 'react-native'
 import Animated from 'react-native-reanimated'
 
 import useAnimatedActiveColorStyle from '@lib/hooks/AnimatedActiveColorStyle'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 export type ListCardAppearance = { active?: boolean; warning?: boolean }
 

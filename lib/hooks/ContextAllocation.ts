@@ -1,24 +1,24 @@
 import { useMMKVBoolean } from 'react-native-mmkv'
 
 import { AppSettings } from '@lib/constants/appSettings'
-import { SamplerID } from '@lib/constants/SamplerData'
-import { useActiveConnectionTemplate } from '@lib/engine/API/connectionStore'
+import { SamplerID } from '@lib/constants/samplerData'
+import { useActiveConnectionTemplate } from '@lib/engine/api/connectionStore'
 import { getSystemPrompt } from '@lib/engine/promptFormat'
 import {
     contextAuthorNotes,
     contextHistory,
     contextLorebooks,
 } from '@lib/queries/contextAllocation'
-import { useAppMode } from '@lib/state/AppMode'
+import { useAppMode } from '@lib/state/appMode'
 import { Characters } from '@lib/state/characters'
 import { Chats } from '@lib/state/chat'
-import { defaultSystemPromptFormat, Instructs, type InstructTokenCache } from '@lib/state/Instructs'
+import { defaultSystemPromptFormat, Instructs, type InstructTokenCache } from '@lib/state/instructs'
 import { useCurrentSampler } from '@lib/state/samplerStore'
 import { summaryList } from '@lib/summaries/db'
 import { usableSummariesBefore } from '@lib/summaries/history'
 import { useSummarySettingsStore } from '@lib/summaries/settingsStore'
 import { contextAllocation } from '@lib/utils/contextAllocation'
-import { applyMacros, createMacroValues } from '@lib/utils/Macros'
+import { applyMacros, createMacroValues } from '@lib/utils/macros'
 
 import { useContextLimit } from './ContextLimit'
 import { useLiveQuerySync } from './liveQuery'

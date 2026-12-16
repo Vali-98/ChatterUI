@@ -2,7 +2,7 @@ import Octicons from '@react-native-vector-icons/octicons/static'
 import React, { useState } from 'react'
 import { Pressable, Text, TextStyle, View, ViewProps, ViewStyle } from 'react-native'
 
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 interface AccordionProps extends ViewProps {
     defaultState?: boolean

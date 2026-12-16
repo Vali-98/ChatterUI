@@ -1,5 +1,5 @@
 import ThemedIcon, { type IconName } from '@components/icons/ThemedIcon'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 import { getFloatingPanelColor } from './FloatingPanel'
 import Notice, { type NoticeProps } from './Notice'

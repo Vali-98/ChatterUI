@@ -3,7 +3,7 @@ import { CharacterLinks } from '../lib/state/characters/links'
 import { buildBlankCharacterCard, toCharacterCardV2 } from '../lib/state/characters/schema'
 import type { CharacterCard } from '../lib/state/characters/types'
 
-jest.mock('../lib/state/Logger', () => ({ Logger: { warn: jest.fn(), errorToast: jest.fn() } }))
+jest.mock('../lib/state/logger', () => ({ Logger: { warn: jest.fn(), errorToast: jest.fn() } }))
 jest.mock('../db/db', () => {
     const { drizzle } = require('drizzle-orm/expo-sqlite')
     const schema = require('../db/schema')

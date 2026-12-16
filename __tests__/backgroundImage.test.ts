@@ -1,18 +1,18 @@
 import { getDocumentAsync } from 'expo-document-picker'
 
-import { useBackgroundStore } from '../lib/state/BackgroundImage'
-import { copyFile, deleteFile } from '../lib/utils/File'
+import { useBackgroundStore } from '../lib/state/backgroundImage'
+import { copyFile, deleteFile } from '../lib/utils/file'
 
 jest.mock('expo-crypto', () => ({ randomUUID: jest.fn(() => 'unique') }))
 jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }))
 jest.mock('i18next', () => ({ t: (key: string) => key }))
-jest.mock('../lib/state/Logger', () => ({
+jest.mock('../lib/state/logger', () => ({
     Logger: { infoToast: jest.fn(), errorToast: jest.fn(), error: jest.fn() },
 }))
-jest.mock('../lib/storage/MMKV', () => ({
+jest.mock('../lib/storage/mmkv', () => ({
     createMMKVStorage: () => ({ getItem: () => null, setItem: jest.fn(), removeItem: jest.fn() }),
 }))
-jest.mock('../lib/utils/File', () => ({
+jest.mock('../lib/utils/file', () => ({
     AppDirectory: { Assets: '/assets/' },
     copyFile: jest.fn(),
     deleteFile: jest.fn(),

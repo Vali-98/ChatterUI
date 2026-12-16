@@ -15,7 +15,7 @@ import RestoreBackupButton from '@components/backup/RestoreBackupButton'
 import ThemedButton from '@components/buttons/ThemedButton'
 import TText from '@components/text/TText'
 import { useOnboardingStore } from '@lib/onboarding/store'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 import WelcomeIntro from './WelcomeIntro'
 

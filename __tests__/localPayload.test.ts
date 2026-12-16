@@ -1,5 +1,5 @@
-import { defaultSamplerConfig } from '../lib/constants/SamplerData'
-import { formatLocalPayload, formatLocalContinuation } from '../lib/engine/Local/format'
+import { defaultSamplerConfig } from '../lib/constants/samplerData'
+import { formatLocalPayload, formatLocalContinuation } from '../lib/engine/local/format'
 
 const mockFormatted = jest.fn()
 const mockDetokenize = jest.fn(async (..._args: unknown[]) => '<end>')
@@ -10,8 +10,8 @@ const session = {
         getFormattedChat: (...args: unknown[]) => mockFormatted(...args),
         detokenize: (...args: unknown[]) => mockDetokenize(...args),
     },
-} as unknown as import('../lib/engine/Local/runtime').LocalSession
-jest.mock('../lib/state/Logger', () => ({
+} as unknown as import('../lib/engine/local/runtime').LocalSession
+jest.mock('../lib/state/logger', () => ({
     Logger: { error: jest.fn(), errorToast: jest.fn(), warnToast: jest.fn() },
 }))
 beforeEach(() => {

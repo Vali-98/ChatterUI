@@ -7,14 +7,14 @@ import {
     useSwipeGeneration,
 } from '../lib/engine/generation/hooks'
 import { useGenerationQueue, type Generation } from '../lib/engine/generation/store'
-import { useLocalModelResourceState } from '../lib/engine/Local/operations'
-import { useAppModeStore } from '../lib/state/AppMode'
+import { useLocalModelResourceState } from '../lib/engine/local/operations'
+import { useAppModeStore } from '../lib/state/appMode'
 import { acquireChatLease, releaseChatLease, useChatAccessState } from '../lib/state/chat/access'
 
 let mockConcurrent = true
 jest.mock('react-native-mmkv', () => ({ useMMKVBoolean: () => [mockConcurrent] }))
-jest.mock('../lib/storage/MMKV', () => ({ mmkv: { getBoolean: () => mockConcurrent } }))
-jest.mock('../lib/state/AppMode', () => ({
+jest.mock('../lib/storage/mmkv', () => ({ mmkv: { getBoolean: () => mockConcurrent } }))
+jest.mock('../lib/state/appMode', () => ({
     useAppModeStore: require('zustand').create(() => ({ appMode: 'remote' })),
 }))
 

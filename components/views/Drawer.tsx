@@ -21,7 +21,7 @@ import { useShallow } from 'zustand/react/shallow'
 import IconButton, { type IconButtonProps } from '@components/buttons/IconButton'
 import { useGuideState } from '@lib/guides/state'
 import { getShadowColor } from '@lib/theme/contrast'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 import FadeBackrop from './FadeBackdrop'
 

@@ -1,6 +1,6 @@
 import { useCharacterSortStore } from '../lib/state/characters/sortStore'
 
-jest.mock('../lib/storage/MMKV', () => ({
+jest.mock('../lib/storage/mmkv', () => ({
     createMMKVStorage: () => ({
         getItem: () => null,
         setItem: jest.fn(),

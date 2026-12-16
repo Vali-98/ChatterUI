@@ -1,6 +1,6 @@
 import { Paths } from 'expo-file-system'
 
-import { copyFile, deleteFile, fileExists } from '@lib/utils/File'
+import { copyFile, deleteFile, fileExists } from '@lib/utils/file'
 
 export const getCardImageUri = (imageId: number) => `${Paths.document.uri}characters/${imageId}.png`
 

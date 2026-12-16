@@ -1,8 +1,8 @@
+import { useGuideState } from '../lib/guides/state'
 import { OnboardingStep, prepareOnboarding, useOnboardingStore } from '../lib/onboarding/store'
 import { Characters } from '../lib/state/characters'
-import { useGuideState } from '../lib/guides/state'
 
-jest.mock('../lib/storage/MMKV', () => ({
+jest.mock('../lib/storage/mmkv', () => ({
     mmkv: { getNumber: jest.fn(), set: jest.fn() },
     createMMKVStorage: () => ({ getItem: () => null, setItem: jest.fn(), removeItem: jest.fn() }),
 }))
@@ -16,7 +16,7 @@ jest.mock('../lib/state/characters', () => ({
         actions: { updateCardImage: jest.fn(async () => {}) },
     },
 }))
-jest.mock('../lib/engine/API/connectionStore', () => ({
+jest.mock('../lib/engine/api/connectionStore', () => ({
     useConnectionStore: require('zustand').create(() => ({
         connections: [],
         customTemplates: [],
@@ -25,16 +25,16 @@ jest.mock('../lib/engine/API/connectionStore', () => ({
         setActiveConnection: jest.fn(),
     })),
 }))
-jest.mock('../lib/engine/Local/preferences', () => ({
+jest.mock('../lib/engine/local/preferences', () => ({
     useLocalPreferences: require('zustand').create(() => ({ setFallbackModelId: jest.fn() })),
 }))
-jest.mock('../lib/state/AppMode', () => ({
+jest.mock('../lib/state/appMode', () => ({
     useAppModeStore: require('zustand').create(() => ({
         appMode: 'remote',
         setAppMode: jest.fn(),
     })),
 }))
-jest.mock('../lib/theme/ThemeManager', () => ({
+jest.mock('../lib/theme/themeManager', () => ({
     Theme: {
         useColorState: require('zustand').create(() => ({ colorName: 'test', customColors: [] })),
         resolveColor: () => ({ name: 'test' }),

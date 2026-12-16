@@ -3,11 +3,11 @@ import {
     defaultSystemPromptFormat,
     type InstructTokenCache,
     type InstructType,
-} from '@lib/state/Instructs'
-import { Logger } from '@lib/state/Logger'
-import { getActiveMacros, replaceMacros } from '@lib/state/Macros'
-import { applyMacros } from '@lib/utils/Macros'
-import type { MacroValues } from '@lib/utils/Macros'
+} from '@lib/state/instructs'
+import { Logger } from '@lib/state/logger'
+import { getActiveMacros, replaceMacros } from '@lib/state/macros'
+import { applyMacros } from '@lib/utils/macros'
+import type { MacroValues } from '@lib/utils/macros'
 
 export const getSystemPrompt = ({
     instruct,

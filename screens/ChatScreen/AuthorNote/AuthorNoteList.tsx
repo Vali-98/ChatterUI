@@ -1,7 +1,7 @@
 import { FlatList } from 'react-native-gesture-handler'
 
 import { useLiveQueryAsync } from '@lib/hooks/liveQuery'
-import { AuthorNotes, NoteType } from '@lib/state/AuthorNotes'
+import { AuthorNotes, NoteType } from '@lib/state/authorNotes'
 import { Characters } from '@lib/state/characters'
 import { Chats } from '@lib/state/chat'
 

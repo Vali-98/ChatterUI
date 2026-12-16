@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
 import { Storage } from '@lib/constants/storageKeys'
-import { createMMKVStorage } from '@lib/storage/MMKV'
+import { createMMKVStorage } from '@lib/storage/mmkv'
 
 export namespace ChatStyle {
     export const WEIGHTS = ['thin', 'normal', 'bold', 'bolder'] as const

@@ -17,9 +17,9 @@ import ThemedSpinner from '@components/views/ThemedSpinner'
 import { convertAudioAttachment } from '@lib/audio/files'
 import { stopAudio, stopAudioSource } from '@lib/audio/player'
 import { useAudioState } from '@lib/audio/state'
-import { Logger } from '@lib/state/Logger'
+import { Logger } from '@lib/state/logger'
 import { stopTTS } from '@lib/tts/player'
-import { deleteFile } from '@lib/utils/File'
+import { deleteFile } from '@lib/utils/file'
 
 import AudioAttachment from './AudioAttachment'
 

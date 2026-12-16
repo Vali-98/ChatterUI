@@ -19,7 +19,7 @@ import { useBackAction } from '@lib/hooks/BackAction'
 import { useLiveQueryAsync } from '@lib/hooks/liveQuery'
 import { Chats } from '@lib/state/chat'
 import { chatControlLift } from '@lib/state/components/chatControlBounds'
-import { useChatActionsState, useChatControlLayoutState } from '@lib/state/components/ChatControls'
+import { useChatActionsState, useChatControlLayoutState } from '@lib/state/components/chatControls'
 import { placeChatControl } from '@lib/utils/controlPlacement'
 
 import { useChatActionBounds } from './ChatActionAnchor'

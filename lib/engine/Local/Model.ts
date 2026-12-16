@@ -7,7 +7,7 @@ import { Platform } from 'react-native'
 import { db } from '@db/db'
 import { model_data, model_mmproj_links, model_draft_links, ModelDataType } from '@db/schema'
 import { CharacterLinks } from '@lib/state/characters/links'
-import { Logger } from '@lib/state/Logger'
+import { Logger } from '@lib/state/logger'
 import {
     AppDirectory,
     copyFile,
@@ -17,9 +17,9 @@ import {
     listFiles,
     readableFileSize,
     readFileMagic,
-} from '@lib/utils/File'
+} from '@lib/utils/file'
 
-import { GGMLNameMap, GGMLType } from './GGML'
+import { GGMLNameMap, GGMLType } from './ggml'
 import { modelCapabilities, readModelMetadata } from './metadata'
 import { assertModelEditable } from './state'
 

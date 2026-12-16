@@ -10,10 +10,10 @@ import Alert from '@components/views/Alert'
 import BottomSheet, { BottomSheetRef } from '@components/views/BottomSheet'
 import BottomSheetControls, { BottomSheetButton } from '@components/views/BottomSheetControls'
 import { CLAUDE_VERSION } from '@lib/constants/generation'
-import { Connection, useConnectionStore } from '@lib/engine/API/connectionStore'
-import { Logger } from '@lib/state/Logger'
-import { Theme } from '@lib/theme/ThemeManager'
-import { getNestedValue } from '@lib/utils/Parsing'
+import { Connection, useConnectionStore } from '@lib/engine/api/connectionStore'
+import { Logger } from '@lib/state/logger'
+import { Theme } from '@lib/theme/themeManager'
+import { getNestedValue } from '@lib/utils/parsing'
 
 type ConnectionEditorProps = {
     ref: BottomSheetRef

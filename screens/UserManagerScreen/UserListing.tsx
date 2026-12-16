@@ -8,8 +8,8 @@ import ContextMenu from '@components/views/ContextMenu'
 import Drawer from '@components/views/Drawer'
 import { Characters } from '@lib/state/characters'
 import { CharacterLinks } from '@lib/state/characters/links'
-import { Theme } from '@lib/theme/ThemeManager'
-import { getFriendlyTimeStamp } from '@lib/utils/Time'
+import { Theme } from '@lib/theme/themeManager'
+import { getFriendlyTimeStamp } from '@lib/utils/time'
 
 type UserCardListItem = Awaited<ReturnType<typeof Characters.db.live.cardList>>[0]
 

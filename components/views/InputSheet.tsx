@@ -7,7 +7,7 @@ import type { ThemedButtonProps } from '@components/buttons/ThemedButton'
 import ThemedTextInput from '@components/input/ThemedTextInput'
 import TText from '@components/text/TText'
 import BottomSheetControls, { BottomSheetButton } from '@components/views/BottomSheetControls'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 import BottomSheet, { BottomSheetHeader, type BottomSheetRef } from './BottomSheet'
 

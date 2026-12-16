@@ -2,7 +2,7 @@ import Octicons from '@react-native-vector-icons/octicons/static'
 import { useTranslation } from 'react-i18next'
 import { Text, View } from 'react-native'
 
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 const CharSearchEmpty = () => {
     const { t } = useTranslation()

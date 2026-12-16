@@ -1,10 +1,10 @@
-import createLorebookDataSource from '../lib/engine/DataSources/lorebookSource'
-import type { SourceContext } from '../lib/engine/DataSources/types'
-import { Tokenizer } from '../lib/engine/Tokenizer'
+import createLorebookDataSource from '../lib/engine/dataSources/lorebookSource'
+import type { SourceContext } from '../lib/engine/dataSources/types'
+import { Tokenizer } from '../lib/engine/tokenizer'
 import { Lorebooks } from '../lib/state/lorebooks'
 
 jest.mock('expo-sqlite', () => ({ addDatabaseChangeListener: jest.fn() }))
-jest.mock('../lib/engine/Tokenizer', () => ({ Tokenizer: { getTokenizer: jest.fn() } }))
+jest.mock('../lib/engine/tokenizer', () => ({ Tokenizer: { getTokenizer: jest.fn() } }))
 jest.mock('../lib/state/lorebooks', () => ({
     Lorebooks: { db: { query: { activeLorebooks: jest.fn(), lorebookEntryList: jest.fn() } } },
 }))
@@ -13,7 +13,7 @@ jest.mock('../lib/state/lorebooks/state', () => ({
         getState: () => ({ insertionLocation: 'afterSystem', insertionDepth: 0 }),
     },
 }))
-jest.mock('../lib/state/Macros', () => ({
+jest.mock('../lib/state/macros', () => ({
     replaceMacros: (text: string) => text.replaceAll('{{char}}', 'Character'),
 }))
 

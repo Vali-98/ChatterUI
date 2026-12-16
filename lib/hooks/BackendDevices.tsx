@@ -1,7 +1,7 @@
 import { getBackendDevicesInfo } from 'cui-llama.rn'
 import { useEffect, useState } from 'react'
 
-import { Logger } from '@lib/state/Logger'
+import { Logger } from '@lib/state/logger'
 
 const useBackendDevices = () => {
     const [devices, setDevices] = useState<string[]>([])

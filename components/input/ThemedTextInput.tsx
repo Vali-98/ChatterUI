@@ -11,7 +11,7 @@ import {
 import ThemedButton, { type ThemedButtonProps } from '@components/buttons/ThemedButton'
 import TText from '@components/text/TText'
 import { useUnfocusTextInput } from '@lib/hooks/UnfocusTextInput'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 export interface ThemedTextInputProps extends TextInputProps {
     ref?: Ref<TextInputInstance>

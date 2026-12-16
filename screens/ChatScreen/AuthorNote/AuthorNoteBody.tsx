@@ -4,11 +4,11 @@ import { useShallow } from 'zustand/react/shallow'
 
 import IconButton from '@components/buttons/IconButton'
 import HorizontalSelector from '@components/input/HorizontalSelector'
-import { AuthorNotes, NoteType } from '@lib/state/AuthorNotes'
+import { AuthorNotes, NoteType } from '@lib/state/authorNotes'
 import { Characters } from '@lib/state/characters'
 import { Chats } from '@lib/state/chat'
-import { authorNoteBodyState } from '@lib/state/components/AuthorNotes'
-import { Logger } from '@lib/state/Logger'
+import { authorNoteBodyState } from '@lib/state/components/authorNotes'
+import { Logger } from '@lib/state/logger'
 
 import AuthorNoteList from './AuthorNoteList'
 

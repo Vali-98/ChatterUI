@@ -9,11 +9,11 @@ import {
     SamplerConfigData,
     SamplerID,
     Samplers,
-} from '@lib/constants/SamplerData'
+} from '@lib/constants/samplerData'
 import { Storage } from '@lib/constants/storageKeys'
-import { Logger } from '@lib/state/Logger'
-import { createMMKVStorage } from '@lib/storage/MMKV'
-import { readStringAsync } from '@lib/utils/File'
+import { Logger } from '@lib/state/logger'
+import { createMMKVStorage } from '@lib/storage/mmkv'
+import { readStringAsync } from '@lib/utils/file'
 
 import { CharacterLinks } from './characters/links'
 

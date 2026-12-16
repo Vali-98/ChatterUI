@@ -1,8 +1,8 @@
 import { Text, TouchableOpacity, View } from 'react-native'
 
 import { Chats } from '@lib/state/chat'
-import { Theme } from '@lib/theme/ThemeManager'
-import { getFriendlyTimeStamp } from '@lib/utils/Time'
+import { Theme } from '@lib/theme/themeManager'
+import { getFriendlyTimeStamp } from '@lib/utils/time'
 
 type ChatDrawerSearchItemProps = {
     query: string

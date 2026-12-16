@@ -1,8 +1,8 @@
 import { randomUUID } from 'expo-crypto'
 import mime from 'mime/lite'
 
-import { Logger } from '@lib/state/Logger'
-import { AppDirectory, copyFile, deleteFile, fileInfo } from '@lib/utils/File'
+import { Logger } from '@lib/state/logger'
+import { AppDirectory, copyFile, deleteFile, fileInfo } from '@lib/utils/file'
 
 import type { AttachmentInput } from './types'
 

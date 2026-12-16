@@ -2,12 +2,12 @@ import { nativeApplicationVersion } from 'expo-application'
 import { t } from 'i18next'
 
 import { CLAUDE_VERSION } from '@lib/constants/generation'
-import { SSEFetch } from '@lib/engine/SSEFetch'
-import { Logger } from '@lib/state/Logger'
-import { getNestedValue } from '@lib/utils/Parsing'
+import { StreamFetch } from '@lib/engine/streamFetch'
+import { Logger } from '@lib/state/logger'
+import { getNestedValue } from '@lib/utils/parsing'
 
-import { APIConfiguration } from './APIBuilder.types'
-import { buildRequest, RequestBuilderParams } from './RequestBuilder'
+import { APIConfiguration } from './builder.types'
+import { buildRequest, RequestBuilderParams } from './requestBuilder'
 import { createReasoningParser } from '../reasoning/parser'
 import { createStopFilter } from '../stopSequenceFilter'
 
@@ -251,7 +251,7 @@ const hordeResponse = async (params: SenderParams): Promise<void> => {
 }
 
 const readableStreamResponse = async (params: SenderParams): Promise<void> => {
-    const sse = new SSEFetch()
+    const sse = new StreamFetch()
     let failed = false
     sse.setOnEvent((data) => {
         if (!data.trim()) return

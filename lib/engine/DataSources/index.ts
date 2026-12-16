@@ -1,7 +1,7 @@
-import { Tokenizer } from '@lib/engine/Tokenizer'
-import { AuthorNotes } from '@lib/state/AuthorNotes'
+import { Tokenizer } from '@lib/engine/tokenizer'
+import { AuthorNotes } from '@lib/state/authorNotes'
 import { Chats } from '@lib/state/chat'
-import { replaceMacros, type MacroValues } from '@lib/state/Macros'
+import { replaceMacros, type MacroValues } from '@lib/state/macros'
 
 import createLorebookDataSource from './lorebookSource'
 import { DataSource, DataSourceResult } from './types'

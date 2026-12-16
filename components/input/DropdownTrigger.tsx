@@ -1,7 +1,7 @@
 import Octicons, { type OcticonsIconName } from '@react-native-vector-icons/octicons/static'
 import { Pressable, type StyleProp, Text, type ViewStyle } from 'react-native'
 
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 const DropdownTrigger = ({
     label,

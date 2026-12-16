@@ -18,7 +18,7 @@ const mockSummaries = [
     { id: 2, status: 'accepted', notice_dismissed: true, source_changed: true, error: null },
 ]
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
-jest.mock('../lib/theme/ThemeManager', () => ({
+jest.mock('../lib/theme/themeManager', () => ({
     Theme: { useTheme: () => ({ color: { text: { _400: '#aaa' }, error: { _400: '#f00' } } }) },
 }))
 jest.mock('../lib/engine/generation/hooks', () => ({ useChatGeneration: () => mockOperation }))

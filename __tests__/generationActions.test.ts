@@ -11,7 +11,7 @@ import { useGenerationQueue } from '../lib/engine/generation/store'
 import { Characters } from '../lib/state/characters'
 import { Chats } from '../lib/state/chat'
 import { acquireChatLease, releaseChatLease, useChatAccessState } from '../lib/state/chat/access'
-import { Logger } from '../lib/state/Logger'
+import { Logger } from '../lib/state/logger'
 
 jest.mock('../lib/background/service', () => ({
     runBackgroundTask: (run: () => Promise<void>) => run(),
@@ -22,7 +22,7 @@ jest.mock('../lib/engine/generation/flow/completion', () => ({
 jest.mock('../lib/engine/generation/flow/summary', () => ({}))
 jest.mock('../lib/engine/generation/flow/title', () => ({}))
 jest.mock('../lib/engine/generation/fields', () => ({ obtainFields: async () => ({}) }))
-jest.mock('../lib/state/AppMode', () => ({
+jest.mock('../lib/state/appMode', () => ({
     useAppModeStore: { getState: () => ({ appMode: 'remote' }) },
 }))
 jest.mock('../lib/state/characters', () => ({
@@ -41,8 +41,8 @@ jest.mock('../lib/state/chat', () => ({
         },
     },
 }))
-jest.mock('../lib/state/Logger', () => ({ Logger: { errorToast: jest.fn() } }))
-jest.mock('../lib/storage/MMKV', () => ({ mmkv: { getBoolean: () => false } }))
+jest.mock('../lib/state/logger', () => ({ Logger: { errorToast: jest.fn() } }))
+jest.mock('../lib/storage/mmkv', () => ({ mmkv: { getBoolean: () => false } }))
 
 beforeEach(() => {
     jest.clearAllMocks()

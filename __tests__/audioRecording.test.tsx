@@ -1,11 +1,11 @@
-import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 import { requestRecordingPermissionsAsync, useAudioRecorder } from 'expo-audio'
+import { act, create, type ReactTestRenderer } from 'react-test-renderer'
 
 import AudioRecordingSheet from '../components/media/AudioRecordingSheet'
 import { convertAudioAttachment } from '../lib/audio/files'
 import { stopAudioSource } from '../lib/audio/player'
 import { useAudioState } from '../lib/audio/state'
-import { deleteFile } from '../lib/utils/File'
+import { deleteFile } from '../lib/utils/file'
 
 jest.mock('expo-audio', () => ({
     RecordingPresets: { HIGH_QUALITY: {} },
@@ -18,10 +18,10 @@ jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) =>
 jest.mock('../lib/audio/files', () => ({ convertAudioAttachment: jest.fn() }))
 jest.mock('../lib/audio/player', () => ({ stopAudio: jest.fn(), stopAudioSource: jest.fn() }))
 jest.mock('../lib/tts/player', () => ({ stopTTS: jest.fn(async () => {}) }))
-jest.mock('../lib/state/Logger', () => ({
+jest.mock('../lib/state/logger', () => ({
     Logger: { stackTrace: jest.fn(), warnToast: jest.fn(), errorToast: jest.fn() },
 }))
-jest.mock('../lib/utils/File', () => ({ deleteFile: jest.fn() }))
+jest.mock('../lib/utils/file', () => ({ deleteFile: jest.fn() }))
 jest.mock('../components/media/AudioAttachment', () => ({
     __esModule: true,
     default: () => null,

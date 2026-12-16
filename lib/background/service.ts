@@ -1,7 +1,7 @@
 import { t } from 'i18next'
 import BackgroundService, { type BackgroundTaskOptions } from 'react-native-background-actions'
 
-import { Logger } from '@lib/state/Logger'
+import { Logger } from '@lib/state/logger'
 
 const getOptions = (): BackgroundTaskOptions => ({
     taskName: 'chatterui_background_tasks',

@@ -2,9 +2,9 @@ import { getRecommendedModels, recommendedModels } from '../lib/downloads/models
 
 jest.mock('@vali98/react-native-cpu-info', () => ({ getTotalMemory: () => 0 }))
 jest.mock('../lib/background/service', () => ({}))
-jest.mock('../lib/engine/Local/Model', () => ({}))
-jest.mock('../lib/state/Logger', () => ({}))
-jest.mock('../lib/utils/File', () => ({}))
+jest.mock('../lib/engine/local/model', () => ({}))
+jest.mock('../lib/state/logger', () => ({}))
+jest.mock('../lib/utils/file', () => ({}))
 jest.mock('../lib/downloads/store', () => ({}))
 jest.mock('../lib/downloads/manager', () => ({}))
 

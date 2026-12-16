@@ -15,12 +15,12 @@ import {
     getRecommendedModels,
 } from '@lib/downloads/models'
 import { useDownloadStore } from '@lib/downloads/store'
-import { GGMLNameMap } from '@lib/engine/Local/GGML'
-import { Model, ModelListQueryType } from '@lib/engine/Local/Model'
-import { useLocalPreferences } from '@lib/engine/Local/preferences'
-import { Logger } from '@lib/state/Logger'
-import { Theme } from '@lib/theme/ThemeManager'
-import { readableFileSize, AppDirectory } from '@lib/utils/File'
+import { GGMLNameMap } from '@lib/engine/local/ggml'
+import { Model, ModelListQueryType } from '@lib/engine/local/model'
+import { useLocalPreferences } from '@lib/engine/local/preferences'
+import { Logger } from '@lib/state/logger'
+import { Theme } from '@lib/theme/themeManager'
+import { readableFileSize, AppDirectory } from '@lib/utils/file'
 
 const LocalSetup = ({ models }: { models: ModelListQueryType[] }) => {
     const { t } = useTranslation()

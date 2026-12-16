@@ -5,7 +5,7 @@ import { type ViewInstance, Animated, Easing, useAnimatedValue, View } from 'rea
 import ThemedButton from '@components/buttons/ThemedButton'
 import ThemedMarkdown from '@components/text/markdown/ThemedMarkdown'
 import { useTextFilter } from '@lib/hooks/TextFilter'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 import ChatReasoning from './ChatReasoning'
 

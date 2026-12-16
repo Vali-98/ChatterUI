@@ -12,7 +12,7 @@ import {
     tags,
 } from '@db/schema'
 import { assertChatEditable } from '@lib/state/chat/access'
-import { Logger } from '@lib/state/Logger'
+import { Logger } from '@lib/state/logger'
 
 import { buildBlankCharacterCard } from './schema'
 import type { CharacterCardV2 } from './schema'

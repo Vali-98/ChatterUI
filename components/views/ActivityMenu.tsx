@@ -25,7 +25,7 @@ import Animated, { FadeOut } from 'react-native-reanimated'
 import IconButton from '@components/buttons/IconButton'
 import TText from '@components/text/TText'
 import { ExpandHeightIn, ShrinkHeightOut } from '@lib/animations/transitions'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 import { getFloatingPanelColor, type FloatingPanelVariant } from './FloatingPanel'
 import Portal from './Portal'

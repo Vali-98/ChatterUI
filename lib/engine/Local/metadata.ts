@@ -1,7 +1,7 @@
 import { closeFd, getContentFd } from '@vali98/react-native-fs'
 import { loadLlamaModelInfo } from 'cui-llama.rn'
 
-import { fileSidecar } from './GGML'
+import { fileSidecar } from './ggml'
 
 export async function readModelMetadata(uri: string): Promise<Record<string, unknown>> {
     const fd = uri.startsWith('content://') ? await getContentFd(uri) : undefined

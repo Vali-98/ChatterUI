@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import ThemedButton from '@components/buttons/ThemedButton'
 import TText from '@components/text/TText'
 import { OnboardingStep, isOnboardingStepComplete, useOnboardingStore } from '@lib/onboarding/store'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 import Appearance from './Step/Appearance'
 import AppMode from './Step/AppMode'

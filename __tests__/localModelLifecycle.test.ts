@@ -1,8 +1,8 @@
 import { initLlama } from 'cui-llama.rn'
 
-import { getLocalModel } from '../lib/engine/Local/models'
-import { useLocalModelResourceState } from '../lib/engine/Local/operations'
-import { localRuntime, useLocalRuntime } from '../lib/engine/Local/runtime'
+import { getLocalModel } from '../lib/engine/local/models'
+import { useLocalModelResourceState } from '../lib/engine/local/operations'
+import { localRuntime, useLocalRuntime } from '../lib/engine/local/runtime'
 let mockGenerations: Record<number, { mode: string; chatId: number }> = {}
 jest.mock('../lib/engine/generation/store', () => ({
     useGenerationQueue: { getState: () => ({ generations: mockGenerations }) },
@@ -11,19 +11,19 @@ jest.mock('../lib/engine/generation/store', () => ({
 jest.mock('cui-llama.rn', () => ({ initLlama: jest.fn() }))
 jest.mock('@vali98/react-native-fs', () => ({ closeFd: jest.fn(), getContentFd: jest.fn() }))
 jest.mock('i18next', () => ({ t: (key: string) => key }))
-jest.mock('../lib/engine/Local/GGML', () => ({ checkGGMLDeprecated: () => false }))
-jest.mock('../lib/engine/Local/models', () => ({
+jest.mock('../lib/engine/local/ggml', () => ({ checkGGMLDeprecated: () => false }))
+jest.mock('../lib/engine/local/models', () => ({
     getLocalModel: jest.fn(),
     recordModelLoaded: jest.fn(),
 }))
-jest.mock('../lib/state/Logger', () => ({
+jest.mock('../lib/state/logger', () => ({
     Logger: { info: jest.fn(), error: jest.fn(), warnToast: jest.fn(), errorToast: jest.fn() },
 }))
-jest.mock('../lib/storage/MMKV', () => ({
+jest.mock('../lib/storage/mmkv', () => ({
     mmkv: { getBoolean: jest.fn() },
     createMMKVStorage: () => ({ getItem: () => null, setItem: jest.fn(), removeItem: jest.fn() }),
 }))
-jest.mock('../lib/utils/File', () => ({ fileExists: () => true }))
+jest.mock('../lib/utils/file', () => ({ fileExists: () => true }))
 const config = {
     context_length: 4096,
     threads: 4,

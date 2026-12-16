@@ -1,8 +1,8 @@
 import { createImageId, getCardImageUri } from '../lib/state/characters/images'
-import { fileExists } from '../lib/utils/File'
+import { fileExists } from '../lib/utils/file'
 
 jest.mock('expo-file-system', () => ({ Paths: { document: { uri: '/document/' } } }))
-jest.mock('../lib/utils/File', () => ({
+jest.mock('../lib/utils/file', () => ({
     fileExists: jest.fn(() => false),
     copyFile: jest.fn(),
     deleteFile: jest.fn(),

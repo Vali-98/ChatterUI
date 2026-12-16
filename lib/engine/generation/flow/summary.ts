@@ -13,9 +13,9 @@ import {
 } from '@lib/summaries/actions'
 import { getSummary, summaryIdentity, summaryInputList, updateSummary } from '@lib/summaries/db'
 
-import { createRequestSource } from '../../DataSources/requestSource'
-import { createSummaryBackgroundSource, summaryReplacement } from '../../DataSources/summarySource'
-import type { ContextItem } from '../../DataSources/types'
+import { createRequestSource } from '../../dataSources/requestSource'
+import { createSummaryBackgroundSource, summaryReplacement } from '../../dataSources/summarySource'
+import type { ContextItem } from '../../dataSources/types'
 import { buildContext } from '../contextBuilder'
 import type { GenerationFields } from '../fields'
 import { executeGeneration, continueGeneration } from '../request'

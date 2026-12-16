@@ -8,8 +8,8 @@ import Animated, { Easing, FadeInUp, SlideInLeft } from 'react-native-reanimated
 
 import { EdgeFadeFlatList } from '@components/views/EdgeFade'
 import { AppSettings } from '@lib/constants/appSettings'
-import { useAppMode } from '@lib/state/AppMode'
-import { Theme } from '@lib/theme/ThemeManager'
+import { useAppMode } from '@lib/state/appMode'
+import { Theme } from '@lib/theme/themeManager'
 
 type ButtonData = {
     name: string

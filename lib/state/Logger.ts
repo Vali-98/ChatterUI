@@ -5,7 +5,7 @@ import { persist } from 'zustand/middleware'
 import { Storage } from '@lib/constants/storageKeys'
 
 import { AppSettings } from '../constants/appSettings'
-import { createMMKVStorage, mmkv } from '../storage/MMKV'
+import { createMMKVStorage, mmkv } from '../storage/mmkv'
 
 const toastTime = Toast.SHORT
 const maxloglength = 2000

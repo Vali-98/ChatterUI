@@ -1,9 +1,9 @@
+import type { ChatMessage } from '../lib/state/chat/types'
 import {
     observeChatActionSelection,
     useChatActionsState,
     useChatControlLayoutState,
-} from '../lib/state/components/ChatControls'
-import type { ChatMessage } from '../lib/state/chat/types'
+} from '../lib/state/components/chatControls'
 
 beforeEach(() => {
     useChatActionsState.getState().dismiss()

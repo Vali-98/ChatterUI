@@ -1,7 +1,7 @@
 import { Storage } from '../lib/constants/storageKeys'
 import { useTTSSettingsStore } from '../lib/tts/settingsStore'
 
-jest.mock('../lib/storage/MMKV', () => ({
+jest.mock('../lib/storage/mmkv', () => ({
     createMMKVStorage: () => ({ getItem: () => null, setItem: jest.fn(), removeItem: jest.fn() }),
 }))
 

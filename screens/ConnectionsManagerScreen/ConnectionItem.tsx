@@ -6,8 +6,8 @@ import IconButton from '@components/buttons/IconButton'
 import ThemedSwitch from '@components/input/ThemedSwitch'
 import { useBottomSheetRef } from '@components/views/BottomSheet'
 import ListCard, { ListCardSection } from '@components/views/ListCard'
-import { Connection, useConnectionStore } from '@lib/engine/API/connectionStore'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Connection, useConnectionStore } from '@lib/engine/api/connectionStore'
+import { Theme } from '@lib/theme/themeManager'
 
 import ConnectionEditor from './ConnectionEditor'
 

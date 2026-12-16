@@ -20,10 +20,10 @@ jest.mock('expo-audio', () => ({
 }))
 jest.mock('../lib/tts/player', () => ({ stopTTS: jest.fn(async () => {}) }))
 jest.mock('i18next', () => ({ t: (key: string) => key }))
-jest.mock('../lib/state/Logger', () => ({
+jest.mock('../lib/state/logger', () => ({
     Logger: { errorToast: jest.fn(), stackTrace: jest.fn() },
 }))
-jest.mock('../lib/storage/MMKV', () => ({
+jest.mock('../lib/storage/mmkv', () => ({
     createMMKVStorage: () => ({ getItem: () => null, setItem: jest.fn(), removeItem: jest.fn() }),
 }))
 

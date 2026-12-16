@@ -7,9 +7,9 @@ import { useTranslation } from 'react-i18next'
 import { Text, View, type TextStyle } from 'react-native'
 import Animated, { Easing, LinearTransition } from 'react-native-reanimated'
 
-import { ChatStyle } from '@lib/state/ChatStyle'
+import { ChatStyle } from '@lib/state/chatStyle'
 import { getContrastingColor, getShadowColor } from '@lib/theme/contrast'
-import type { ThemeColor } from '@lib/theme/ThemeColor'
+import type { ThemeColor } from '@lib/theme/themeColor'
 
 const transition = LinearTransition.duration(250).easing(Easing.out(Easing.cubic))
 

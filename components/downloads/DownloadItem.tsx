@@ -8,7 +8,7 @@ import ListCard from '@components/views/ListCard'
 import ProgressBar from '@components/views/ProgressBar'
 import { pauseDownload, removeDownload, resumeDownload } from '@lib/downloads/manager'
 import { type Download } from '@lib/downloads/store'
-import { readableFileSize } from '@lib/utils/File'
+import { readableFileSize } from '@lib/utils/file'
 
 const DownloadItem = ({ item }: { item: Download }) => {
     const { t } = useTranslation()

@@ -3,8 +3,8 @@ import Animated, { FadeInDown } from 'react-native-reanimated'
 import { useShallow } from 'zustand/react/shallow'
 
 import FadeBackrop from '@components/views/FadeBackdrop'
-import { AlertButtonProps, AlertProps, useAlertStore } from '@lib/state/components/Alert'
-import { Theme } from '@lib/theme/ThemeManager'
+import { AlertButtonProps, AlertProps, useAlertStore } from '@lib/state/components/alert'
+import { Theme } from '@lib/theme/themeManager'
 
 namespace Alert {
     export const alert = (props: AlertProps) => {

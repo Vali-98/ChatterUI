@@ -2,7 +2,7 @@ import * as Speech from 'expo-speech'
 import { t } from 'i18next'
 
 import { isAudioActive, useAudioState } from '@lib/audio/state'
-import { Logger } from '@lib/state/Logger'
+import { Logger } from '@lib/state/logger'
 
 import { useTTSSettingsStore } from './settingsStore'
 import { createSpeechTextStream } from './speechText'

@@ -6,7 +6,7 @@ import IconButton from '@components/buttons/IconButton'
 import ThemedButton, { type ThemedButtonProps } from '@components/buttons/ThemedButton'
 import type { IconName } from '@components/icons/ThemedIcon'
 import TText from '@components/text/TText'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 import { ActivityContext } from './ActivityMenu'
 import FloatingPanel, { getFloatingPanelColor, type FloatingPanelProps } from './FloatingPanel'

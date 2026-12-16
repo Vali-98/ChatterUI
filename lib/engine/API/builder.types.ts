@@ -1,4 +1,4 @@
-import { SamplerID } from '@lib/constants/SamplerData'
+import { SamplerID } from '@lib/constants/samplerData'
 
 export type APISampler = {
     samplerID: SamplerID

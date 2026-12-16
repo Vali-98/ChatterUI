@@ -1,6 +1,6 @@
 import { randomUUID } from 'expo-crypto'
 
-import { Tokenizer } from '../lib/engine/Tokenizer'
+import { Tokenizer } from '../lib/engine/tokenizer'
 import { Characters } from '../lib/state/characters'
 import { buildBlankCharacterCard } from '../lib/state/characters/schema'
 import type { CharacterCard } from '../lib/state/characters/types'
@@ -23,9 +23,9 @@ import {
 import { db } from '../lib/state/chat/db'
 import { useChatState } from '../lib/state/chat/state'
 import type { Chat } from '../lib/state/chat/types'
-import { Logger } from '../lib/state/Logger'
-import { mmkv } from '../lib/storage/MMKV'
-import { copyFile, deleteFile, fileInfo, saveStringToDownload } from '../lib/utils/File'
+import { Logger } from '../lib/state/logger'
+import { mmkv } from '../lib/storage/mmkv'
+import { copyFile, deleteFile, fileInfo, saveStringToDownload } from '../lib/utils/file'
 
 jest.mock('../lib/queries/databaseQuery', () => ({ publishDatabaseChanges: jest.fn() }))
 jest.mock('react-native-background-actions', () => ({
@@ -41,14 +41,14 @@ jest.mock('mime/lite', () => ({
 }))
 jest.mock('expo-crypto', () => ({ randomUUID: jest.fn() }))
 jest.mock('i18next', () => ({ t: (key: string) => key }))
-jest.mock('../lib/engine/Tokenizer', () => ({ Tokenizer: { getTokenizer: jest.fn() } }))
+jest.mock('../lib/engine/tokenizer', () => ({ Tokenizer: { getTokenizer: jest.fn() } }))
 jest.mock('../lib/state/characters', () => ({
     Characters: {
         db: { query: { card: jest.fn(), cardRow: jest.fn() } },
         useUserStore: { getState: jest.fn() },
     },
 }))
-jest.mock('../lib/state/Logger', () => ({
+jest.mock('../lib/state/logger', () => ({
     Logger: {
         info: jest.fn(),
         infoToast: jest.fn(),
@@ -56,13 +56,13 @@ jest.mock('../lib/state/Logger', () => ({
         errorToast: jest.fn(),
     },
 }))
-jest.mock('../lib/state/Macros', () => ({
+jest.mock('../lib/state/macros', () => ({
     getActiveMacros: () => ({ char: 'Selected elsewhere', user: 'User' }),
-    replaceMacros: jest.requireActual('../lib/utils/Macros').applyMacros,
+    replaceMacros: jest.requireActual('../lib/utils/macros').applyMacros,
 }))
-jest.mock('../lib/utils/TextFormat', () => ({ convertToFormatInstruct: (text: string) => text }))
-jest.mock('../lib/storage/MMKV', () => ({ mmkv: { getBoolean: jest.fn() } }))
-jest.mock('../lib/utils/File', () => ({
+jest.mock('../lib/utils/textFormat', () => ({ convertToFormatInstruct: (text: string) => text }))
+jest.mock('../lib/storage/mmkv', () => ({ mmkv: { getBoolean: jest.fn() } }))
+jest.mock('../lib/utils/file', () => ({
     AppDirectory: { Attachments: '/attachments/' },
     copyFile: jest.fn(),
     deleteFile: jest.fn(),

@@ -3,11 +3,11 @@ import { Text, View } from 'react-native'
 
 import IconButton from '@components/buttons/IconButton'
 import Alert from '@components/views/Alert'
-import { APIConfiguration } from '@lib/engine/API/APIBuilder.types'
-import { useConnectionStore } from '@lib/engine/API/connectionStore'
-import { Logger } from '@lib/state/Logger'
-import { Theme } from '@lib/theme/ThemeManager'
-import { saveStringToDownload } from '@lib/utils/File'
+import { APIConfiguration } from '@lib/engine/api/builder.types'
+import { useConnectionStore } from '@lib/engine/api/connectionStore'
+import { Logger } from '@lib/state/logger'
+import { Theme } from '@lib/theme/themeManager'
+import { saveStringToDownload } from '@lib/utils/file'
 
 type TemplateItemProps = {
     item: APIConfiguration

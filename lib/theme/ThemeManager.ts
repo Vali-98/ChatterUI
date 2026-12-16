@@ -6,8 +6,8 @@ import { persist } from 'zustand/middleware'
 import { useShallow } from 'zustand/react/shallow'
 
 import { Storage } from '@lib/constants/storageKeys'
-import { Logger } from '@lib/state/Logger'
-import { createMMKVStorage } from '@lib/storage/MMKV'
+import { Logger } from '@lib/state/logger'
+import { createMMKVStorage } from '@lib/storage/mmkv'
 
 import {
     DefaultColorSchemes,
@@ -15,7 +15,7 @@ import {
     themeImportSchema,
     parseTheme,
     getThemeContrastWarnings,
-} from './ThemeColor'
+} from './themeColor'
 
 interface ColorStateProps {
     useSystemDarkMode: boolean

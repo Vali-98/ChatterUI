@@ -1,8 +1,8 @@
-import { SamplerID } from '@lib/constants/SamplerData'
-import { APIConfiguration, APIValues } from '@lib/engine/API/APIBuilder.types'
-import { useActiveConnectionTemplate } from '@lib/engine/API/connectionStore'
-import { useLocalPreferences } from '@lib/engine/Local/preferences'
-import { useAppMode } from '@lib/state/AppMode'
+import { SamplerID } from '@lib/constants/samplerData'
+import { APIConfiguration, APIValues } from '@lib/engine/api/builder.types'
+import { useActiveConnectionTemplate } from '@lib/engine/api/connectionStore'
+import { useLocalPreferences } from '@lib/engine/local/preferences'
+import { useAppMode } from '@lib/state/appMode'
 import { useCurrentSampler } from '@lib/state/samplerStore'
 
 export const useContextLimit = (): number => {

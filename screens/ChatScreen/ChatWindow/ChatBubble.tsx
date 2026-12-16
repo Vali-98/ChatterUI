@@ -6,10 +6,10 @@ import { useShallow } from 'zustand/react/shallow'
 
 import { AppSettings } from '@lib/constants/appSettings'
 import { useChatBubbleStyle } from '@lib/hooks/useChatBubbleStyle'
-import { useAppMode } from '@lib/state/AppMode'
+import { useAppMode } from '@lib/state/appMode'
 import { ChatMessage } from '@lib/state/chat'
-import { useChatActionsState } from '@lib/state/components/ChatControls'
-import { Theme } from '@lib/theme/ThemeManager'
+import { useChatActionsState } from '@lib/state/components/chatControls'
+import { Theme } from '@lib/theme/themeManager'
 
 import { useMessageActionAnchor } from './ChatActionAnchor'
 import ChatAttachments from './ChatAttachments'

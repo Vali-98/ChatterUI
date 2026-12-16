@@ -5,11 +5,11 @@ import { View } from 'react-native'
 
 import Alert from '@components/views/Alert'
 import ContextMenu from '@components/views/ContextMenu'
-import { useConnectionStore } from '@lib/engine/API/connectionStore'
+import { useConnectionStore } from '@lib/engine/api/connectionStore'
 import { CharacterCardSummary, Characters } from '@lib/state/characters'
 import { Chats } from '@lib/state/chat'
-import { Instructs } from '@lib/state/Instructs'
-import { Logger } from '@lib/state/Logger'
+import { Instructs } from '@lib/state/instructs'
+import { Logger } from '@lib/state/logger'
 import { useSamplerStore } from '@lib/state/samplerStore'
 
 type CharacterActionsMenuProps = {

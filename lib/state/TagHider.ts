@@ -5,7 +5,7 @@ import { useShallow } from 'zustand/react/shallow'
 
 import { AppSettings } from '@lib/constants/appSettings'
 import { Storage } from '@lib/constants/storageKeys'
-import { createMMKVStorage } from '@lib/storage/MMKV'
+import { createMMKVStorage } from '@lib/storage/mmkv'
 
 interface TagHiderStoreProps {
     tags: string[]

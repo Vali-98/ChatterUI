@@ -1,9 +1,9 @@
-import { applyMacros, createMacroValues, MacroValues } from '@lib/utils/Macros'
+import { applyMacros, createMacroValues, MacroValues } from '@lib/utils/macros'
 
 import { useCharacterState } from './characters/state'
 import { useUserStore } from './characters/store'
 
-export type { MacroValues } from '@lib/utils/Macros'
+export type { MacroValues } from '@lib/utils/macros'
 
 export const getActiveMacros = ({ temporal = true }: { temporal?: boolean } = {}): MacroValues =>
     createMacroValues(

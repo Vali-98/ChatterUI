@@ -12,10 +12,10 @@ jest.mock('expo-speech', () => ({
     maxSpeechInputLength: 1000,
 }))
 jest.mock('i18next', () => ({ t: (key: string) => key }))
-jest.mock('../lib/state/Logger', () => ({
+jest.mock('../lib/state/logger', () => ({
     Logger: { errorToast: jest.fn(), warnToast: jest.fn(), stackTrace: jest.fn() },
 }))
-jest.mock('../lib/storage/MMKV', () => ({
+jest.mock('../lib/storage/mmkv', () => ({
     createMMKVStorage: () => ({ getItem: () => null, setItem: jest.fn(), removeItem: jest.fn() }),
 }))
 jest.mock('../lib/state/chat', () => ({

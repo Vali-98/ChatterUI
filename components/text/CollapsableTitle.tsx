@@ -2,7 +2,7 @@ import AntDesign from '@react-native-vector-icons/ant-design/static'
 import { ReactNode, useState } from 'react'
 import { Pressable, TextStyle, View, ViewStyle } from 'react-native'
 
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 import TText from './TText'
 

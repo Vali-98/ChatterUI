@@ -1,8 +1,8 @@
 import { count, eq, sql } from 'drizzle-orm'
 
 import { db } from '@db/db'
-import { Logger } from '@lib/state/Logger'
-import { mmkv } from '@lib/storage/MMKV'
+import { Logger } from '@lib/state/logger'
+import { mmkv } from '@lib/storage/mmkv'
 
 import { migrateSwipeReasoning } from './reasoningMigration'
 import { chatSwipes } from './schema'

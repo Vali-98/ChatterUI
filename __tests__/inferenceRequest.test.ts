@@ -1,8 +1,8 @@
-import { defaultSamplerConfig, SamplerID } from '../lib/constants/SamplerData'
-import type { APIConfiguration, APIValues } from '../lib/engine/API/APIBuilder.types'
-import { defaultTemplates } from '../lib/engine/API/DefaultAPI'
-import { buildRequest } from '../lib/engine/API/RequestBuilder'
-import type { InstructType } from '../lib/state/Instructs'
+import { defaultSamplerConfig, SamplerID } from '../lib/constants/samplerData'
+import type { APIConfiguration, APIValues } from '../lib/engine/api/builder.types'
+import { defaultTemplates } from '../lib/engine/api/prebuiltTemplates'
+import { buildRequest } from '../lib/engine/api/requestBuilder'
+import type { InstructType } from '../lib/state/instructs'
 
 const config = (): APIConfiguration => JSON.parse(JSON.stringify(defaultTemplates[0]))
 const values: APIValues = {

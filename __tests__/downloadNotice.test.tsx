@@ -3,9 +3,9 @@ import { View } from 'react-native'
 
 import IconButton from '../components/buttons/IconButton'
 import DownloadNotice from '../components/downloads/DownloadNotice'
+import ActivityMenu from '../components/views/ActivityMenu'
 import CharacterImportNotice from '../components/views/CharacterImportNotice'
 import Notice from '../components/views/Notice'
-import ActivityMenu from '../components/views/ActivityMenu'
 import { useCharacterImportState } from '../lib/state/characters/importState'
 
 const mockPush = jest.fn()
@@ -40,7 +40,7 @@ jest.mock('../lib/onboarding/store', () => ({
     useOnboardingStore: (selector: (state: unknown) => unknown) =>
         selector({ status: mockOnboarding }),
 }))
-jest.mock('../lib/theme/ThemeManager', () => ({
+jest.mock('../lib/theme/themeManager', () => ({
     Theme: {
         useTheme: () => ({
             color: {

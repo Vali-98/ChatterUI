@@ -8,9 +8,9 @@ import Alert from '@components/views/Alert'
 import ContextMenu from '@components/views/ContextMenu'
 import HeaderButton from '@components/views/HeaderButton'
 import HeaderTitle from '@components/views/HeaderTitle'
-import { Logger, LogLevel } from '@lib/state/Logger'
-import { Theme } from '@lib/theme/ThemeManager'
-import { saveStringToDownload } from '@lib/utils/File'
+import { Logger, LogLevel } from '@lib/state/logger'
+import { Theme } from '@lib/theme/themeManager'
+import { saveStringToDownload } from '@lib/utils/file'
 
 const LogsScreen = () => {
     const { t } = useTranslation()

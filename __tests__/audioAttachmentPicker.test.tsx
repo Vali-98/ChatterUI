@@ -2,10 +2,10 @@ import React, { act } from 'react'
 
 import { pickAudioAttachments, type AudioAttachmentFile } from '../lib/audio/files'
 import { useAudioAttachmentPicker } from '../lib/audio/useAudioAttachmentPicker'
-import { deleteFile } from '../lib/utils/File'
+import { deleteFile } from '../lib/utils/file'
 
 jest.mock('../lib/audio/files', () => ({ pickAudioAttachments: jest.fn() }))
-jest.mock('../lib/utils/File', () => ({ deleteFile: jest.fn() }))
+jest.mock('../lib/utils/file', () => ({ deleteFile: jest.fn() }))
 const { create } = require('react-test-renderer')
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 type Job = { resolve: (items: AudioAttachmentFile[]) => void; reject: (error: Error) => void }

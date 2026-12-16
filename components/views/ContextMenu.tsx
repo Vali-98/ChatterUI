@@ -35,15 +35,15 @@ import Animated, {
 } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { AnimatedPressable } from '@components/animated'
 import {
     ExpandHeightIn,
     ExpandHeightUpIn,
     ShrinkHeightOut,
     ShrinkHeightUpOut,
 } from '@lib/animations/transitions'
-import { AnimatedPressable } from '@lib/components/AnimatedComponents'
-import { useContextMenuStore } from '@lib/state/components/ContextMenu'
-import { Theme } from '@lib/theme/ThemeManager'
+import { useContextMenuStore } from '@lib/state/components/contextMenu'
+import { Theme } from '@lib/theme/themeManager'
 
 import Portal from './Portal'
 

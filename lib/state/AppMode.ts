@@ -7,11 +7,11 @@ import { useShallow } from 'zustand/react/shallow'
 import Alert from '@components/views/Alert'
 import { Storage } from '@lib/constants/storageKeys'
 import { useGenerationQueue } from '@lib/engine/generation/store'
-import { useLocalModelResourceState } from '@lib/engine/Local/operations'
-import { localRuntime, useLocalRuntime } from '@lib/engine/Local/runtime'
-import { createMMKVStorage } from '@lib/storage/MMKV'
+import { useLocalModelResourceState } from '@lib/engine/local/operations'
+import { localRuntime, useLocalRuntime } from '@lib/engine/local/runtime'
+import { createMMKVStorage } from '@lib/storage/mmkv'
 
-import { Logger } from './Logger'
+import { Logger } from './logger'
 
 type AppMode = 'local' | 'remote'
 

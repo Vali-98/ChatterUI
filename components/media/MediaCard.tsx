@@ -4,7 +4,7 @@ import { View, type StyleProp, type ViewStyle } from 'react-native'
 
 import IconButton from '@components/buttons/IconButton'
 import TText from '@components/text/TText'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 export type MediaCardProps = {
     name: string

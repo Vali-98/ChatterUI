@@ -8,7 +8,7 @@ import ThemedMarkdown from '@components/text/markdown/ThemedMarkdown'
 import { ChatSwipe } from '@db/schema'
 import { useSwipeGeneration } from '@lib/engine/generation/hooks'
 import { useTextFilter } from '@lib/hooks/TextFilter'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 import ChatReasoning from './ChatReasoning'
 

@@ -17,8 +17,8 @@ import { copyImageFile, deleteImageFile } from '../lib/state/characters/images'
 import { useCharacterImportState } from '../lib/state/characters/importState'
 import { buildBlankCharacterCard } from '../lib/state/characters/schema'
 import type { CharacterCard } from '../lib/state/characters/types'
-import { Logger } from '../lib/state/Logger'
-import { readBase64Async, readStringAsync } from '../lib/utils/File'
+import { Logger } from '../lib/state/logger'
+import { readBase64Async, readStringAsync } from '../lib/utils/file'
 
 jest.mock('@vali98/react-native-cpu-info', () => ({ getThreads: jest.fn(() => 8) }))
 
@@ -30,10 +30,10 @@ jest.mock('expo-asset', () => ({ Asset: { loadAsync: jest.fn() } }))
 jest.mock('../assets/models/aibot.raw', () => 123)
 jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }))
 jest.mock('expo-file-system', () => ({ Paths: { document: { uri: '/document/' } } }))
-jest.mock('../lib/state/Logger', () => ({
+jest.mock('../lib/state/logger', () => ({
     Logger: { info: jest.fn(), warn: jest.fn(), error: jest.fn(), errorToast: jest.fn() },
 }))
-jest.mock('../lib/utils/File', () => ({
+jest.mock('../lib/utils/file', () => ({
     fileExists: jest.fn(() => true),
     readBase64Async: jest.fn(),
     readStringAsync: jest.fn(),

@@ -10,7 +10,7 @@ import HeaderTitle from '@components/views/HeaderTitle'
 import { onboardingGuideIds } from '@lib/guides/definitions'
 import { useGuideState } from '@lib/guides/state'
 import { useOnboardingStore } from '@lib/onboarding/store'
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 const TestScreens = () => {
     const { color } = Theme.useTheme()

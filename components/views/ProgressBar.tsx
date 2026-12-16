@@ -1,6 +1,6 @@
 import { View, type StyleProp, type ViewStyle } from 'react-native'
 
-import { Theme } from '@lib/theme/ThemeManager'
+import { Theme } from '@lib/theme/themeManager'
 
 export type ProgressBarProps = {
     /** Percentage from 0 to 100. */

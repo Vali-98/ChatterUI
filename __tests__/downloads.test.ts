@@ -11,7 +11,7 @@ import { useDownloadStore } from '../lib/downloads/store'
 const mockFiles = new Map<string, number>()
 let mockMoveReady: Promise<void> | undefined
 jest.mock('expo-crypto', () => ({ randomUUID: () => 'test-download' }))
-jest.mock('../lib/storage/MMKV', () => ({
+jest.mock('../lib/storage/mmkv', () => ({
     createMMKVStorage: () => ({ getItem: () => null, setItem: jest.fn(), removeItem: jest.fn() }),
 }))
 jest.mock('../lib/background/service', () => ({

@@ -6,7 +6,7 @@ import {
     useLorebookPreferenceStore,
     type LorebookPreferenceStore,
 } from '@lib/state/lorebooks/state'
-import { replaceMacros } from '@lib/state/Macros'
+import { replaceMacros } from '@lib/state/macros'
 
 import { DataSource, DataSourceResult } from './types'
 import type { ContextMessage } from './types'
