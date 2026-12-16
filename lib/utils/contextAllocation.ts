@@ -1,16 +1,11 @@
-export type AllocationItem = { key: string; tokens: number; label?: string }
+export type AllocationItem = { key: string; tokens: number }
 export type AllocationItems = {
     system: AllocationItem[]
     history: AllocationItem[]
     reserved: AllocationItem[]
 }
 
-export const contextAllocation = (
-    items: AllocationItems,
-    capacity: number,
-    opportunistic: AllocationItem[] = [],
-    summarySavings = 0
-) => {
+export const contextAllocation = (items: AllocationItems, capacity: number, summarySavings = 0) => {
     const sum = (values: AllocationItem[]) =>
         values.reduce((total, item) => total + Math.max(0, item.tokens), 0)
     const system = sum(items.system)
@@ -23,7 +18,6 @@ export const contextAllocation = (
         summarySavings: summarySavings,
         values: { system, history, reserved, free },
         items: items,
-        opportunistic: opportunistic,
         used: used,
         reserved: reserved,
         free: free,

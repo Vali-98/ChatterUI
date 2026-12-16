@@ -14,7 +14,6 @@ jest.mock('../lib/hooks/liveQuery', () => ({
 jest.mock('../lib/queries/contextAllocation', () => ({
     contextHistory: () => ({ source: 'history' }),
     contextAuthorNotes: () => ({ source: 'notes' }),
-    contextLorebooks: () => ({ source: 'books' }),
 }))
 jest.mock('../lib/summaries/db', () => ({ summaryList: () => ({ source: 'summaries' }) }))
 jest.mock('../lib/summaries/settingsStore', () => ({
@@ -55,7 +54,6 @@ beforeEach(() => {
             },
         ],
         notes: [],
-        books: [],
         summaries: [],
     }
 })
@@ -91,9 +89,8 @@ test('current history and response reservations keep updating', async () => {
     await act(async () => screen.unmount())
 })
 
-test('author-note reservations are live while lorebook limits remain opportunistic', async () => {
+test('author-note reservations are live', async () => {
     mockData.notes = [{ chat_id: 1, character_id: null, content: 'note', token_length: 10 }]
-    mockData.books = [{ name: 'Lore', token_budget: 500 }]
     let result: ReturnType<typeof useContextAllocation>
     const Consumer = () => {
         const value = useContextAllocation()
@@ -109,7 +106,6 @@ test('author-note reservations are live while lorebook limits remain opportunist
     expect(result!.reserved).toBe(30)
     expect(result!.free).toBe(65)
     expect(result!.items.reserved.find((item) => item.key === 'chatNotes')?.tokens).toBe(10)
-    expect(result!.opportunistic).toEqual([{ key: 'lorebooks', label: 'Lore', tokens: 500 }])
     mockData.notes[0].token_length = 25
     await act(async () => screen.update(<Consumer />))
     expect(result!.reserved).toBe(45)

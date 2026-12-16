@@ -1,11 +1,7 @@
 import { db as database } from '../db/db'
 import { migrateSwipeReasoning } from '../db/reasoningMigration'
-import { authorNotes, characters, lorebookEntries, lorebooks, summarySources } from '../db/schema'
-import {
-    contextAuthorNotes,
-    contextHistory,
-    contextLorebooks,
-} from '../lib/queries/contextAllocation'
+import { authorNotes, characters, summarySources } from '../db/schema'
+import { contextAuthorNotes, contextHistory } from '../lib/queries/contextAllocation'
 import { acquireChatLease, releaseChatLease, useChatAccessState } from '../lib/state/chat/access'
 import { db, loadMessageMetadata, loadMessages } from '../lib/state/chat/db'
 import {
@@ -407,33 +403,8 @@ describeSQLite('chat database integration', () => {
                     .all()
                     .map((note) => note.token_length)
             ).toEqual([10])
-            database
-                .insert(lorebooks)
-                .values(
-                    [101, 102, 103].map((id) => ({
-                        id: id,
-                        name: 'Book',
-                        description: '',
-                        active: true,
-                        token_budget: 500,
-                    }))
-                )
-                .run()
-            database
-                .insert(lorebookEntries)
-                .values([
-                    { lorebook_id: 101, name: 'Enabled', enable: true },
-                    { lorebook_id: 102, name: 'Disabled', enable: false },
-                ])
-                .run()
-            expect(
-                contextLorebooks()
-                    .all()
-                    .map((book) => book.id)
-            ).toEqual([101])
         } finally {
             database.delete(authorNotes).run()
-            database.delete(lorebooks).run()
         }
     })
 

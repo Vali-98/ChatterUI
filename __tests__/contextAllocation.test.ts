@@ -17,11 +17,6 @@ test('the bar has exactly four groups and includes data-source reservations', ()
     expect(allocation.used).toBe(550)
     expect(Object.values(allocation.values).reduce((sum, value) => sum + value, 0)).toBe(1000)
 })
-test('opportunistic limits do not reduce free space', () => {
-    const allocation = contextAllocation(items, 1000, [{ key: 'lorebooks', tokens: 500 }])
-    expect(allocation.free).toBe(300)
-    expect(allocation.opportunistic[0].tokens).toBe(500)
-})
 test('changing the reservation immediately changes free space', () => {
     expect(
         contextAllocation({ ...items, reserved: [{ key: 'response', tokens: 300 }] }, 1000).free

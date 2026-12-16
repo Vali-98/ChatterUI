@@ -4,11 +4,7 @@ import { AppSettings } from '@lib/constants/appSettings'
 import { SamplerID } from '@lib/constants/samplerData'
 import { useActiveConnectionTemplate } from '@lib/engine/api/connectionStore'
 import { getSystemPrompt } from '@lib/engine/promptFormat'
-import {
-    contextAuthorNotes,
-    contextHistory,
-    contextLorebooks,
-} from '@lib/queries/contextAllocation'
+import { contextAuthorNotes, contextHistory } from '@lib/queries/contextAllocation'
 import { useAppMode } from '@lib/state/appMode'
 import { Characters } from '@lib/state/characters'
 import { Chats } from '@lib/state/chat'
@@ -50,10 +46,6 @@ export const useContextAllocation = (generatedLength?: number) => {
     const { data: notes } = useLiveQuerySync(contextAuthorNotes(chatId, character?.id), {
         key: ['allocation-notes', chatId, character?.id],
         watch: [{ table: 'author_notes' }],
-    })
-    const { data: books } = useLiveQuerySync(contextLorebooks(), {
-        key: ['allocation-lorebooks'],
-        watch: [{ table: 'lorebooks' }, { table: 'lorebook_entries' }],
     })
     const { data: summaries } = useLiveQuerySync(summaryList(chatId ?? -1), {
         key: ['allocation-summaries', chatId],
@@ -190,16 +182,6 @@ export const useContextAllocation = (generatedLength?: number) => {
             ],
         },
         capacity,
-        [
-            ...books.map((book) => ({
-                key: 'lorebooks',
-                label: book.name,
-                tokens: book.token_budget ?? 0,
-            })),
-            ...(instruct.examples && character?.mes_example
-                ? [{ key: 'examples', tokens: estimate(character.mes_example) }]
-                : []),
-        ],
         Math.max(
             0,
             messages

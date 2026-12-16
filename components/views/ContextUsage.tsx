@@ -88,18 +88,28 @@ const ContextUsage = ({
                 <View
                     style={{
                         paddingHorizontal: 8,
-                        paddingVertical: compact ? 4 : 8,
-                        rowGap: compact ? 4 : 8,
+                        paddingVertical: compact ? 6 : 8,
+                        rowGap: compact ? 6 : 8,
                     }}>
                     {!compact && (
                         <TText color="400" size={12}>
                             {t('contextAllocation.estimate')}
                         </TText>
                     )}
-                    <TText size={compact ? 12 : 14} numberOfLines={compact ? 1 : undefined}>
+                    <TText
+                        color={compact ? '400' : '100'}
+                        size={14}
+                        numberOfLines={compact ? 1 : undefined}>
                         {t('contextAllocation.usage', {
-                            used: allocation.used,
-                            capacity: allocation.capacity,
+                            percentage:
+                                allocation.capacity > 0
+                                    ? Math.min(
+                                          100,
+                                          Math.ceil(
+                                              (allocation.used / allocation.capacity) * 1000
+                                          ) / 10
+                                      )
+                                    : 0,
                         })}
                     </TText>
                     {bar()}
@@ -169,37 +179,6 @@ const ContextUsage = ({
                                 count: allocation.summarySavings,
                             })}
                         </TText>
-                    )}
-                    {allocation.opportunistic.length > 0 && (
-                        <>
-                            <View
-                                style={{
-                                    borderTopWidth: 1,
-                                    borderTopColor: color.neutral._300,
-                                    marginBottom: 0,
-                                }}
-                            />
-                            <TText>{t('contextAllocation.opportunistic')}</TText>
-                            <TText color="400" size={12}>
-                                {t('contextAllocation.opportunisticDescription')}
-                            </TText>
-                            {allocation.opportunistic.map((item, index) => (
-                                <View
-                                    key={`${item.key}-${index}`}
-                                    style={{
-                                        flexDirection: 'row',
-                                        justifyContent: 'space-between',
-                                        columnGap: 12,
-                                    }}>
-                                    <TText color="400">
-                                        {item.label ?? t(`contextAllocation.details.${item.key}`)}
-                                    </TText>
-                                    <TText color="400">
-                                        {t('contextAllocation.upTo', { count: item.tokens })}
-                                    </TText>
-                                </View>
-                            ))}
-                        </>
                     )}
                 </ScrollView>
             </BottomSheet>
