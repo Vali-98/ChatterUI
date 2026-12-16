@@ -3,7 +3,7 @@ import { randomUUID } from 'expo-crypto'
 import { getDocumentAsync } from 'expo-document-picker'
 import { Directory, Paths } from 'expo-file-system'
 
-import { deleteFile } from '@lib/utils/file'
+import { FileOperations } from '@lib/utils/file'
 
 export type AudioAttachmentFile = { uri: string; name: string; type: 'audio' }
 
@@ -42,7 +42,7 @@ export const pickAudioAttachments = async ({ onPrepare }: { onPrepare?: () => vo
             converted.push(await convertAudioAttachment(asset.uri, asset.name))
         return converted
     } catch (error) {
-        for (const attachment of converted) deleteFile(attachment.uri)
+        for (const attachment of converted) FileOperations.deleteFile(attachment.uri)
         throw error
     }
 }

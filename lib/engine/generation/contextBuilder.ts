@@ -4,7 +4,7 @@ import { AppSettings } from '@lib/constants/appSettings'
 import { DEFAULT_CONTINUATION_PROMPT } from '@lib/constants/generation'
 import { Logger } from '@lib/state/logger'
 import { mmkv } from '@lib/storage/mmkv'
-import { readBase64Async } from '@lib/utils/file'
+import { FileOperations } from '@lib/utils/file'
 import { applyMacros } from '@lib/utils/macros'
 
 import type { APIConfiguration, Message } from '../api/builder.types'
@@ -266,7 +266,7 @@ export async function buildContext(params: ContextBuilderParams) {
             }
             const media = await Promise.all(
                 attachments.map(async (attachment) => {
-                    const data = await readBase64Async(attachment.uri)
+                    const data = await FileOperations.readBase64Async(attachment.uri)
                     return attachment.type === 'image'
                         ? {
                               type: 'image_url',

@@ -1,4 +1,4 @@
-import { FileUtils } from '@lib/utils/file'
+import { FileOperations } from '@lib/utils/file'
 
 import { db as dbInternal } from './db'
 import { lorebookImportSchema } from './schema'
@@ -9,7 +9,7 @@ export namespace Lorebooks {
 
     export const importFromJSON = async () => {
         try {
-            const file = await FileUtils.pickJSON()
+            const file = await FileOperations.pickJSON()
             if (!file.success) return
             const lorebook = lorebookImportSchema.safeParse(file.data)
             if (lorebook.error) {
@@ -28,7 +28,7 @@ export namespace Lorebooks {
             const lorebook = await db.query.lorebookWithEntries(id)
             if (!lorebook) return
 
-            await FileUtils.saveStringToDownload(
+            await FileOperations.saveStringToDownload(
                 JSON.stringify(lorebook),
                 lorebook.name + '.json',
                 'utf8'

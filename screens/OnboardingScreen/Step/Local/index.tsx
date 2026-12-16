@@ -8,7 +8,7 @@ import { useLiveQueryAsync } from '@lib/hooks/liveQuery'
 import { useOnboardingStore } from '@lib/onboarding/store'
 import { Model } from '@lib/state/models'
 import { fileSidecar } from '@lib/state/models/ggml'
-import { fileExists } from '@lib/utils/file'
+import { FileOperations } from '@lib/utils/file'
 
 import ModelSetup from './ModelSetup'
 
@@ -29,7 +29,7 @@ const Local = () => {
                 (item) =>
                     !Model.isInitialEntry(item) &&
                     fileSidecar(item.file) !== 'mtp' &&
-                    fileExists(item.file_path)
+                    FileOperations.fileExists(item.file_path)
             ),
         [models]
     )

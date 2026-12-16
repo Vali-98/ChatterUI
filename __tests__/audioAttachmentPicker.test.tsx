@@ -2,10 +2,10 @@ import React, { act } from 'react'
 
 import { pickAudioAttachments, type AudioAttachmentFile } from '../lib/audio/files'
 import { useAudioAttachmentPicker } from '../lib/audio/useAudioAttachmentPicker'
-import { deleteFile } from '../lib/utils/file'
+import { FileOperations } from '../lib/utils/file'
 
 jest.mock('../lib/audio/files', () => ({ pickAudioAttachments: jest.fn() }))
-jest.mock('../lib/utils/file', () => ({ deleteFile: jest.fn() }))
+jest.mock('../lib/utils/file', () => ({ FileOperations: { deleteFile: jest.fn() } }))
 const { create } = require('react-test-renderer')
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 type Job = { resolve: (items: AudioAttachmentFile[]) => void; reject: (error: Error) => void }
@@ -89,7 +89,7 @@ test('switching chats does not block the new composer or attach old conversion r
         await pending
     })
     expect(onAttach).not.toHaveBeenCalled()
-    expect(deleteFile).toHaveBeenCalledWith(file.uri)
+    expect(FileOperations.deleteFile).toHaveBeenCalledWith(file.uri)
     act(() => renderer.unmount())
 })
 
@@ -106,5 +106,5 @@ test('leaving the composer cleans late conversion results', async () => {
     jobs[0].resolve([file])
     await pending
     expect(onAttach).not.toHaveBeenCalled()
-    expect(deleteFile).toHaveBeenCalledWith(file.uri)
+    expect(FileOperations.deleteFile).toHaveBeenCalledWith(file.uri)
 })

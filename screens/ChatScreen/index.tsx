@@ -20,7 +20,7 @@ import SettingsDrawer from '@components/views/SettingsDrawer'
 import { Characters } from '@lib/state/characters'
 import { Chats } from '@lib/state/chat'
 import { Logger } from '@lib/state/logger'
-import { FileUtils } from '@lib/utils/file'
+import { FileOperations } from '@lib/utils/file'
 import ChatInput from '@screens/ChatScreen/ChatInput'
 import ChatsDrawer from '@screens/ChatScreen/ChatsDrawer'
 import ChatWindow from '@screens/ChatScreen/ChatWindow'
@@ -78,7 +78,7 @@ const ChatScreen = () => {
             Logger.errorToast(t('chat.import.errors.noChatCharacter'))
             return
         }
-        const file = await FileUtils.pickText({ type: 'application/json' })
+        const file = await FileOperations.pickText({ type: 'application/json' })
         if (!file.success) return
         try {
             await Chats.actions.importChat(characterId, JSON.parse(file.data))

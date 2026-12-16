@@ -5,7 +5,7 @@ import * as DocumentPicker from 'expo-document-picker'
 import { t } from 'i18next'
 
 import { Logger } from '@lib/state/logger'
-import { fileExists, readBase64Async, readStringAsync, saveStringToDownload } from '@lib/utils/file'
+import { FileOperations } from '@lib/utils/file'
 
 import { db } from './db'
 import { copyImageFile, createImageId, deleteImageFile, getCardImageUri } from './images'
@@ -119,14 +119,14 @@ export const duplicateCard = async (characterId: number) => {
     const createdId = await createCard(toCharacterCardV2(character), { type: character.type })
     if (createdId === undefined) return
     try {
-        if (fileExists(getCardImageUri(character.image_id))) {
+        if (FileOperations.fileExists(getCardImageUri(character.image_id))) {
             await updateCardImage(createdId, getCardImageUri(character.image_id))
             if (character.avatar_crop)
                 await db.update.cardFields(createdId, { avatar_crop: character.avatar_crop })
         }
         if (
             character.background_image !== null &&
-            fileExists(getCardImageUri(character.background_image))
+            FileOperations.fileExists(getCardImageUri(character.background_image))
         ) {
             await replaceCardImage(createdId, getCardImageUri(character.background_image), {
                 target: 'background',
@@ -167,7 +167,7 @@ const importCardData = async (data: unknown, imageUri?: string): Promise<CardImp
 
 export const importCardImage = async (imageUri: string): Promise<CardImportResult> => {
     try {
-        const file = await readBase64Async(imageUri)
+        const file = await FileOperations.readBase64Async(imageUri)
         if (!file) return importFailure(t('character.editor.errors.createFromImage'))
         const [result] = extractPngTextChunk(file, {
             keywords: CHARACTER_CARD_TEXT_CHUNK_KEYWORDS,
@@ -206,7 +206,7 @@ export const importCards = async () => {
                     try {
                         let imported: CardImportResult
                         if (item.mimeType?.includes('application/json')) {
-                            const data = await readStringAsync(item.uri)
+                            const data = await FileOperations.readStringAsync(item.uri)
                             imported = await importCardData(JSON.parse(data))
                         } else if (item.mimeType?.includes('image/')) {
                             imported = await importCardImage(item.uri)
@@ -244,17 +244,17 @@ export const exportCard = async (characterId: number) => {
     const cardJson = JSON.stringify(toCharacterCardV2(character))
 
     const imageUri = getCardImageUri(character.image_id)
-    if (fileExists(imageUri)) {
-        const fileData = await readBase64Async(imageUri)
+    if (FileOperations.fileExists(imageUri)) {
+        const fileData = await FileOperations.readBase64Async(imageUri)
         if (!fileData) return
         const exportData = replacePngTextChunk(
             fileData,
             [{ data: cardJson, keyword: 'chara', b64encode: true }],
             { removeKeywords: CHARACTER_CARD_TEXT_CHUNK_KEYWORDS }
         )
-        await saveStringToDownload(exportData, exportedFileName + '.png', 'base64')
+        await FileOperations.saveStringToDownload(exportData, exportedFileName + '.png', 'base64')
     } else {
-        await saveStringToDownload(cardJson, exportedFileName + '.json', 'utf8')
+        await FileOperations.saveStringToDownload(cardJson, exportedFileName + '.json', 'utf8')
     }
 }
 

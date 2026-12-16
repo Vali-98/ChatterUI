@@ -10,7 +10,7 @@ import HeaderButton from '@components/views/HeaderButton'
 import HeaderTitle from '@components/views/HeaderTitle'
 import { Logger, LogLevel } from '@lib/state/logger'
 import { Theme } from '@lib/theme/themeManager'
-import { saveStringToDownload } from '@lib/utils/file'
+import { FileOperations } from '@lib/utils/file'
 
 const LogsScreen = () => {
     const { t } = useTranslation()
@@ -29,7 +29,7 @@ const LogsScreen = () => {
         const data = logs
             .map((item) => `${Logger.LevelName[item.level]} ${item.timestamp}: ${item.message}`)
             .join('\n')
-        saveStringToDownload(data, filename, 'utf8')
+        FileOperations.saveStringToDownload(data, filename, 'utf8')
             .then(() => {
                 Logger.infoToast(t('logs.toast.downloadok'))
             })

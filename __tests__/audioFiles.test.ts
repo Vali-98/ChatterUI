@@ -4,7 +4,7 @@ import { getDocumentAsync } from 'expo-document-picker'
 import { Directory } from 'expo-file-system'
 
 import { convertAudioAttachment, pickAudioAttachments } from '../lib/audio/files'
-import { deleteFile } from '../lib/utils/file'
+import { FileOperations } from '../lib/utils/file'
 
 jest.mock('@vali98/react-native-png-utils', () => ({ convertToWav: jest.fn() }))
 jest.mock('expo-crypto', () => ({ randomUUID: jest.fn() }))
@@ -17,7 +17,7 @@ jest.mock('expo-file-system', () => ({
         delete: jest.fn(),
     })),
 }))
-jest.mock('../lib/utils/file', () => ({ deleteFile: jest.fn() }))
+jest.mock('../lib/utils/file', () => ({ FileOperations: { deleteFile: jest.fn() } }))
 
 beforeEach(() => {
     jest.clearAllMocks()
@@ -47,7 +47,7 @@ test.each(['my clip.mp3', 'my clip.wav'])(
             name: 'my clip.wav',
             type: 'audio',
         })
-        expect(deleteFile).not.toHaveBeenCalled()
+        expect(FileOperations.deleteFile).not.toHaveBeenCalled()
     }
 )
 
@@ -58,7 +58,7 @@ test('a codec failure cleans the conversion directory and leaves the input alone
     ).rejects.toThrow('Unsupported codec')
     const directory = jest.mocked(Directory).mock.results[0].value
     expect(directory.delete).toHaveBeenCalled()
-    expect(deleteFile).not.toHaveBeenCalled()
+    expect(FileOperations.deleteFile).not.toHaveBeenCalled()
 })
 
 test('a failed multi-file selection cleans successful conversions instead of returning a partial selection', async () => {
@@ -73,9 +73,9 @@ test('a failed multi-file selection cleans successful conversions instead of ret
         .mockResolvedValueOnce({ uri: 'file:///cache/audio-unique-1/one.wav' } as never)
         .mockRejectedValueOnce(new Error('Unsupported codec'))
     await expect(pickAudioAttachments()).rejects.toThrow('Unsupported codec')
-    expect(deleteFile).toHaveBeenCalledWith('file:///cache/audio-unique-1/one.wav')
-    expect(deleteFile).not.toHaveBeenCalledWith('file:///picked/one.mp3')
-    expect(deleteFile).not.toHaveBeenCalledWith('file:///picked/two.bad')
+    expect(FileOperations.deleteFile).toHaveBeenCalledWith('file:///cache/audio-unique-1/one.wav')
+    expect(FileOperations.deleteFile).not.toHaveBeenCalledWith('file:///picked/one.mp3')
+    expect(FileOperations.deleteFile).not.toHaveBeenCalledWith('file:///picked/two.bad')
 })
 
 test('canceling the file picker creates no conversion files', async () => {

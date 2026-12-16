@@ -23,7 +23,7 @@ import { useAppMode } from '@lib/state/appMode'
 import { Logger } from '@lib/state/logger'
 import { useSamplers } from '@lib/state/samplerStore'
 import { Theme } from '@lib/theme/themeManager'
-import { saveStringToDownload } from '@lib/utils/file'
+import { FileOperations } from '@lib/utils/file'
 
 const SamplerManagerScreen = () => {
     const { t } = useTranslation()
@@ -50,7 +50,7 @@ const SamplerManagerScreen = () => {
     }
 
     const handleExportSampler = () => {
-        saveStringToDownload(
+        FileOperations.saveStringToDownload(
             JSON.stringify(currentConfig.data),
             `${currentConfig.name}.json`,
             'utf8'

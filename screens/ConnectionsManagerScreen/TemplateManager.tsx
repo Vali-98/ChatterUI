@@ -13,7 +13,7 @@ import InputSheet from '@components/views/InputSheet'
 import { useConnectionStore } from '@lib/engine/api/connectionStore'
 import { Logger } from '@lib/state/logger'
 import { Theme } from '@lib/theme/themeManager'
-import { FileUtils } from '@lib/utils/file'
+import { FileOperations } from '@lib/utils/file'
 
 import TemplateItem from './TemplateItem'
 
@@ -49,7 +49,7 @@ const TemplateManager = () => {
                                 closeOnPress={false}
                                 onPress={async (close) => {
                                     close()
-                                    const result = await FileUtils.pickJSON({
+                                    const result = await FileOperations.pickJSON({
                                         type: 'application/json',
                                     })
                                     if (!result.success) {

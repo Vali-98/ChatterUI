@@ -8,6 +8,7 @@ import ListButton from '@components/buttons/ListButton'
 import DownloadList from '@components/downloads/DownloadList'
 import TText from '@components/text/TText'
 import ListCard, { ListCardSection } from '@components/views/ListCard'
+import { AppDirectory } from '@lib/constants/directories'
 import {
     downloadModel,
     fitsDeviceMemory,
@@ -20,7 +21,7 @@ import { Logger } from '@lib/state/logger'
 import { Model, LocalModel } from '@lib/state/models'
 import { GGMLNameMap } from '@lib/state/models/ggml'
 import { Theme } from '@lib/theme/themeManager'
-import { readableFileSize, AppDirectory } from '@lib/utils/file'
+import { readableFileSize } from '@lib/utils/file'
 
 const LocalSetup = ({ models }: { models: LocalModel[] }) => {
     const { t } = useTranslation()

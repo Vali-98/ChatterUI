@@ -27,7 +27,7 @@ import { useAppMode } from '@lib/state/appMode'
 import { Instructs, InstructType } from '@lib/state/instructs'
 import { Logger } from '@lib/state/logger'
 import { Theme } from '@lib/theme/themeManager'
-import { saveStringToDownload } from '@lib/utils/file'
+import { FileOperations } from '@lib/utils/file'
 import { snakeToCamel } from '@lib/utils/textFormat'
 import { KeysOfType } from '@lib/utils/types'
 
@@ -125,7 +125,7 @@ const FormattingManager = () => {
         if (!instructID) return
         const name =
             (currentInstruct?.name ?? t('formatting.defaultName')) + t('formatting.jsonExtension')
-        await saveStringToDownload(JSON.stringify(currentInstruct), name, 'utf8')
+        await FileOperations.saveStringToDownload(JSON.stringify(currentInstruct), name, 'utf8')
         Logger.infoToast(t('formatting.toast.savedToDownloads', { name }))
     }
 

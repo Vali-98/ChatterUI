@@ -20,9 +20,10 @@ import { Model } from '@lib/state/models'
 import { useSamplerStore } from '@lib/state/samplerStore'
 import { useTTSSettingsStore } from '@lib/tts/settingsStore'
 
-import { AppDirectory, deleteFile, listFiles, makeDirectory, readStringAsync } from './file'
+import { FileOperations } from './file'
 import { lockScreenOrientation } from './screen'
 import { AppSettings, AppSettingsDefault } from '../constants/appSettings'
+import { AppDirectory } from '../constants/directories'
 import { useLocalPreferences } from '../engine/local/preferences'
 import { Characters } from '../state/characters'
 import { Chats } from '../state/chat'
@@ -141,17 +142,17 @@ const migrateTTSData_0_8_5_to_0_8_6 = () => {
 
 export const generateDefaultDirectories = async () => {
     // Removed: 'instruct', 'persona', 'presets', 'lorebooks'
-    await Promise.all(Object.values(AppDirectory).map(makeDirectory))
+    await Promise.all(Object.values(AppDirectory).map(FileOperations.makeDirectory))
 }
 
 const migratePresets_0_8_3_to_0_8_4 = async () => {
     const presetPath = `${Paths.document.uri}presets`
-    const files = listFiles(presetPath)
+    const files = FileOperations.listFiles(presetPath)
 
     if (files.length === 0) return
     files.map(async (item) => {
         try {
-            const data = await readStringAsync(`${presetPath}/${item}`)
+            const data = await FileOperations.readStringAsync(`${presetPath}/${item}`)
             useSamplerStore.getState().addSamplerConfig({
                 data: JSON.parse(data),
                 name: item.replace('.json', ''),
@@ -160,7 +161,7 @@ const migratePresets_0_8_3_to_0_8_4 = async () => {
             Logger.error(`Failed to migrate preset ${item}: ${e}`)
         }
     })
-    deleteFile(presetPath)
+    FileOperations.deleteFile(presetPath)
 }
 
 const migrateAppMode_0_8_5_to_0_8_6 = () => {
@@ -213,7 +214,7 @@ export const startupApp = async () => {
     setAppDefaultSettings()
     await generateDefaultDirectories()
     // The default card now imports directly from its bundled Expo asset.
-    deleteFile(`${AppDirectory.Assets}aibot.png`)
+    FileOperations.deleteFile(`${AppDirectory.Assets}aibot.png`)
     await setDefaultUser()
     Instructs.initialize()
 

@@ -11,7 +11,7 @@ import { refreshModelCapabilities, validateDraftPair } from '@lib/state/models/a
 import { db as modelDb } from '@lib/state/models/db'
 import { checkGGMLDeprecated } from '@lib/state/models/ggml'
 import type { LocalModel } from '@lib/state/models/types'
-import { fileExists } from '@lib/utils/file'
+import { FileOperations } from '@lib/utils/file'
 
 import {
     runLocalModelOperation,
@@ -86,7 +86,8 @@ async function load(model: LocalModel, config: LocalConfig, chatId?: number) {
         }
         if (checkGGMLDeprecated(Number(model.quantization)))
             throw new Error('This quantization is no longer supported')
-        if (!fileExists(model.file_path)) throw new Error('The model file does not exist')
+        if (!FileOperations.fileExists(model.file_path))
+            throw new Error('The model file does not exist')
         const projector = model.mmprojLink
             ? await modelDb.query.model(model.mmprojLink.mmproj_id)
             : undefined

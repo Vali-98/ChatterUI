@@ -11,7 +11,7 @@ import type { CharacterCard } from '../lib/state/characters'
 import { defaultInstructs } from '../lib/state/instructs/defaults'
 import { Logger } from '../lib/state/logger'
 import { mmkv } from '../lib/storage/mmkv'
-import { readBase64Async } from '../lib/utils/file'
+import { FileOperations } from '../lib/utils/file'
 
 jest.mock('../lib/state/instructs', () => ({ defaultSystemPromptFormat: '{{system_prompt}}' }))
 jest.mock('../lib/state/logger', () => ({
@@ -22,7 +22,7 @@ jest.mock('../lib/state/macros', () => ({
     getActiveMacros: () => ({}),
     replaceMacros: (text: string) => text,
 }))
-jest.mock('../lib/utils/file', () => ({ readBase64Async: jest.fn() }))
+jest.mock('../lib/utils/file', () => ({ FileOperations: { readBase64Async: jest.fn() } }))
 
 beforeEach(() => {
     jest.clearAllMocks()
@@ -182,10 +182,10 @@ test.each([
             },
             { id: 2, role: 'assistant', content: '', tokens: 0 },
         ]
-        jest.mocked(readBase64Async).mockResolvedValue('DO_NOT_LOG_MEDIA')
+        jest.mocked(FileOperations.readBase64Async).mockResolvedValue('DO_NOT_LOG_MEDIA')
         const result = await buildContext(params)
         expect(result.included.map((item) => item.id)).toEqual(enabled ? [1] : [])
-        expect(readBase64Async).toHaveBeenCalledTimes(enabled ? 1 : 0)
+        expect(FileOperations.readBase64Async).toHaveBeenCalledTimes(enabled ? 1 : 0)
         expect(JSON.stringify(jest.mocked(Logger.info).mock.calls)).not.toContain(
             'DO_NOT_LOG_MEDIA'
         )
@@ -315,7 +315,7 @@ test('preflight reads metadata and does not execute content-dependent insertion 
     expect(result.items[0].id).toBe(2)
     expect(params.loadMessages).not.toHaveBeenCalled()
     expect(source.retrieve).not.toHaveBeenCalled()
-    expect(readBase64Async).not.toHaveBeenCalled()
+    expect(FileOperations.readBase64Async).not.toHaveBeenCalled()
 })
 
 test('text completions retain input/output formatting and the assistant continuation prefix', async () => {

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-import { deleteFile } from '@lib/utils/file'
+import { FileOperations } from '@lib/utils/file'
 
 import { pickAudioAttachments, type AudioAttachmentFile } from './files'
 
@@ -37,7 +37,7 @@ export const useAudioAttachmentPicker = (
                 },
             })
             if (!mounted.current || activeChat.current !== chatId) {
-                for (const attachment of attachments) deleteFile(attachment.uri)
+                for (const attachment of attachments) FileOperations.deleteFile(attachment.uri)
                 return
             }
             if (attachments.length > 0) onAttach(attachments)

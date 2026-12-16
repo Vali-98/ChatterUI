@@ -8,7 +8,7 @@ import ImageGallery from '@components/media/ImageGallery'
 import BottomSheetControls, { BottomSheetButton } from '@components/views/BottomSheetControls'
 import { type CharacterCard, Characters } from '@lib/state/characters'
 import { useAvatarViewerStore } from '@lib/state/components/avatarViewer'
-import { fileExists } from '@lib/utils/file'
+import { FileOperations } from '@lib/utils/file'
 
 const AvatarViewer = ({ editorButton = true }: { editorButton?: boolean }) => {
     const focused = useIsFocused()
@@ -36,7 +36,7 @@ const AvatarGallery = ({ card, editorButton }: { card: CharacterCard; editorButt
     const router = useRouter()
     const [editing, setEditing] = useState(false)
     const imageUri = Characters.getCardImageUri(card.image_id)
-    const hasImage = fileExists(imageUri)
+    const hasImage = FileOperations.fileExists(imageUri)
     const uri = hasImage ? imageUri : Asset.fromModule(require('@assets/user.png')).uri
     const close = () => useAvatarViewerStore.getState().setShow(false)
     return (

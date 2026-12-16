@@ -2,9 +2,10 @@ import { Directory } from 'expo-file-system'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
+import { AppDirectory } from '@lib/constants/directories'
 import { Storage } from '@lib/constants/storageKeys'
 import { createMMKVStorage } from '@lib/storage/mmkv'
-import { AppDirectory, deleteFile, fileExists, fileInfo } from '@lib/utils/file'
+import { FileOperations } from '@lib/utils/file'
 
 import { tokenizeLocal, type LocalSession } from './runtime'
 
@@ -59,7 +60,7 @@ export async function restoreLocalSession(
 ): Promise<boolean> {
     if (
         useLocalSessionState.getState().restoredContext === session.context ||
-        !fileExists(sessionFile)
+        !FileOperations.fileExists(sessionFile)
     )
         return true
     options.signal.throwIfAborted()
@@ -85,9 +86,10 @@ export async function saveLocalSession(session: LocalSession, prompt: string, me
 }
 
 export function deleteLocalSession() {
-    deleteFile(sessionFile)
-    if (fileExists(`${sessionFile}.meta`)) deleteFile(`${sessionFile}.meta`)
+    FileOperations.deleteFile(sessionFile)
+    if (FileOperations.fileExists(`${sessionFile}.meta`))
+        FileOperations.deleteFile(`${sessionFile}.meta`)
     useLocalSessionState.setState({ tokens: [], restoredContext: undefined })
 }
 
-export const localSessionSize = () => fileInfo(sessionFile).size ?? 0
+export const localSessionSize = () => FileOperations.fileInfo(sessionFile).size ?? 0

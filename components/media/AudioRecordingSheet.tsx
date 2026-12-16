@@ -19,7 +19,7 @@ import { stopAudio, stopAudioSource } from '@lib/audio/player'
 import { useAudioState } from '@lib/audio/state'
 import { Logger } from '@lib/state/logger'
 import { stopTTS } from '@lib/tts/player'
-import { deleteFile } from '@lib/utils/file'
+import { FileOperations } from '@lib/utils/file'
 
 import AudioAttachment from './AudioAttachment'
 
@@ -53,7 +53,7 @@ const RecordingControls = ({
             useAudioState.setState({ recording: false })
         }
         if (!mounted.current) {
-            if (uri) deleteFile(uri)
+            if (uri) FileOperations.deleteFile(uri)
             return
         }
         if (!uri) throw new Error(t('audio.recordFailed'))
@@ -67,15 +67,15 @@ const RecordingControls = ({
                 uri.split('/').pop() ?? 'recording.m4a'
             )
             file.current = converted.uri
-            deleteFile(uri)
+            FileOperations.deleteFile(uri)
             if (!mounted.current) {
-                deleteFile(converted.uri)
+                FileOperations.deleteFile(converted.uri)
                 return
             }
             setRecording(converted)
             setPhase('ready')
         } catch (error) {
-            if (!mounted.current) deleteFile(uri)
+            if (!mounted.current) FileOperations.deleteFile(uri)
             throw error
         } finally {
             converting.current = false
@@ -106,7 +106,7 @@ const RecordingControls = ({
                 })
             if (!attached.current && !converting.current && file.current) {
                 stopAudioSource(file.current)
-                deleteFile(file.current)
+                FileOperations.deleteFile(file.current)
             }
         }
     }, [])
@@ -131,7 +131,7 @@ const RecordingControls = ({
                 interruptionMode: 'doNotMix',
             })
             if (!mounted.current) return
-            if (file.current) deleteFile(file.current)
+            if (file.current) FileOperations.deleteFile(file.current)
             file.current = null
             setRecording(undefined)
             stopping.current = false
@@ -139,7 +139,7 @@ const RecordingControls = ({
             await recorder.prepareToRecordAsync()
             file.current = recorder.uri
             if (!mounted.current) {
-                if (file.current) deleteFile(file.current)
+                if (file.current) FileOperations.deleteFile(file.current)
                 return
             }
             recorder.record()

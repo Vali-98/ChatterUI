@@ -3,10 +3,10 @@ import { Asset } from 'expo-asset'
 import { useCallback } from 'react'
 import { create } from 'zustand'
 
-import { tokenizerFilename } from '@lib/constants/directories'
+import { AppDirectory, tokenizerFilename } from '@lib/constants/directories'
 import { useAppModeStore } from '@lib/state/appMode'
 import { Logger } from '@lib/state/logger'
-import { AppDirectory, copyFile, fileExists } from '@lib/utils/file'
+import { FileOperations } from '@lib/utils/file'
 
 import { countLocalTokens, useLocalRuntime } from './local/runtime'
 
@@ -54,12 +54,15 @@ export namespace Tokenizer {
     }))
 
     const importModelFromRes = async () => {
-        if (fileExists(tokenizerModelDir)) return
+        if (FileOperations.fileExists(tokenizerModelDir)) return
         Logger.info('Importing Tokenizer')
         const [asset] = await Asset.loadAsync(require('../../assets/models/llama3tokenizer.gguf'))
         await asset.downloadAsync()
         if (!asset.localUri) throw new Error('Failed to import asset')
-        const copied = await copyFile({ from: asset.localUri, to: tokenizerModelDir })
+        const copied = await FileOperations.copyFile({
+            from: asset.localUri,
+            to: tokenizerModelDir,
+        })
         if (!copied) throw new Error('Failed to copy tokenizer asset')
     }
 

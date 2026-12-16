@@ -23,10 +23,14 @@ jest.mock('../lib/storage/mmkv', () => ({
     createMMKVStorage: () => ({ getItem: jest.fn(), setItem: jest.fn(), removeItem: jest.fn() }),
 }))
 jest.mock('../lib/utils/file', () => ({
+    FileOperations: {
+        fileExists: () => mockFileExists,
+        deleteFile: jest.fn(),
+        fileInfo: () => ({ size: 0 }),
+    },
+}))
+jest.mock('../lib/constants/directories', () => ({
     AppDirectory: { SessionPath: 'file:///sessions/' },
-    fileExists: () => mockFileExists,
-    deleteFile: jest.fn(),
-    fileInfo: () => ({ size: 0 }),
 }))
 jest.mock('expo-file-system', () => ({
     Directory: class {

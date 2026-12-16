@@ -12,7 +12,7 @@ import InputSheet from '@components/views/InputSheet'
 import { Logger } from '@lib/state/logger'
 import { DefaultColorSchemes, type ThemeColor } from '@lib/theme/themeColor'
 import { Theme } from '@lib/theme/themeManager'
-import { FileUtils, saveStringToDownload } from '@lib/utils/file'
+import { FileOperations } from '@lib/utils/file'
 
 import ThemePalettePicker from './ThemePalettePicker'
 
@@ -72,7 +72,7 @@ const ThemePicker = ({
                                 label={t('settings.colors.contextMenu.importTheme')}
                                 icon="download"
                                 onPress={async () => {
-                                    const result = await FileUtils.pickJSON({
+                                    const result = await FileOperations.pickJSON({
                                         type: 'application/json',
                                     })
                                     if (result.success) state.addCustomColor(result.data)
@@ -85,7 +85,7 @@ const ThemePicker = ({
                                     const filename =
                                         // eslint-disable-next-line i18next/no-literal-string
                                         selected.name.replace(/[^a-zA-Z0-9_-]/g, '_') + '.json'
-                                    await saveStringToDownload(
+                                    await FileOperations.saveStringToDownload(
                                         JSON.stringify(selected, null, 2),
                                         filename,
                                         'utf8'

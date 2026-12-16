@@ -5,7 +5,7 @@ import AudioRecordingSheet from '../components/media/AudioRecordingSheet'
 import { convertAudioAttachment } from '../lib/audio/files'
 import { stopAudioSource } from '../lib/audio/player'
 import { useAudioState } from '../lib/audio/state'
-import { deleteFile } from '../lib/utils/file'
+import { FileOperations } from '../lib/utils/file'
 
 jest.mock('expo-audio', () => ({
     RecordingPresets: { HIGH_QUALITY: {} },
@@ -21,7 +21,7 @@ jest.mock('../lib/tts/player', () => ({ stopTTS: jest.fn(async () => {}) }))
 jest.mock('../lib/state/logger', () => ({
     Logger: { stackTrace: jest.fn(), warnToast: jest.fn(), errorToast: jest.fn() },
 }))
-jest.mock('../lib/utils/file', () => ({ deleteFile: jest.fn() }))
+jest.mock('../lib/utils/file', () => ({ FileOperations: { deleteFile: jest.fn() } }))
 jest.mock('../components/media/AudioAttachment', () => ({
     __esModule: true,
     default: () => null,
@@ -104,8 +104,8 @@ test('stopping enables preview/attach and an attached recording survives sheet d
         type: 'audio',
     })
     await act(async () => screen.unmount())
-    expect(deleteFile).toHaveBeenCalledWith(recorder.uri)
-    expect(deleteFile).not.toHaveBeenCalledWith('file:///cache/recording.wav')
+    expect(FileOperations.deleteFile).toHaveBeenCalledWith(recorder.uri)
+    expect(FileOperations.deleteFile).not.toHaveBeenCalledWith('file:///cache/recording.wav')
 })
 
 test('dismissing a preview stops that preview and discards its temporary file', async () => {
@@ -113,7 +113,7 @@ test('dismissing a preview stops that preview and discards its temporary file', 
     await press('audio.stopRecording')
     await act(async () => screen.unmount())
     expect(stopAudioSource).toHaveBeenCalledWith('file:///cache/recording.wav')
-    expect(deleteFile).toHaveBeenCalledWith(recorder.uri)
+    expect(FileOperations.deleteFile).toHaveBeenCalledWith(recorder.uri)
     expect(attach).not.toHaveBeenCalled()
 })
 
@@ -136,7 +136,7 @@ test('dismissing during preparation prevents recording from starting afterward',
         await pending
     })
     expect(recorder.record).not.toHaveBeenCalled()
-    expect(deleteFile).toHaveBeenCalledWith(recorder.uri)
+    expect(FileOperations.deleteFile).toHaveBeenCalledWith(recorder.uri)
     expect(useAudioState.getState().recording).toBe(false)
 })
 
@@ -157,13 +157,13 @@ test('closing during conversion waits to delete the source and discards the resu
         await Promise.resolve()
     })
     await act(async () => screen.unmount())
-    expect(deleteFile).not.toHaveBeenCalledWith(recorder.uri)
+    expect(FileOperations.deleteFile).not.toHaveBeenCalledWith(recorder.uri)
     await act(async () => {
         converted({ uri: 'file:///cache/recording.wav', name: 'recording.wav', type: 'audio' })
         await pending
     })
-    expect(deleteFile).toHaveBeenCalledWith(recorder.uri)
-    expect(deleteFile).toHaveBeenCalledWith('file:///cache/recording.wav')
+    expect(FileOperations.deleteFile).toHaveBeenCalledWith(recorder.uri)
+    expect(FileOperations.deleteFile).toHaveBeenCalledWith('file:///cache/recording.wav')
     expect(attach).not.toHaveBeenCalled()
 })
 
@@ -172,7 +172,7 @@ test('failed conversion does not attach the source as if it were a WAV', async (
     await press('audio.record')
     await press('audio.stopRecording')
     expect(attach).not.toHaveBeenCalled()
-    expect(deleteFile).not.toHaveBeenCalledWith(recorder.uri)
+    expect(FileOperations.deleteFile).not.toHaveBeenCalledWith(recorder.uri)
     await act(async () => screen.unmount())
-    expect(deleteFile).toHaveBeenCalledWith(recorder.uri)
+    expect(FileOperations.deleteFile).toHaveBeenCalledWith(recorder.uri)
 })

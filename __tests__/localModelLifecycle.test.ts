@@ -23,7 +23,7 @@ jest.mock('../lib/storage/mmkv', () => ({
     mmkv: { getBoolean: jest.fn() },
     createMMKVStorage: () => ({ getItem: () => null, setItem: jest.fn(), removeItem: jest.fn() }),
 }))
-jest.mock('../lib/utils/file', () => ({ fileExists: () => true }))
+jest.mock('../lib/utils/file', () => ({ FileOperations: { fileExists: () => true } }))
 const config = {
     context_length: 4096,
     threads: 4,

@@ -12,10 +12,10 @@ import ThemePicker, { type ThemeTarget } from '@components/settings/ThemePicker'
 import SectionTitle from '@components/text/SectionTitle'
 import HeaderTitle from '@components/views/HeaderTitle'
 import { AppSettings } from '@lib/constants/appSettings'
+import { AppDirectory } from '@lib/constants/directories'
 import { useBackgroundStore } from '@lib/state/backgroundImage'
 import { ChatStyle } from '@lib/state/chatStyle'
 import { Theme } from '@lib/theme/themeManager'
-import { AppDirectory } from '@lib/utils/file'
 
 import StyleSettings from './StyleSettings'
 

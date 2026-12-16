@@ -33,7 +33,10 @@ jest.mock('../lib/storage/mmkv', () => ({
     }),
 }))
 jest.mock('../lib/engine/local/runtime', () => ({ tokenizeLocal: jest.fn() }))
-jest.mock('../lib/utils/file', () => ({ AppDirectory: { SessionPath: 'file:///session/' } }))
+jest.mock('../lib/utils/file', () => ({}))
+jest.mock('../lib/constants/directories', () => ({
+    AppDirectory: { SessionPath: 'file:///session/' },
+}))
 jest.mock('expo-file-system', () => ({ Directory: jest.fn() }))
 
 test('engine upgrade preserves load settings and replaces the old model snapshot with its ID', () => {

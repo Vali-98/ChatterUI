@@ -16,6 +16,7 @@ import BottomSheet, { BottomSheetHeader, useBottomSheetRef } from '@components/v
 import { EdgeFadeFlatList } from '@components/views/EdgeFade'
 import HeaderTitle from '@components/views/HeaderTitle'
 import ThemedSpinner from '@components/views/ThemedSpinner'
+import { AppDirectory } from '@lib/constants/directories'
 import { useModelBrowserStore } from '@lib/downloads/browserStore'
 import {
     fetchRepositories,
@@ -33,7 +34,7 @@ import { useDownloadStore } from '@lib/downloads/store'
 import { Logger } from '@lib/state/logger'
 import { GGMLNameMap, GGMLType, fileSidecar } from '@lib/state/models/ggml'
 import { Theme } from '@lib/theme/themeManager'
-import { AppDirectory, fileExists, readableFileSize } from '@lib/utils/file'
+import { FileOperations, readableFileSize } from '@lib/utils/file'
 
 const quantNames = Object.entries(GGMLNameMap)
     .filter(([type]) => ![GGMLType.UNKNOWN, GGMLType.LLAMA_FTYPE_GUESSED].includes(Number(type)))
@@ -164,7 +165,7 @@ const ModelBrowserScreen = () => {
                 let filename = selectedFile.name.split('/').pop()!
                 const destination = AppDirectory.ModelPath + encodeURIComponent(filename)
                 if (
-                    fileExists(destination) ||
+                    FileOperations.fileExists(destination) ||
                     downloads.some((item) => item.destination === destination)
                 )
                     filename = `${filename.slice(0, -5)}-${randomUUID()}.gguf`

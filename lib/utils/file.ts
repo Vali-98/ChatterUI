@@ -4,9 +4,7 @@ import { Directory, File, FileMode, Paths } from 'expo-file-system'
 
 import { Logger } from '../state/logger'
 
-export { AppDirectory } from '../constants/directories'
-
-export namespace FileUtils {
+export namespace FileOperations {
     export const getDocumentDir = (dir: string) => {
         return `${Paths.document.uri}${dir}`
     }
@@ -70,17 +68,81 @@ export namespace FileUtils {
         }
         return { success: true, data: data }
     }
-}
 
-export const saveStringToDownload = async (
-    data: string,
-    filename: string,
-    encoding: 'base64' | `utf8`
-) => {
-    await new File(Paths.cache, filename).write(data, { encoding })
-    await localDownload((Paths.cache.uri + filename).replace('file://', '')).catch((e) =>
-        Logger.error('Failed to download: ' + e)
-    )
+    export const listFiles = (path: string) => {
+        return new Directory(path)
+            .listAsRecords()
+            .filter((item) => !item.isDirectory)
+            .map((item) => {
+                const uri = item.uri.endsWith('/') ? item.uri.slice(0, -1) : item.uri
+                return uri.slice(uri.lastIndexOf('/') + 1)
+            })
+            .filter((item): item is string => !!item)
+    }
+
+    export const fileExists = (path: string) => {
+        return new File(path).exists
+    }
+
+    export const directoryExists = (path: string) => {
+        return new Directory(path).exists
+    }
+
+    export const copyFile = async ({ from, to }: { from: string; to: string }) => {
+        try {
+            await new File(from).copy(new File(to))
+            return true
+        } catch (e) {
+            Logger.error('Failed to copy: ' + e)
+            return false
+        }
+    }
+
+    export const deleteFile = (path: string) => {
+        try {
+            const file = new File(path)
+            if (file.exists) file.delete()
+            return true
+        } catch (e) {
+            Logger.error('Failed to delete: ' + e)
+            return false
+        }
+    }
+
+    export const readBase64Async = async (path: string) => {
+        return await new File(path).base64()
+    }
+
+    export const readStringAsync = async (path: string) => {
+        return await new File(path).text()
+    }
+
+    export const writeBase64File = async (path: string, content: string) => {
+        return await new File(path).write(content, { encoding: 'base64' })
+    }
+
+    export const fileInfo = (path: string) => {
+        return new File(path).info()
+    }
+
+    export const makeDirectory = async (path: string) => {
+        new Directory(path).create({ idempotent: true })
+    }
+
+    export const readFileMagic = (path: string) => {
+        const handle = new File(path).open(FileMode.ReadOnly)
+        try {
+            const bytes = handle.readBytesSync(4)
+            const magic = String.fromCharCode(...bytes)
+            const hex = Array.from(
+                bytes,
+                (byte) => `0x${byte.toString(16).padStart(2, '0').toUpperCase()}`
+            ).join(' ')
+            return { hex, magic }
+        } finally {
+            handle.close()
+        }
+    }
 }
 
 type PickerResult = { success: false } | { success: true; data: string }
@@ -103,85 +165,4 @@ export const readableFileSize = (size: number) => {
         const sizeInGB = size / gb
         return `${sizeInGB.toFixed(2)} GB`
     }
-}
-
-export const listFiles = (path: string) => {
-    return new Directory(path)
-        .listAsRecords()
-        .filter((item) => !item.isDirectory)
-        .map((item) => {
-            const uri = item.uri.endsWith('/') ? item.uri.slice(0, -1) : item.uri
-            return uri.slice(uri.lastIndexOf('/') + 1)
-        })
-        .filter((item): item is string => !!item)
-}
-
-export const fileExists = (path: string) => {
-    return new File(path).exists
-}
-
-export const directoryExists = (path: string) => {
-    return new Directory(path).exists
-}
-
-export const copyFile = async ({ from, to }: { from: string; to: string }) => {
-    try {
-        await new File(from).copy(new File(to))
-        return true
-    } catch (e) {
-        Logger.error('Failed to copy: ' + e)
-        return false
-    }
-}
-
-export const deleteFile = (path: string) => {
-    try {
-        const file = new File(path)
-        if (file.exists) file.delete()
-        return true
-    } catch (e) {
-        Logger.error('Failed to delete: ' + e)
-        return false
-    }
-}
-
-export const readBase64Async = async (path: string) => {
-    return await new File(path).base64()
-}
-
-export const readStringAsync = async (path: string) => {
-    return await new File(path).text()
-}
-
-export const writeBase64File = async (path: string, content: string) => {
-    return await new File(path).write(content, { encoding: 'base64' })
-}
-
-export const fileInfo = (path: string) => {
-    return new File(path).info()
-}
-
-export const makeDirectory = async (path: string) => {
-    new Directory(path).create({ idempotent: true })
-}
-
-export const readFileMagic = (path: string) => {
-    const handle = new File(path).open(FileMode.ReadOnly)
-    try {
-        const bytes = handle.readBytesSync(4)
-        const magic = String.fromCharCode(...bytes)
-        const hex = Array.from(
-            bytes,
-            (byte) => `0x${byte.toString(16).padStart(2, '0').toUpperCase()}`
-        ).join(' ')
-        return { hex, magic }
-    } finally {
-        handle.close()
-    }
-}
-
-export const printFileMagic = (path: string) => {
-    const { hex, magic } = readFileMagic(path)
-    Logger.info(hex)
-    Logger.info(magic)
 }

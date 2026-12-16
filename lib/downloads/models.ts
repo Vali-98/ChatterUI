@@ -1,9 +1,9 @@
 import { getTotalMemory } from '@vali98/react-native-cpu-info'
 
 import { runBackgroundTask } from '@lib/background/service'
+import { AppDirectory } from '@lib/constants/directories'
 import { Logger } from '@lib/state/logger'
 import { Model } from '@lib/state/models'
-import { AppDirectory } from '@lib/utils/file'
 
 import { startDownload } from './manager'
 import catalog from './models.json'

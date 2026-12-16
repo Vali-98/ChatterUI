@@ -13,7 +13,7 @@ import {
 import { Storage } from '@lib/constants/storageKeys'
 import { Logger } from '@lib/state/logger'
 import { createMMKVStorage } from '@lib/storage/mmkv'
-import { readStringAsync } from '@lib/utils/file'
+import { FileOperations } from '@lib/utils/file'
 
 import { CharacterLinks } from './characters/links'
 
@@ -173,7 +173,7 @@ export async function importConfigFile(): Promise<Omit<SamplerConfig, 'id'> | un
             assets: [asset],
         } = result
         const name = asset.name.replace(`.json`, '').replace('.settings', '').replace(' ', '_')
-        const data = await readStringAsync(asset.uri)
+        const data = await FileOperations.readStringAsync(asset.uri)
 
         return { data: JSON.parse(data), name: name }
     } catch (e) {

@@ -25,7 +25,7 @@ import { useChatState } from '../lib/state/chat/state'
 import type { Chat } from '../lib/state/chat/types'
 import { Logger } from '../lib/state/logger'
 import { mmkv } from '../lib/storage/mmkv'
-import { copyFile, deleteFile, fileInfo, saveStringToDownload } from '../lib/utils/file'
+import { FileOperations } from '../lib/utils/file'
 
 jest.mock('../lib/queries/databaseQuery', () => ({ publishDatabaseChanges: jest.fn() }))
 jest.mock('react-native-background-actions', () => ({
@@ -63,11 +63,15 @@ jest.mock('../lib/state/macros', () => ({
 jest.mock('../lib/utils/textFormat', () => ({ convertToFormatInstruct: (text: string) => text }))
 jest.mock('../lib/storage/mmkv', () => ({ mmkv: { getBoolean: jest.fn() } }))
 jest.mock('../lib/utils/file', () => ({
+    FileOperations: {
+        copyFile: jest.fn(),
+        deleteFile: jest.fn(),
+        fileInfo: jest.fn(),
+        saveStringToDownload: jest.fn(),
+    },
+}))
+jest.mock('../lib/constants/directories', () => ({
     AppDirectory: { Attachments: '/attachments/' },
-    copyFile: jest.fn(),
-    deleteFile: jest.fn(),
-    fileInfo: jest.fn(),
-    saveStringToDownload: jest.fn(),
 }))
 jest.mock('../lib/state/chat/notifications', () => ({ notifyGenerationComplete: jest.fn() }))
 jest.mock('../lib/state/chat/db', () => ({
@@ -153,9 +157,11 @@ beforeEach(() => {
     })
     let nextFileId = 0
     jest.mocked(randomUUID).mockImplementation(() => `attachment-${++nextFileId}`)
-    jest.mocked(copyFile).mockResolvedValue(true)
-    jest.mocked(deleteFile).mockReturnValue(true)
-    jest.mocked(fileInfo).mockReturnValue({ exists: true, size: 12 } as ReturnType<typeof fileInfo>)
+    jest.mocked(FileOperations.copyFile).mockResolvedValue(true)
+    jest.mocked(FileOperations.deleteFile).mockReturnValue(true)
+    jest.mocked(FileOperations.fileInfo).mockReturnValue({ exists: true, size: 12 } as ReturnType<
+        typeof FileOperations.fileInfo
+    >)
     jest.mocked(mmkv.getBoolean).mockReturnValue(true)
     tokenizer.mockResolvedValue(7)
     jest.mocked(Tokenizer.getTokenizer).mockReturnValue(tokenizer)
@@ -178,7 +184,7 @@ test('duplicating preserves variants and metadata without mutating the source, a
     const before = JSON.stringify(source)
     expect(await duplicateChat(source.id)).toBe(99)
     expect(db.query.chatCopy).toHaveBeenCalledWith(10, {})
-    expect(copyFile).toHaveBeenCalledWith({
+    expect(FileOperations.copyFile).toHaveBeenCalledWith({
         from: '/original/image.png',
         to: '/attachments/attachment-1.png',
     })
@@ -208,12 +214,12 @@ test('copy failures clean up staged files and never touch source attachments', a
         id: 41,
         uri: '/original/second.png',
     })
-    jest.mocked(copyFile).mockResolvedValueOnce(true).mockResolvedValueOnce(false)
+    jest.mocked(FileOperations.copyFile).mockResolvedValueOnce(true).mockResolvedValueOnce(false)
     await expect(duplicateChat(10)).rejects.toThrow('Failed to copy')
     expect(db.create.chat).not.toHaveBeenCalled()
-    expect(deleteFile).toHaveBeenCalledWith('/attachments/attachment-1.png')
-    expect(deleteFile).toHaveBeenCalledWith('/attachments/attachment-2.png')
-    expect(deleteFile).not.toHaveBeenCalledWith('/original/image.png')
+    expect(FileOperations.deleteFile).toHaveBeenCalledWith('/attachments/attachment-1.png')
+    expect(FileOperations.deleteFile).toHaveBeenCalledWith('/attachments/attachment-2.png')
+    expect(FileOperations.deleteFile).not.toHaveBeenCalledWith('/original/image.png')
 })
 
 test('database insertion failures clean up successfully copied assets', async () => {
@@ -221,13 +227,13 @@ test('database insertion failures clean up successfully copied assets', async ()
         throw new Error('insert failed')
     })
     await expect(duplicateChat(10)).rejects.toThrow('insert failed')
-    expect(deleteFile).toHaveBeenCalledWith('/attachments/attachment-1.png')
-    expect(deleteFile).not.toHaveBeenCalledWith('/original/image.png')
+    expect(FileOperations.deleteFile).toHaveBeenCalledWith('/attachments/attachment-1.png')
+    expect(FileOperations.deleteFile).not.toHaveBeenCalledWith('/original/image.png')
 })
 
 test('message insertion waits for attachment copies and saves the real file size', async () => {
     let finishCopy!: (success: boolean) => void
-    jest.mocked(copyFile).mockReturnValueOnce(
+    jest.mocked(FileOperations.copyFile).mockReturnValueOnce(
         new Promise((resolve) => {
             finishCopy = resolve
         })
@@ -264,7 +270,7 @@ test('failed message writes clean up prepared files', async () => {
             attachmentUris: ['/camera/photo.png'],
         })
     ).rejects.toThrow('write failed')
-    expect(deleteFile).toHaveBeenCalledWith('/attachments/attachment-1.png')
+    expect(FileOperations.deleteFile).toHaveBeenCalledWith('/attachments/attachment-1.png')
 })
 
 test('deletion commits before removing files and leaves files intact if the database fails', () => {
@@ -272,13 +278,13 @@ test('deletion commits before removing files and leaves files intact if the data
         throw new Error('delete failed')
     })
     expect(() => deleteChat(10)).toThrow('delete failed')
-    expect(deleteFile).not.toHaveBeenCalled()
+    expect(FileOperations.deleteFile).not.toHaveBeenCalled()
     useChatState.getState().setChat(10)
     deleteChat(10)
-    expect(deleteFile).toHaveBeenCalledWith('/original/image.png')
+    expect(FileOperations.deleteFile).toHaveBeenCalledWith('/original/image.png')
     expect(useChatState.getState().id).toBeUndefined()
     expect(jest.mocked(db.delete.chat).mock.invocationCallOrder[1]).toBeLessThan(
-        jest.mocked(deleteFile).mock.invocationCallOrder[0]
+        jest.mocked(FileOperations.deleteFile).mock.invocationCallOrder[0]
     )
 })
 
@@ -287,9 +293,9 @@ test('message deletion also keeps files when its database delete fails', () => {
         throw new Error('delete failed')
     })
     expect(() => deleteMessage(20)).toThrow('delete failed')
-    expect(deleteFile).not.toHaveBeenCalled()
+    expect(FileOperations.deleteFile).not.toHaveBeenCalled()
     deleteMessage(20)
-    expect(deleteFile).toHaveBeenCalledWith('/original/image.png')
+    expect(FileOperations.deleteFile).toHaveBeenCalledWith('/original/image.png')
 })
 
 test('loading a missing chat preserves the current selection', async () => {
@@ -394,7 +400,7 @@ test('swipe edits include image token costs and use null for a failed token calc
 
 test('export includes every variant so importing can preserve the selected swipe', async () => {
     expect(await exportChat(10)).toBe('Chatlogs--10.json')
-    const [serialized] = jest.mocked(saveStringToDownload).mock.calls[0]
+    const [serialized] = jest.mocked(FileOperations.saveStringToDownload).mock.calls[0]
     const exported = JSON.parse(serialized)
     expect(exported.messages[0].swipes.map((swipe: { active: boolean }) => swipe.active)).toEqual([
         false,
@@ -405,7 +411,7 @@ test('export includes every variant so importing can preserve the selected swipe
 
 test('turn preparation cancels after attachment copying and cleans staged files without inserting messages', async () => {
     const controller = new AbortController()
-    jest.mocked(copyFile).mockImplementationOnce(async () => {
+    jest.mocked(FileOperations.copyFile).mockImplementationOnce(async () => {
         controller.abort()
         return true
     })
@@ -422,7 +428,7 @@ test('turn preparation cancels after attachment copying and cleans staged files 
         )
     ).rejects.toThrow('cancelled')
     expect(db.create.turn).not.toHaveBeenCalled()
-    expect(deleteFile).toHaveBeenCalledWith('/attachments/attachment-1.png')
+    expect(FileOperations.deleteFile).toHaveBeenCalledWith('/attachments/attachment-1.png')
 })
 
 test('turn transaction failure removes copied attachments', async () => {
@@ -441,7 +447,7 @@ test('turn transaction failure removes copied attachments', async () => {
             { signal: new AbortController().signal, macros: { char: 'Character', user: 'User' } }
         )
     ).rejects.toThrow('rollback')
-    expect(deleteFile).toHaveBeenCalledWith('/attachments/attachment-1.png')
+    expect(FileOperations.deleteFile).toHaveBeenCalledWith('/attachments/attachment-1.png')
 })
 
 test('fork/export source reasoning remains attached to copied swipe inputs', async () => {
@@ -487,13 +493,13 @@ describe('attachment edits', () => {
             typeof db.query.swipeContext
         >)
         jest.mocked(db.update.message).mockImplementation(() => {
-            expect(copyFile).toHaveBeenCalled()
-            expect(deleteFile).not.toHaveBeenCalled()
+            expect(FileOperations.copyFile).toHaveBeenCalled()
+            expect(FileOperations.deleteFile).not.toHaveBeenCalled()
             return [{ uri: '/attachments/old.png' }] as ReturnType<typeof db.update.message>
         })
         await editMessage(20, edit)
-        expect(deleteFile).toHaveBeenCalledWith('/attachments/old.png')
-        expect(deleteFile).not.toHaveBeenCalledWith('/attachments/attachment-1.png')
+        expect(FileOperations.deleteFile).toHaveBeenCalledWith('/attachments/old.png')
+        expect(FileOperations.deleteFile).not.toHaveBeenCalledWith('/attachments/attachment-1.png')
     })
     test('failed commits remove new copies and preserve old attachment files', async () => {
         jest.mocked(db.query.swipeContext).mockReturnValue({ chat_id: 10 } as ReturnType<
@@ -503,16 +509,16 @@ describe('attachment edits', () => {
             throw new Error('write failed')
         })
         await expect(editMessage(20, edit)).rejects.toThrow('write failed')
-        expect(deleteFile).toHaveBeenCalledWith('/attachments/attachment-1.png')
-        expect(deleteFile).not.toHaveBeenCalledWith('/attachments/old.png')
+        expect(FileOperations.deleteFile).toHaveBeenCalledWith('/attachments/attachment-1.png')
+        expect(FileOperations.deleteFile).not.toHaveBeenCalledWith('/attachments/old.png')
     })
     test('an incomplete copy does not commit or delete existing files', async () => {
         jest.mocked(db.query.swipeContext).mockReturnValue({ chat_id: 10 } as ReturnType<
             typeof db.query.swipeContext
         >)
-        jest.mocked(copyFile).mockResolvedValueOnce(false)
+        jest.mocked(FileOperations.copyFile).mockResolvedValueOnce(false)
         await expect(editMessage(20, edit)).rejects.toThrow('Failed to copy')
         expect(db.update.message).not.toHaveBeenCalled()
-        expect(deleteFile).not.toHaveBeenCalledWith('/attachments/old.png')
+        expect(FileOperations.deleteFile).not.toHaveBeenCalledWith('/attachments/old.png')
     })
 })

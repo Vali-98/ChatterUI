@@ -4,9 +4,10 @@ import { t } from 'i18next'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
+import { AppDirectory } from '@lib/constants/directories'
 import { Storage } from '@lib/constants/storageKeys'
 import { createMMKVStorage } from '@lib/storage/mmkv'
-import { AppDirectory, copyFile, deleteFile } from '@lib/utils/file'
+import { FileOperations } from '@lib/utils/file'
 
 import { Logger } from './logger'
 
@@ -31,14 +32,15 @@ export const useBackgroundStore = create<BackgroundImageStateProps>()(
                     const uri = result.assets[0].uri
                     const name = `background-${randomUUID()}-${result.assets[0].name}`
                     const path = AppDirectory.Assets + name
-                    if (!(await copyFile({ from: uri, to: path }))) {
-                        deleteFile(path)
+                    if (!(await FileOperations.copyFile({ from: uri, to: path }))) {
+                        FileOperations.deleteFile(path)
                         Logger.errorToast(t('common.errors.failedToCopy'))
                         return
                     }
                     const previousImage = get().image
                     set({ image: name })
-                    if (previousImage) deleteFile(AppDirectory.Assets + previousImage)
+                    if (previousImage)
+                        FileOperations.deleteFile(AppDirectory.Assets + previousImage)
                     Logger.infoToast(t('common.messages.successfullyImported'))
                 } catch (e) {
                     Logger.error('Something went wrong with importing: ' + e)
@@ -46,7 +48,7 @@ export const useBackgroundStore = create<BackgroundImageStateProps>()(
             },
             removeImage: () => {
                 const imageName = get().image
-                if (imageName) deleteFile(AppDirectory.Assets + imageName)
+                if (imageName) FileOperations.deleteFile(AppDirectory.Assets + imageName)
                 set({ image: undefined })
                 Logger.warnToast(t('settings.style.messages.backgroundDeleted'))
             },

@@ -18,7 +18,7 @@ import { useCharacterImportState } from '../lib/state/characters/importState'
 import { buildBlankCharacterCard } from '../lib/state/characters/schema'
 import type { CharacterCard } from '../lib/state/characters/types'
 import { Logger } from '../lib/state/logger'
-import { readBase64Async, readStringAsync } from '../lib/utils/file'
+import { FileOperations } from '../lib/utils/file'
 
 jest.mock('@vali98/react-native-cpu-info', () => ({ getThreads: jest.fn(() => 8) }))
 
@@ -34,9 +34,11 @@ jest.mock('../lib/state/logger', () => ({
     Logger: { info: jest.fn(), warn: jest.fn(), error: jest.fn(), errorToast: jest.fn() },
 }))
 jest.mock('../lib/utils/file', () => ({
-    fileExists: jest.fn(() => true),
-    readBase64Async: jest.fn(),
-    readStringAsync: jest.fn(),
+    FileOperations: {
+        fileExists: jest.fn(() => true),
+        readBase64Async: jest.fn(),
+        readStringAsync: jest.fn(),
+    },
 }))
 jest.mock('../lib/state/characters/images', () => {
     let nextImageId = 100
@@ -125,7 +127,7 @@ test.each([
     } as never)
     let active = 0
     let peak = 0
-    jest.mocked(readStringAsync).mockImplementation(async () => {
+    jest.mocked(FileOperations.readStringAsync).mockImplementation(async () => {
         active++
         peak = Math.max(peak, active)
         await new Promise((resolve) => setTimeout(resolve, 0))
@@ -136,7 +138,7 @@ test.each([
     await importCards()
 
     expect(peak).toBe(limit)
-    expect(readStringAsync).toHaveBeenCalledTimes(10)
+    expect(FileOperations.readStringAsync).toHaveBeenCalledTimes(10)
     expect(useCharacterImportState.getState()).toMatchObject({
         isImporting: false,
         total: 10,
@@ -197,12 +199,12 @@ test('the default card imports the bundled asset directly and returns its new ID
     jest.mocked(Asset.loadAsync).mockResolvedValueOnce([
         { localUri: 'file:///bundle/aibot.raw' },
     ] as never)
-    jest.mocked(readBase64Async).mockResolvedValueOnce('png-data')
+    jest.mocked(FileOperations.readBase64Async).mockResolvedValueOnce('png-data')
     jest.mocked(extractPngTextChunk).mockReturnValueOnce([
         { keyword: 'Description', data: JSON.stringify(buildBlankCharacterCard('AI Bot')) },
     ])
     expect(await createDefaultCard()).toEqual({ success: true, data: 2 })
-    expect(readBase64Async).toHaveBeenCalledWith('file:///bundle/aibot.raw')
+    expect(FileOperations.readBase64Async).toHaveBeenCalledWith('file:///bundle/aibot.raw')
     expect(copyImageFile).toHaveBeenCalledWith(expect.any(Number), 'file:///bundle/aibot.raw')
     expect(cards.get(2)?.name).toBe('AI Bot')
 })
@@ -217,7 +219,7 @@ test('a failed card import reports no created ID so startup can retry', async ()
     jest.mocked(Asset.loadAsync).mockResolvedValueOnce([
         { localUri: 'file:///bundle/aibot.raw' },
     ] as never)
-    jest.mocked(readBase64Async).mockResolvedValueOnce('png-data')
+    jest.mocked(FileOperations.readBase64Async).mockResolvedValueOnce('png-data')
     jest.mocked(extractPngTextChunk).mockReturnValueOnce([])
     expect(await createDefaultCard()).toEqual({ success: false, error: expect.any(Error) })
     expect(db.create.card).not.toHaveBeenCalled()
@@ -231,7 +233,7 @@ test('bulk imports count successful and failed files and release their blocker',
             { name: 'bad.json', uri: '/bad.json', mimeType: 'application/json' },
         ],
     } as never)
-    jest.mocked(readStringAsync).mockImplementation(async (uri) =>
+    jest.mocked(FileOperations.readStringAsync).mockImplementation(async (uri) =>
         uri === '/good.json' ? JSON.stringify(buildBlankCharacterCard('Imported')) : 'invalid JSON'
     )
     await importCards()
@@ -278,7 +280,7 @@ test('image imports that report no created card count as failures', async () => 
         canceled: false,
         assets: [{ name: 'missing.png', uri: '/missing.png', mimeType: 'image/png' }],
     } as never)
-    jest.mocked(readBase64Async).mockResolvedValueOnce('png-without-card')
+    jest.mocked(FileOperations.readBase64Async).mockResolvedValueOnce('png-without-card')
     jest.mocked(extractPngTextChunk).mockReturnValueOnce([])
     await importCards()
     expect(useCharacterImportState.getState()).toMatchObject({
@@ -297,7 +299,7 @@ test.each([
 ])(
     'a %s image import returns the created ID without presenting feedback',
     async (_version, card) => {
-        jest.mocked(readBase64Async).mockResolvedValueOnce('png-data')
+        jest.mocked(FileOperations.readBase64Async).mockResolvedValueOnce('png-data')
         jest.mocked(extractPngTextChunk).mockReturnValueOnce([
             { keyword: 'chara', data: JSON.stringify(card) },
         ])
@@ -309,7 +311,7 @@ test.each([
 
 test('an image-copy failure returns its error after rolling back the imported card', async () => {
     const error = new Error('copy failed')
-    jest.mocked(readBase64Async).mockResolvedValueOnce('png-data')
+    jest.mocked(FileOperations.readBase64Async).mockResolvedValueOnce('png-data')
     jest.mocked(extractPngTextChunk).mockReturnValueOnce([
         { keyword: 'chara', data: JSON.stringify(buildBlankCharacterCard('Imported')) },
     ])

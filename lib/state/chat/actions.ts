@@ -7,7 +7,7 @@ import { Characters } from '@lib/state/characters'
 import { Logger } from '@lib/state/logger'
 import { getActiveMacros, replaceMacros } from '@lib/state/macros'
 import { mmkv } from '@lib/storage/mmkv'
-import { saveStringToDownload } from '@lib/utils/file'
+import { FileOperations } from '@lib/utils/file'
 import type { MacroValues } from '@lib/utils/macros'
 import { convertToFormatInstruct } from '@lib/utils/textFormat'
 
@@ -337,6 +337,6 @@ export const exportChat = async (chatId: number) => {
     if (!chat) return undefined
     const card = await Characters.db.query.cardRow(chat.character_id)
     const name = `Chatlogs-${card?.name ?? ''}-${chatId}.json`.replaceAll(' ', '_')
-    await saveStringToDownload(JSON.stringify(chat), name, 'utf8')
+    await FileOperations.saveStringToDownload(JSON.stringify(chat), name, 'utf8')
     return name
 }

@@ -3,19 +3,11 @@ import { getDocumentAsync } from 'expo-document-picker'
 import { t } from 'i18next'
 import { Platform } from 'react-native'
 
+import { AppDirectory } from '@lib/constants/directories'
 import { assertModelEditable } from '@lib/engine/local/state'
 import { CharacterLinks } from '@lib/state/characters/links'
 import { Logger } from '@lib/state/logger'
-import {
-    AppDirectory,
-    copyFile,
-    deleteFile,
-    fileExists,
-    fileInfo,
-    listFiles,
-    readableFileSize,
-    readFileMagic,
-} from '@lib/utils/file'
+import { FileOperations, readableFileSize } from '@lib/utils/file'
 
 import { db } from './db'
 import { GGMLNameMap, GGMLType } from './ggml'
@@ -34,7 +26,7 @@ export const deleteModelById = async (id: number) => {
 }
 
 const getModelList = async () => {
-    return listFiles(AppDirectory.ModelPath)
+    return FileOperations.listFiles(AppDirectory.ModelPath)
 }
 
 export const importModel = async () => {
@@ -59,7 +51,7 @@ export const importModel = async () => {
                     success = false
                 })
         } else {
-            success = await copyFile({
+            success = await FileOperations.copyFile({
                 from: file.uri,
                 to: newdir,
             })
@@ -100,7 +92,7 @@ export const verifyModelList = async () => {
     if (Platform.OS === 'android')
         // cull not required on iOS
         modelList.forEach(async (item) => {
-            if (item.name === '' || !fileExists(item.file_path)) {
+            if (item.name === '' || !FileOperations.fileExists(item.file_path)) {
                 Logger.warnToast(t('model.toast.modelMissingEntryDeleted', { name: item.name }))
                 await db.delete.model(item.id)
             }
@@ -150,13 +142,13 @@ const setModelDataInternal = async (
         // refer to https://github.com/ggml-org/ggml/blob/master/docs/gguf.md#standardized-key-value-pairs
         const loadable_path = file_path
 
-        const magicInfo = readFileMagic(loadable_path)
+        const magicInfo = FileOperations.readFileMagic(loadable_path)
 
         Logger.info(t('model.magic', magicInfo))
 
         const modelInfo = await readModelMetadata(loadable_path)
         let fileSize = 0
-        const fileResult = fileInfo(file_path)
+        const fileResult = FileOperations.fileInfo(file_path)
         if (fileResult.exists) {
             fileSize = fileResult.size ?? 0
         }
@@ -177,7 +169,7 @@ const setModelDataInternal = async (
         return true
     } catch (e) {
         Logger.errorToast(t('common.errors.failedToCreateData'), e)
-        if (deleteOnFailure) deleteFile(file_path)
+        if (deleteOnFailure) FileOperations.deleteFile(file_path)
         return false
     }
 }
@@ -194,7 +186,7 @@ const modelExists = async (modelName: string) => {
 
 const deleteModelFile = async (name: string) => {
     if (!(await modelExists(name))) return
-    return deleteFile(`${AppDirectory.ModelPath}${name}`)
+    return FileOperations.deleteFile(`${AppDirectory.ModelPath}${name}`)
 }
 
 export async function refreshModelCapabilities(id: number) {

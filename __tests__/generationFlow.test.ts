@@ -182,7 +182,7 @@ jest.mock('../lib/state/macros', () => ({
     getActiveMacros: () => ({}),
     replaceMacros: (text: string) => text,
 }))
-jest.mock('../lib/utils/file', () => ({ readBase64Async: jest.fn() }))
+jest.mock('../lib/utils/file', () => ({ FileOperations: { readBase64Async: jest.fn() } }))
 jest.mock('../lib/storage/mmkv', () => ({ mmkv: { getBoolean: jest.fn(() => false) } }))
 jest.mock('../lib/tts/player', () => ({
     appendTTSText: jest.fn(),

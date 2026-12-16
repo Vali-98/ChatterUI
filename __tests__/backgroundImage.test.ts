@@ -1,7 +1,7 @@
 import { getDocumentAsync } from 'expo-document-picker'
 
 import { useBackgroundStore } from '../lib/state/backgroundImage'
-import { copyFile, deleteFile } from '../lib/utils/file'
+import { FileOperations } from '../lib/utils/file'
 
 jest.mock('expo-crypto', () => ({ randomUUID: jest.fn(() => 'unique') }))
 jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn() }))
@@ -13,10 +13,9 @@ jest.mock('../lib/storage/mmkv', () => ({
     createMMKVStorage: () => ({ getItem: () => null, setItem: jest.fn(), removeItem: jest.fn() }),
 }))
 jest.mock('../lib/utils/file', () => ({
-    AppDirectory: { Assets: '/assets/' },
-    copyFile: jest.fn(),
-    deleteFile: jest.fn(),
+    FileOperations: { copyFile: jest.fn(), deleteFile: jest.fn() },
 }))
+jest.mock('../lib/constants/directories', () => ({ AppDirectory: { Assets: '/assets/' } }))
 
 beforeEach(() => {
     jest.clearAllMocks()
@@ -31,7 +30,7 @@ beforeEach(() => {
 
 test('the previous background stays available until its replacement has been copied', async () => {
     let finish!: (copied: boolean) => void
-    jest.mocked(copyFile).mockReturnValueOnce(
+    jest.mocked(FileOperations.copyFile).mockReturnValueOnce(
         new Promise<boolean>((resolve) => {
             finish = resolve
         })
@@ -39,21 +38,24 @@ test('the previous background stays available until its replacement has been cop
     const pending = useBackgroundStore.getState().importImage()
     await Promise.resolve()
     expect(useBackgroundStore.getState().image).toBe('previous.png')
-    expect(deleteFile).not.toHaveBeenCalled()
+    expect(FileOperations.deleteFile).not.toHaveBeenCalled()
     finish(true)
     await pending
     const image = useBackgroundStore.getState().image
     expect(image).not.toBe('previous.png')
-    expect(copyFile).toHaveBeenCalledWith({ from: '/picker/photo.png', to: `/assets/${image}` })
-    expect(deleteFile).toHaveBeenCalledWith('/assets/previous.png')
-    expect(deleteFile).not.toHaveBeenCalledWith(`/assets/${image}`)
+    expect(FileOperations.copyFile).toHaveBeenCalledWith({
+        from: '/picker/photo.png',
+        to: `/assets/${image}`,
+    })
+    expect(FileOperations.deleteFile).toHaveBeenCalledWith('/assets/previous.png')
+    expect(FileOperations.deleteFile).not.toHaveBeenCalledWith(`/assets/${image}`)
 })
 
 test('copy failure retains the previous background and only cleans the attempted destination', async () => {
-    jest.mocked(copyFile).mockResolvedValueOnce(false)
+    jest.mocked(FileOperations.copyFile).mockResolvedValueOnce(false)
     await useBackgroundStore.getState().importImage()
     expect(useBackgroundStore.getState().image).toBe('previous.png')
-    const destination = jest.mocked(copyFile).mock.calls[0][0].to
-    expect(deleteFile).toHaveBeenCalledWith(destination)
-    expect(deleteFile).not.toHaveBeenCalledWith('/assets/previous.png')
+    const destination = jest.mocked(FileOperations.copyFile).mock.calls[0][0].to
+    expect(FileOperations.deleteFile).toHaveBeenCalledWith(destination)
+    expect(FileOperations.deleteFile).not.toHaveBeenCalledWith('/assets/previous.png')
 })

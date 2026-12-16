@@ -7,7 +7,7 @@ import { APIConfiguration } from '@lib/engine/api/builder.types'
 import { useConnectionStore } from '@lib/engine/api/connectionStore'
 import { Logger } from '@lib/state/logger'
 import { Theme } from '@lib/theme/themeManager'
-import { saveStringToDownload } from '@lib/utils/file'
+import { FileOperations } from '@lib/utils/file'
 
 type TemplateItemProps = {
     item: APIConfiguration
@@ -37,9 +37,11 @@ const TemplateItem: React.FC<TemplateItemProps> = ({ item }) => {
     }
 
     const handleExport = () => {
-        saveStringToDownload(JSON.stringify(item), `${item.name}.json`, 'utf8').then(() => {
-            Logger.infoToast(t('connections.templates.exported', { name: item.name }))
-        })
+        FileOperations.saveStringToDownload(JSON.stringify(item), `${item.name}.json`, 'utf8').then(
+            () => {
+                Logger.infoToast(t('connections.templates.exported', { name: item.name }))
+            }
+        )
     }
 
     return (
