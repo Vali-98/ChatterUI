@@ -7,7 +7,6 @@ import TText from '@components/text/TText'
 import { useLiveQueryAsync } from '@lib/hooks/liveQuery'
 import { useOnboardingStore } from '@lib/onboarding/store'
 import { Model } from '@lib/state/models'
-import { fileSidecar } from '@lib/state/models/ggml'
 import { FileOperations } from '@lib/utils/file'
 
 import ModelSetup from './ModelSetup'
@@ -28,7 +27,7 @@ const Local = () => {
             models.filter(
                 (item) =>
                     !Model.isInitialEntry(item) &&
-                    fileSidecar(item.file) !== 'mtp' &&
+                    !Model.isMTPHead(item) &&
                     FileOperations.fileExists(item.file_path)
             ),
         [models]

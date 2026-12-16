@@ -14,7 +14,7 @@ import { useLocalPreferences } from '@lib/engine/local/preferences'
 import { localRuntime, useLocalRuntime } from '@lib/engine/local/runtime'
 import { Logger } from '@lib/state/logger'
 import { Model, LocalModel } from '@lib/state/models'
-import { fileSidecar, GGMLNameMap } from '@lib/state/models/ggml'
+import { GGMLNameMap } from '@lib/state/models/ggml'
 import { Theme } from '@lib/theme/themeManager'
 import { readableFileSize } from '@lib/utils/file'
 
@@ -78,8 +78,8 @@ const ModelItem: React.FC<ModelItemProps> = ({
         if (item.mmprojLink) await Model.db.delete.projectorLink(item.id)
     }
 
-    const isMMPROJ = item.model_type === 'projector' || Model.isMMPROJ(item.architecture)
-    const isMTPHead = item.model_type === 'mtp_head' || fileSidecar(item.file) === 'mtp'
+    const isMMPROJ = Model.isProjector(item)
+    const isMTPHead = Model.isMTPHead(item)
     const isLoaded = isMMPROJ ? mmprojId === item.id : modelId === item.id || draftId === item.id
 
     const handleLoadModel = async () => {

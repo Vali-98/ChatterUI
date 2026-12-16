@@ -16,7 +16,6 @@ import { ExpandHeightIn, ShrinkHeightOut } from '@lib/animations/transitions'
 import { useLocalModelResourceState } from '@lib/engine/local/operations'
 import { useLiveQueryAsync } from '@lib/hooks/liveQuery'
 import { Model } from '@lib/state/models'
-import { fileSidecar } from '@lib/state/models/ggml'
 import { useModelSortStore } from '@lib/state/modelSortStore'
 import { Theme } from '@lib/theme/themeManager'
 
@@ -45,15 +44,8 @@ const ModelManagerScreen = () => {
             { table: 'model_draft_links' },
         ],
     })
-    const modelList = allModels.filter(
-        (item) => item.model_type !== 'mtp_head' && fileSidecar(item.file) !== 'mtp'
-    )
-    const sidecars = [
-        ...mmprojList,
-        ...allModels.filter(
-            (item) => item.model_type === 'mtp_head' || fileSidecar(item.file) === 'mtp'
-        ),
-    ]
+    const modelList = allModels.filter((item) => !Model.isMTPHead(item))
+    const sidecars = [...mmprojList, ...allModels.filter((item) => Model.isMTPHead(item))]
     const modelLoading = useLocalModelResourceState((state) => state.operations > 0)
     const [modelImporting, setModelImporting] = useState(false)
     const [showSidecars, setShowSidecars] = useState(false)

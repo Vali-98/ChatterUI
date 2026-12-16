@@ -1,7 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 
-import { modelCapabilities } from '../lib/state/models/metadata'
+import { isProjector, isMTPHead, modelCapabilities } from '../lib/state/models/metadata'
 
 jest.mock('@vali98/react-native-fs', () => ({ closeFd: jest.fn(), getContentFd: jest.fn() }))
 jest.mock('cui-llama.rn', () => ({ loadLlamaModelInfo: jest.fn() }))
@@ -62,4 +62,20 @@ test('the migration preserves existing models and enforces draft-link ownership 
     } finally {
         database.close()
     }
+})
+
+test('UI role predicates retain stored types, legacy architectures and filename hints', () => {
+    expect(
+        isProjector({ model_type: 'projector', architecture: 'unknown', file: 'encoder.gguf' })
+    ).toBe(true)
+    expect(isProjector({ model_type: null, architecture: 'clip', file: 'encoder.gguf' })).toBe(true)
+    expect(
+        isProjector({ model_type: null, architecture: 'unknown', file: 'MMPROJ-model.gguf' })
+    ).toBe(true)
+    expect(isProjector({ model_type: 'main', architecture: 'llama', file: 'model.gguf' })).toBe(
+        false
+    )
+    expect(isMTPHead({ model_type: 'mtp_head', file: 'head.gguf' })).toBe(true)
+    expect(isMTPHead({ model_type: null, file: 'folder/MTP-model.gguf' })).toBe(true)
+    expect(isMTPHead({ model_type: 'main_with_nextn', file: 'model.gguf' })).toBe(false)
 })

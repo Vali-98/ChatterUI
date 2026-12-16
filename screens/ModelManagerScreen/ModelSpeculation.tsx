@@ -16,7 +16,6 @@ import {
     setSpeculation,
     unlinkDraftModel,
 } from '@lib/state/models/actions'
-import { fileSidecar } from '@lib/state/models/ggml'
 import { Theme } from '@lib/theme/themeManager'
 import { readableFileSize } from '@lib/utils/file'
 
@@ -58,9 +57,7 @@ const ModelSpeculation = ({
         (model) =>
             model.id !== item.id &&
             !Model.isInitialEntry(model) &&
-            !Model.isMMPROJ(model.architecture) &&
-            model.model_type !== 'projector' &&
-            fileSidecar(model.file) !== 'mmproj' &&
+            !Model.isProjector(model) &&
             (!item.tokenizer_model ||
                 !model.tokenizer_model ||
                 item.tokenizer_model === model.tokenizer_model)
@@ -113,7 +110,7 @@ const ModelSpeculation = ({
                                         selected={draft}
                                         keyExtractor={(model) => model.id}
                                         labelExtractor={(model) =>
-                                            `${model.name}${model.model_type === 'mtp_head' || fileSidecar(model.file) === 'mtp' ? ` · ${t('model.speculation.head')}` : ''} (${readableFileSize(model.file_size)})`
+                                            `${model.name}${Model.isMTPHead(model) ? ` · ${t('model.speculation.head')}` : ''} (${readableFileSize(model.file_size)})`
                                         }
                                         placeholder={t('model.speculation.selectDraft')}
                                         modalTitle={t('model.speculation.selectDraft')}

@@ -1,7 +1,7 @@
 import { closeFd, getContentFd } from '@vali98/react-native-fs'
 import { loadLlamaModelInfo } from 'cui-llama.rn'
 
-import { fileSidecar } from './ggml'
+import { fileSidecar, isMMPROJ } from './ggml'
 import type { LocalModel, ModelData } from './types'
 
 export async function readModelMetadata(uri: string): Promise<Record<string, unknown>> {
@@ -20,7 +20,7 @@ export function modelCapabilities(info: Record<string, unknown>, filename: strin
     const generalType = String(info['general.type'] ?? '').toLowerCase()
     const projector =
         generalType === 'mmproj' ||
-        ['clip', 'llava'].includes(architecture) ||
+        isMMPROJ(architecture) ||
         ['clip.projector_type', 'clip.vision.projector_type'].some((key) => info[key] !== undefined)
     const model_type = projector
         ? 'projector'
@@ -56,3 +56,11 @@ export const isInitialEntry = (data: LocalModel) => {
     }
     return true
 }
+
+export const isProjector = (model: Pick<LocalModel, 'model_type' | 'architecture' | 'file'>) =>
+    model.model_type === 'projector' ||
+    isMMPROJ(model.architecture) ||
+    fileSidecar(model.file) === 'mmproj'
+
+export const isMTPHead = (model: Pick<LocalModel, 'model_type' | 'file'>) =>
+    model.model_type === 'mtp_head' || fileSidecar(model.file) === 'mtp'
