@@ -1,3 +1,5 @@
+import { useConnectionStore } from '../lib/engine/api/connectionStore'
+import { defaultTemplates } from '../lib/engine/api/prebuiltTemplates'
 import { useGuideState } from '../lib/guides/state'
 import { OnboardingStep, prepareOnboarding, useOnboardingStore } from '../lib/onboarding/store'
 import { Characters } from '../lib/state/characters'
@@ -151,3 +153,27 @@ test.each(['local', 'remote'] as const)(
         expect(useOnboardingStore.getState().step).toBe(OnboardingStep.AppMode)
     }
 )
+
+test('confirming an onboarding connection stays in the draft until Next', async () => {
+    const connections = useConnectionStore.getState()
+    jest.mocked(connections.addConnection).mockClear()
+    jest.mocked(connections.updateConnection).mockClear()
+    const template = defaultTemplates.find((template) => template.name === 'OpenAI')!
+    const draft = {
+        ...template.defaultValues,
+        configName: template.name,
+        friendlyName: 'Draft',
+        key: 'test-key',
+    }
+    useOnboardingStore.setState({
+        step: OnboardingStep.Connection,
+        connectionId: undefined,
+        saving: false,
+    })
+    useOnboardingStore.getState().setConnection(draft)
+    expect(connections.addConnection).not.toHaveBeenCalled()
+    expect(connections.updateConnection).not.toHaveBeenCalled()
+    await useOnboardingStore.getState().next()
+    expect(connections.addConnection).toHaveBeenCalledWith(draft)
+    expect(useOnboardingStore.getState().step).toBe(OnboardingStep.Appearance)
+})

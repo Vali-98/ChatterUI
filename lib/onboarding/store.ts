@@ -17,7 +17,7 @@ import { createMMKVStorage, mmkv } from '@lib/storage/mmkv'
 import type { ThemeColor } from '@lib/theme/themeColor'
 import { Theme } from '@lib/theme/themeManager'
 
-import { isConnectionReady, type ConnectionDraft } from './connection'
+import { isConnectionReady, type ConnectionDraft } from '../engine/api/connection'
 
 // Keep the saved numeric values so existing onboarding progress remains valid.
 export enum OnboardingStep {

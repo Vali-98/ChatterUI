@@ -20,8 +20,23 @@ const ConnectionItem: React.FC<ConnectionItemProps> = ({ item, pendingOpen }) =>
     const { spacing } = Theme.useTheme()
     const styles = useStyles()
     const editorRef = useBottomSheetRef()
-    const { activeConnectionId, setActiveConnection } = useConnectionStore(
+    const {
+        activeConnectionId,
+        setActiveConnection,
+        template,
+        showCustomFields,
+        updateConnection,
+        removeConnection,
+        addConnection,
+    } = useConnectionStore(
         useShallow((state) => ({
+            template:
+                state.getTemplates().find((template) => template.name === item.configName) ??
+                state.getTemplates()[0],
+            showCustomFields: state.preferences.showCustomFields,
+            updateConnection: state.updateConnection,
+            removeConnection: state.removeConnection,
+            addConnection: state.addConnection,
             activeConnectionId: state.activeConnectionId,
             setActiveConnection: state.setActiveConnection,
         }))
@@ -35,7 +50,17 @@ const ConnectionItem: React.FC<ConnectionItemProps> = ({ item, pendingOpen }) =>
 
     return (
         <ListCard style={{ paddingLeft: spacing.l }} active={active}>
-            <ConnectionEditor originalValues={item} ref={editorRef} />
+            <ConnectionEditor
+                originalValues={item}
+                template={template}
+                ref={editorRef}
+                showCustomFields={showCustomFields}
+                onSave={(values) => updateConnection(item.id, values)}
+                onDelete={() => removeConnection(item.id)}
+                onClone={(values) => {
+                    addConnection(values)
+                }}
+            />
             <ListCardSection style={{ columnGap: spacing.xl, paddingVertical: spacing.xl }}>
                 <ThemedSwitch
                     value={active}

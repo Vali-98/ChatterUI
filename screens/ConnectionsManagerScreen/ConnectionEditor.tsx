@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ScrollView, StyleSheet, Text, View } from 'react-native'
-import { useShallow } from 'zustand/react/shallow'
 
 import DropdownSheet from '@components/input/DropdownSheet'
 import MultiDropdownSheet from '@components/input/MultiDropdownSheet'
@@ -10,42 +9,50 @@ import Alert from '@components/views/Alert'
 import BottomSheet, { BottomSheetRef } from '@components/views/BottomSheet'
 import BottomSheetControls, { BottomSheetButton } from '@components/views/BottomSheetControls'
 import { CLAUDE_VERSION } from '@lib/constants/generation'
-import { Connection, useConnectionStore } from '@lib/engine/api/connectionStore'
+import type { APIConfiguration } from '@lib/engine/api/builder.types'
+import {
+    type ConnectionDraft,
+    getModelEndpoint,
+    isConnectionReady,
+    requiresConnectionKey,
+} from '@lib/engine/api/connection'
 import { Logger } from '@lib/state/logger'
 import { Theme } from '@lib/theme/themeManager'
 import { getNestedValue } from '@lib/utils/parsing'
 
 type ConnectionEditorProps = {
     ref: BottomSheetRef
-    originalValues: Connection
+    originalValues: ConnectionDraft
+    template: APIConfiguration
+    onSave: (values: ConnectionDraft) => void
+    onDelete?: () => Promise<void>
+    onClone?: (values: ConnectionDraft) => void
+    onClose?: () => void
+    showAdvancedFields?: boolean
+    showCustomFields?: boolean
 }
 
-const ConnectionEditor: React.FC<ConnectionEditorProps> = ({ ref, originalValues }) => {
+const ConnectionEditor = ({
+    ref,
+    originalValues,
+    template,
+    onSave,
+    onDelete,
+    onClone,
+    onClose,
+    showAdvancedFields = true,
+    showCustomFields = false,
+}: ConnectionEditorProps) => {
     const { color, fontSize } = Theme.useTheme()
     const styles = useStyles()
     const { t } = useTranslation()
-
-    const { updateConnection, getTemplates, removeConnection, addConnection, showCustomFields } =
-        useConnectionStore(
-            useShallow((state) => ({
-                removeConnection: state.removeConnection,
-                getTemplates: state.getTemplates,
-                updateConnection: state.updateConnection,
-                addConnection: state.addConnection,
-                showCustomFields: state.preferences.showCustomFields,
-            }))
-        )
-
-    const [values, setValues] = useState<Connection>(originalValues)
+    const [values, setValues] = useState<ConnectionDraft>(originalValues)
+    const [attempt, setAttempt] = useState(0)
     const [isOpen, setIsOpen] = useState(false)
     const [modelResult, setModelResult] = useState<{
         models: unknown[]
         status: 'idle' | 'loading' | 'ready' | 'failed'
     }>({ models: [], status: 'idle' })
-
-    const template = useMemo(() => {
-        return getTemplates().find((item) => item.name === values.configName) ?? getTemplates()[0]
-    }, [values.configName, getTemplates])
 
     useEffect(() => {
         // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -53,14 +60,18 @@ const ConnectionEditor: React.FC<ConnectionEditorProps> = ({ ref, originalValues
     }, [originalValues])
 
     useEffect(() => {
-        const enabled = isOpen && template.features.useModel && !!values.modelEndpoint.trim()
+        const enabled =
+            isOpen &&
+            template.features.useModel &&
+            !!values.modelEndpoint.trim() &&
+            (!requiresConnectionKey(template) || !!values.key.trim())
         // eslint-disable-next-line react-hooks/set-state-in-effect -- Discard results for the previous request before fetching with changed credentials.
         setModelResult({ models: [], status: enabled ? 'loading' : 'idle' })
         if (!enabled) return
         const controller = new AbortController()
         const timer = setTimeout(async () => {
             const headers: Record<string, string> = {}
-            if (template.features.useKey)
+            if (template.features.useKey && values.key)
                 headers[template.request.authHeader] = template.request.authPrefix + values.key
             if (template.name === 'Claude') headers['anthropic-version'] = CLAUDE_VERSION
             try {
@@ -80,7 +91,7 @@ const ConnectionEditor: React.FC<ConnectionEditorProps> = ({ ref, originalValues
             clearTimeout(timer)
             controller.abort()
         }
-    }, [isOpen, template, values.modelEndpoint, values.key])
+    }, [isOpen, template, values.modelEndpoint, values.key, attempt])
 
     const handleDelete = () => {
         Alert.alert({
@@ -94,7 +105,7 @@ const ConnectionEditor: React.FC<ConnectionEditorProps> = ({ ref, originalValues
                     label: t('connections.item.delete.button'),
                     onPress: async () => {
                         try {
-                            await removeConnection(originalValues.id)
+                            await onDelete?.()
                             ref.current?.close()
                         } catch (error) {
                             Logger.errorToast(t('connections.item.delete.title'), error)
@@ -118,7 +129,10 @@ const ConnectionEditor: React.FC<ConnectionEditorProps> = ({ ref, originalValues
             sheetStyle={{ flex: 2, maxHeight: '80%' }}
             ref={ref}
             onOpen={() => setIsOpen(true)}
-            onClose={() => setIsOpen(false)}
+            onClose={() => {
+                setIsOpen(false)
+                onClose?.()
+            }}
             bodyContainerStyle={[{ paddingHorizontal: 16, paddingVertical: 16 }, { flex: 1 }]}>
             <View style={styles.mainContainer}>
                 <Text
@@ -147,9 +161,15 @@ const ConnectionEditor: React.FC<ConnectionEditorProps> = ({ ref, originalValues
                         <View>
                             <ThemedTextInput
                                 label={t('connections.editor.completionUrl')}
+                                autoCapitalize="none"
+                                autoCorrect={false}
                                 value={values.endpoint}
                                 onChangeText={(value) => {
-                                    setValues({ ...values, endpoint: value })
+                                    setValues({
+                                        ...values,
+                                        endpoint: value,
+                                        modelEndpoint: getModelEndpoint(values, value),
+                                    })
                                 }}
                             />
                             <Text style={styles.hintText}>
@@ -162,6 +182,8 @@ const ConnectionEditor: React.FC<ConnectionEditorProps> = ({ ref, originalValues
                         <ThemedTextInput
                             secureTextEntry
                             label={t('connections.editor.apiKey')}
+                            autoCapitalize="none"
+                            autoCorrect={false}
                             value={values.key}
                             onChangeText={(value) => {
                                 setValues({ ...values, key: value })
@@ -172,6 +194,8 @@ const ConnectionEditor: React.FC<ConnectionEditorProps> = ({ ref, originalValues
                     {template.ui.editableModelPath && (
                         <ThemedTextInput
                             label={t('connections.editor.modelUrl')}
+                            autoCapitalize="none"
+                            autoCorrect={false}
                             value={values.modelEndpoint}
                             onChangeText={(value) => setValues({ ...values, modelEndpoint: value })}
                         />
@@ -193,6 +217,13 @@ const ConnectionEditor: React.FC<ConnectionEditorProps> = ({ ref, originalValues
                                     }}>
                                     {t(`connections.models.${modelResult.status}`)}
                                 </Text>
+                            )}
+                            {modelResult.status === 'failed' && (
+                                <BottomSheetButton
+                                    variant="tertiary"
+                                    label={t('common.actions.tryAgain')}
+                                    onPress={() => setAttempt((value) => value + 1)}
+                                />
                             )}
                             <View
                                 style={{
@@ -242,7 +273,7 @@ const ConnectionEditor: React.FC<ConnectionEditorProps> = ({ ref, originalValues
                         </View>
                     )}
 
-                    {template.features.useFirstMessage && (
+                    {showAdvancedFields && template.features.useFirstMessage && (
                         <View>
                             <ThemedTextInput
                                 label={t('connections.editor.firstMessage')}
@@ -256,7 +287,7 @@ const ConnectionEditor: React.FC<ConnectionEditorProps> = ({ ref, originalValues
                             </Text>
                         </View>
                     )}
-                    {template.features.usePrefill && (
+                    {showAdvancedFields && template.features.usePrefill && (
                         <View>
                             <ThemedTextInput
                                 label={t('connections.editor.prefill')}
@@ -270,7 +301,7 @@ const ConnectionEditor: React.FC<ConnectionEditorProps> = ({ ref, originalValues
                             </Text>
                         </View>
                     )}
-                    {showCustomFields && (
+                    {showAdvancedFields && showCustomFields && (
                         <ThemedTextInput
                             label={t('connections.editor.customFields')}
                             value={values.customFields ?? ''}
@@ -283,30 +314,37 @@ const ConnectionEditor: React.FC<ConnectionEditorProps> = ({ ref, originalValues
                     )}
                 </ScrollView>
                 <BottomSheetControls>
-                    <BottomSheetButton
-                        variant="secondary"
-                        iconName="delete"
-                        label={t('common.actions.delete')}
-                        onPress={handleDelete}
-                        level="error"
-                    />
-                    <BottomSheetButton
-                        variant="tertiary"
-                        iconName="copy"
-                        label={t('common.actions.clone')}
-                        onPress={() => {
-                            const newName = values.friendlyName + ` (${t('common.actions.clone')})`
-                            const newValue = { ...values, friendlyName: newName }
-                            addConnection(newValue)
-                            ref.current?.close()
-                        }}
-                    />
+                    {onDelete && (
+                        <BottomSheetButton
+                            variant="secondary"
+                            iconName="delete"
+                            label={t('common.actions.delete')}
+                            onPress={handleDelete}
+                            level="error"
+                        />
+                    )}
+                    {onClone && (
+                        <BottomSheetButton
+                            variant="tertiary"
+                            iconName="copy"
+                            label={t('common.actions.clone')}
+                            onPress={() => {
+                                const newName =
+                                    values.friendlyName + ` (${t('common.actions.clone')})`
+                                const newValue = { ...values, friendlyName: newName }
+                                onClone(newValue)
+                                ref.current?.close()
+                            }}
+                        />
+                    )}
                     <BottomSheetButton
                         variant="secondary"
                         label={t('common.actions.save')}
                         iconName="save"
+                        disabled={!isConnectionReady(values, template)}
                         onPress={() => {
-                            updateConnection(originalValues.id, values)
+                            if (!isConnectionReady(values, template)) return
+                            onSave(values)
                             ref.current?.close()
                         }}
                     />

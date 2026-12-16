@@ -1,5 +1,5 @@
 import AntDesign from '@react-native-vector-icons/ant-design/static'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
 import Animated, { FadeIn } from 'react-native-reanimated'
@@ -8,15 +8,14 @@ import ListButton from '@components/buttons/ListButton'
 import ThemedButton from '@components/buttons/ThemedButton'
 import Aicons, { AiconsGlyphName } from '@components/icons/Aicons'
 import TText from '@components/text/TText'
-import BottomSheet, { useBottomSheetRef } from '@components/views/BottomSheet'
+import { useBottomSheetRef } from '@components/views/BottomSheet'
 import ListCard from '@components/views/ListCard'
 import { APIConfiguration } from '@lib/engine/api/builder.types'
+import { type ConnectionDraft, isConnectionReady } from '@lib/engine/api/connection'
 import { useConnectionStore } from '@lib/engine/api/connectionStore'
 import { defaultTemplates } from '@lib/engine/api/prebuiltTemplates'
-import { type ConnectionDraft, isConnectionReady } from '@lib/onboarding/connection'
 import { Theme } from '@lib/theme/themeManager'
-
-import ConnectionForm from './ConnectionForm'
+import ConnectionEditor from '@screens/ConnectionsManagerScreen/ConnectionEditor'
 
 // Template identifiers, matching the connection configuration names.
 const PROVIDER_NAMES = ['OpenAI', 'Google AI Studio', 'Open Router', 'Claude']
@@ -35,6 +34,9 @@ const ConnectionSetup = ({
     const [showAll, setShowAll] = useState(false)
     const customTemplates = useConnectionStore((state) => state.customTemplates)
     const templates = useMemo(() => [...defaultTemplates, ...customTemplates], [customTemplates])
+    useEffect(() => {
+        if (editing) sheet.current?.open()
+    }, [editing, sheet])
     const choose = (template: APIConfiguration) => {
         const value =
             confirmedValue?.configName === template.name
@@ -50,7 +52,6 @@ const ConnectionSetup = ({
                       }),
                   }
         setEditing({ template, value })
-        sheet.current?.open()
     }
     const confirmedTemplate = templates.find((item) => item.name === confirmedValue?.configName)
     if (isConnectionReady(confirmedValue, confirmedTemplate) && confirmedValue) {
@@ -141,23 +142,16 @@ const ConnectionSetup = ({
                     onPress={() => setShowAll(!showAll)}
                 />
             )}
-            <BottomSheet
-                ref={sheet}
-                onClose={() => setEditing(undefined)}
-                sheetStyle={{ maxHeight: '85%', flex: 1 }}
-                bodyContainerStyle={[{ paddingHorizontal: 16, paddingVertical: 16 }, { flex: 1 }]}>
-                {editing && (
-                    <ConnectionForm
-                        key={editing.template.name}
-                        template={editing.template}
-                        initialValue={editing.value}
-                        onSave={(value) => {
-                            confirmValue(value)
-                            sheet.current?.close()
-                        }}
-                    />
-                )}
-            </BottomSheet>
+            {editing && (
+                <ConnectionEditor
+                    ref={sheet}
+                    template={editing.template}
+                    originalValues={editing.value}
+                    showAdvancedFields={false}
+                    onClose={() => setEditing(undefined)}
+                    onSave={confirmValue}
+                />
+            )}
             <TText color="400">{t('onboarding.connectionLater')}</TText>
         </View>
     )
