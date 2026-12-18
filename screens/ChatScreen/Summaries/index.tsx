@@ -28,7 +28,6 @@ import {
 import { useGenerationQueue } from '@lib/engine/generation/store'
 import { useLiveQuerySync } from '@lib/hooks/liveQuery'
 import { contextHistory } from '@lib/queries/contextAllocation'
-import { useChatEditable } from '@lib/state/chat/access'
 import { Logger } from '@lib/state/logger'
 import { deleteSummary, saveSummary } from '@lib/summaries/actions'
 import { summaryManagerList, summaryInputList } from '@lib/summaries/db'
@@ -340,7 +339,7 @@ const SummarySheet = () => {
     const enabled = useSummarySettingsStore((state) => state.enabled)
     const canGenerate = useCanStartGeneration(chatId)
     const currentOperation = useChatGeneration(chatId)
-    const editable = useChatEditable(chatId ?? -1)
+    const editable = !currentOperation
     const { data: summaries } = useLiveQuerySync(summaryManagerList(chatId ?? -1), {
         key: ['summary-manager', chatId],
         watch: [

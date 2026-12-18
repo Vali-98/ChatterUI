@@ -17,10 +17,10 @@ import BottomSheetControls, { BottomSheetButton } from '@components/views/Bottom
 import { playAudio } from '@lib/audio/player'
 import { useAudioState } from '@lib/audio/state'
 import { useAudioAttachmentPicker } from '@lib/audio/useAudioAttachmentPicker'
+import { useChatGenerating } from '@lib/engine/generation/hooks'
 import { useLiveQueryAsync } from '@lib/hooks/liveQuery'
 import { useUnfocusTextInput } from '@lib/hooks/UnfocusTextInput'
 import { Chats, type ChatMessage } from '@lib/state/chat'
-import { useChatEditable } from '@lib/state/chat/access'
 import { Logger } from '@lib/state/logger'
 import { Theme } from '@lib/theme/themeManager'
 
@@ -341,7 +341,7 @@ const ChatEditor = () => {
     useEffect(() => {
         currentSession.current = session
     }, [session])
-    const editable = useChatEditable(entry?.chat_id ?? -1)
+    const editable = !useChatGenerating(entry?.chat_id)
     useEffect(() => {
         if (entry && !editable) hide()
     }, [entry, editable, hide])

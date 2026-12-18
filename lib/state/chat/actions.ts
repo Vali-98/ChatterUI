@@ -11,7 +11,6 @@ import { FileOperations } from '@lib/utils/file'
 import type { MacroValues } from '@lib/utils/macros'
 import { convertToFormatInstruct } from '@lib/utils/textFormat'
 
-import { assertChatEditable, type ChatMutationOptions } from './access'
 import { copyAttachment, deleteAttachmentFiles, prepareAttachment } from './attachments'
 import { db } from './db'
 import { chatImportSchema } from './schema'
@@ -96,7 +95,6 @@ export const createChat = async (characterId: number) => {
 }
 
 export const createMessage = async (chatId: number, input: CreateMessageInput) => {
-    assertChatEditable(chatId)
     const text = replaceMacros(input.text, getActiveMacros({ temporal: false }))
     const attachments: AttachmentInput[] = []
     try {
@@ -121,48 +119,43 @@ export const createMessage = async (chatId: number, input: CreateMessageInput) =
 export const createTurn = async (
     chatId: number,
     input: CreateTurnInput,
-    options: ChatMutationOptions & { signal: AbortSignal; macros: MacroValues }
+    options: { signal: AbortSignal; macros: MacroValues }
 ) => {
     const attachments: AttachmentInput[] = []
-    const checkAccess = () => {
+    const checkCancelled = () => {
         if (options.signal.aborted) throw new Error('Submission cancelled')
-        assertChatEditable(chatId, options)
     }
     try {
-        checkAccess()
+        checkCancelled()
         for (const uri of input.attachmentUris ?? []) {
             attachments.push(await prepareAttachment(uri))
-            checkAccess()
+            checkCancelled()
         }
-        checkAccess()
-        return db.create.turn(
-            chatId,
-            {
-                user:
-                    input.text.trim() || attachments.length
-                        ? {
-                              name: input.userName,
-                              is_user: true,
-                              swipes: [
-                                  {
-                                      swipe: replaceMacros(input.text, {
-                                          char: options.macros.char,
-                                          user: options.macros.user,
-                                      }),
-                                      active: true,
-                                  },
-                              ],
-                              attachments: attachments,
-                          }
-                        : undefined,
-                assistant: {
-                    name: input.characterName,
-                    is_user: false,
-                    swipes: [{ swipe: '', active: true }],
-                },
+        checkCancelled()
+        return db.create.turn(chatId, {
+            user:
+                input.text.trim() || attachments.length
+                    ? {
+                          name: input.userName,
+                          is_user: true,
+                          swipes: [
+                              {
+                                  swipe: replaceMacros(input.text, {
+                                      char: options.macros.char,
+                                      user: options.macros.user,
+                                  }),
+                                  active: true,
+                              },
+                          ],
+                          attachments: attachments,
+                      }
+                    : undefined,
+            assistant: {
+                name: input.characterName,
+                is_user: false,
+                swipes: [{ swipe: '', active: true }],
             },
-            { mutationToken: options.mutationToken }
-        )
+        })
     } catch (error) {
         deleteAttachmentFiles(attachments)
         throw error
@@ -189,8 +182,6 @@ export const updateSwipe = async (
 ) => {
     const swipe = db.query.swipe(swipeId)
     if (!swipe) return undefined
-    const context = db.query.swipeContext(swipeId)
-    if (context) assertChatEditable(context.chat_id, options)
     const imageUris = db.query
         .messageAttachments(swipe.entry_id)
         .filter((attachment) => attachment.type === 'image')
@@ -212,9 +203,7 @@ export const updateSwipe = async (
     if (options.updateFinished) fields.gen_finished = now
     if (options.resetTimings) fields.timings = null
     if (options.timings) fields.timings = options.timings
-    return options.mutationToken === undefined
-        ? db.update.swipe(swipeId, fields)
-        : db.update.swipe(swipeId, fields, { mutationToken: options.mutationToken })
+    return db.update.swipe(swipeId, fields)
 }
 
 // An edited message is the new baseline; normal regenerate replaces only output after it.
@@ -245,7 +234,6 @@ export const saveGeneratedReply = async (
 export const editMessage = async (messageId: number, input: EditMessageInput) => {
     const context = db.query.swipeContext(input.swipeId)
     if (!context) throw new Error('The message no longer exists')
-    assertChatEditable(context.chat_id)
     const attachments: AttachmentInput[] = []
     let removed: ReturnType<typeof db.update.message>
     try {

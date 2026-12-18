@@ -25,17 +25,11 @@ import { Tokenizer } from '../lib/engine/tokenizer'
 import { Characters } from '../lib/state/characters'
 import { buildBlankCharacterCard } from '../lib/state/characters/schema'
 import { Chats, type ChatMessage } from '../lib/state/chat'
-import { acquireChatLease, releaseChatLease, useChatAccessState } from '../lib/state/chat/access'
 import { Instructs } from '../lib/state/instructs'
 import { defaultInstructs } from '../lib/state/instructs/defaults'
 import { getCurrentSampler } from '../lib/state/samplerStore'
 import { mmkv } from '../lib/storage/mmkv'
-import {
-    deleteSummary,
-    saveSummary,
-    prepareSummary,
-    startSummaryDraft,
-} from '../lib/summaries/actions'
+import { deleteSummary, prepareSummary, startSummaryDraft } from '../lib/summaries/actions'
 import { createSummaryDraft, getSummary } from '../lib/summaries/db'
 import { useSummarySettingsStore, type SummarySettings } from '../lib/summaries/settingsStore'
 import { startTTSSession, appendTTSText, finishTTSSource } from '../lib/tts/player'
@@ -309,7 +303,6 @@ beforeEach(() => {
     mockSummaries = []
     mockInputs.clear()
     useGenerationQueue.setState({ generations: {} })
-    useChatAccessState.setState({ leases: {} })
     messages = [
         message(1, 'Earlier user facts. '.repeat(8)),
         message(2, 'Earlier answer. '.repeat(8)),
@@ -438,7 +431,7 @@ beforeEach(() => {
 })
 
 async function runOperation(run: (operation: Generation) => Promise<void>) {
-    const operation = useGenerationQueue.getState().reserve(1)!
+    const operation = useGenerationQueue.getState().start(1)!
     try {
         await run(operation)
     } finally {
@@ -528,7 +521,7 @@ test('local reply, timings and title use the same model while only the reply sav
             timings: { predicted_n: 5 },
         })
     )
-    expect(Chats.db.update.chat).toHaveBeenCalledWith(1, { name: 'A Title' }, expect.anything())
+    expect(Chats.db.update.chat).toHaveBeenCalledWith(1, { name: 'A Title' })
     expect(restoreLocalSession).toHaveBeenCalledTimes(1)
     expect(saveLocalSession).toHaveBeenCalledTimes(1)
     expect(
@@ -571,7 +564,6 @@ test('local cancellation saves partial text, skips KV saving and releases the ch
         expect.anything()
     )
     expect(saveLocalSession).not.toHaveBeenCalled()
-    expect(useChatAccessState.getState().leases).toEqual({})
     expect(useGenerationQueue.getState().generations).toEqual({})
 })
 
@@ -627,11 +619,7 @@ test('reply is saved before the title and tagged reasoning cannot leak into the 
     await run()
     expect(payload(1)).toContain('The reply')
     expect(payload(1)).toContain('Generate a short 2-4 word title')
-    expect(Chats.db.update.chat).toHaveBeenCalledWith(
-        1,
-        { name: 'Project Notes' },
-        expect.anything()
-    )
+    expect(Chats.db.update.chat).toHaveBeenCalledWith(1, { name: 'Project Notes' })
     expect(Chats.actions.saveGeneratedReply).toHaveBeenCalledWith(
         1,
         8,
@@ -639,7 +627,6 @@ test('reply is saved before the title and tagged reasoning cannot leak into the 
         expect.objectContaining({ reasoning: '' })
     )
     expect(useGenerationQueue.getState().generations).toEqual({})
-    expect(useChatAccessState.getState().leases).toEqual({})
 })
 
 test('summary A is background; summary B covers only the uncovered messages and protects recent turns', async () => {
@@ -719,7 +706,6 @@ test('failed generation preserves saved reply and releases the chat', async () =
     await expect(run()).rejects.toThrow('Generation failed')
     expect(Chats.actions.saveGeneratedReply).not.toHaveBeenCalled()
     expect(messages[7].swipes[0].swipe).toBe('Saved reply')
-    expect(useChatAccessState.getState().leases).toEqual({})
 })
 
 test('cancellation flushes and saves partial reply output', async () => {
@@ -735,7 +721,6 @@ test('cancellation flushes and saves partial reply output', async () => {
         'Partial<thi',
         expect.anything()
     )
-    expect(useChatAccessState.getState().leases).toEqual({})
 })
 
 test('a failed database save is not retried and releases capacity', async () => {
@@ -763,7 +748,6 @@ test('Stop during saving preserves the reply and prevents title generation', asy
     expect(Chats.actions.saveGeneratedReply).toHaveBeenCalledTimes(1)
     expect(buildRequest).toHaveBeenCalledTimes(1)
     expect(Chats.db.update.chat).not.toHaveBeenCalled()
-    expect(useChatAccessState.getState().leases).toEqual({})
 })
 
 test('an abort while the completed parser flushes does not discard its output', async () => {
@@ -791,7 +775,6 @@ test('a save error cannot invoke cancellation saving even if the signal is abort
     })
     await expect(run()).rejects.toThrow('Write failed')
     expect(Chats.actions.saveGeneratedReply).toHaveBeenCalledTimes(1)
-    expect(useChatAccessState.getState().leases).toEqual({})
 })
 
 test('Stop during automatic summary saving preserves the summary and prevents the reply', async () => {
@@ -816,29 +799,28 @@ test('Stop during automatic summary saving preserves the summary and prevents th
     expect(getSummary(1)).toMatchObject({ status: 'accepted', content: 'Short output' })
     expect(buildRequest).toHaveBeenCalledTimes(1)
     expect(Chats.actions.saveGeneratedReply).not.toHaveBeenCalled()
-    expect(useChatAccessState.getState().leases).toEqual({})
 })
 
 test('concurrent mode has no numeric cap and still admits only one operation per chat', () => {
     jest.mocked(mmkv.getBoolean).mockReturnValue(true)
     const queue = useGenerationQueue.getState()
-    const operations = Array.from({ length: 10 }, (_, index) => queue.reserve(index + 1)!)
+    const operations = Array.from({ length: 10 }, (_, index) => queue.start(index + 1)!)
     expect(operations.every(Boolean)).toBe(true)
-    expect(queue.reserve(1)).toBeUndefined()
+    expect(queue.start(1)).toBeUndefined()
     queue.cancel(1)
-    expect(queue.reserve(1)).toBeUndefined()
+    expect(queue.start(1)).toBeUndefined()
     queue.finish(operations[0])
-    expect(queue.reserve(1)).toBeDefined()
+    expect(queue.start(1)).toBeDefined()
     operations.slice(1).forEach(queue.finish)
 })
 
 test('disabled concurrent mode retains its slot until cancellation settles', () => {
     const queue = useGenerationQueue.getState()
-    const operation = queue.reserve(1)!
+    const operation = queue.start(1)!
     queue.cancel(1)
-    expect(queue.reserve(2)).toBeUndefined()
+    expect(queue.start(2)).toBeUndefined()
     queue.finish(operation)
-    expect(queue.reserve(2)).toBeDefined()
+    expect(queue.start(2)).toBeDefined()
 })
 
 test('replacement gaps remain ordered and covered message bodies are never fetched', async () => {
@@ -911,20 +893,15 @@ test('cancelling a standalone summary keeps its draft without reporting a failed
         content: 'Unfinished memory',
         error: { reason: 'cancelled' },
     })
-    expect(useChatAccessState.getState().leases).toEqual({})
     expect(useGenerationQueue.getState().generations).toEqual({})
 })
 
-test('summary edits respect the chat lock and deleting waits until the next reply to generate a replacement', async () => {
+test('deleting a summary waits until the next reply to generate a replacement', async () => {
     settings.autoGenerate = true
     settings.autoThreshold = 1
     settings.autoMinHistory = 1
     settings.autoMaxCoverage = 100
     mockSummaries.push(summary(1, 1, 4, 'Existing memory'))
-    const token = acquireChatLease(1)
-    expect(() => deleteSummary(1)).toThrow('Chat is busy')
-    expect(() => saveSummary(1, 'Edited memory')).toThrow('Chat is busy')
-    releaseChatLease(1, token)
     deleteSummary(1)
     expect(getSummary(1)).toBeUndefined()
     expect(buildRequest).not.toHaveBeenCalled()
@@ -947,7 +924,6 @@ test('an output-limited summary remains an actionable draft without changing rep
         error: { reason: 'output_limit' },
     })
     expect(Chats.actions.saveGeneratedReply).not.toHaveBeenCalled()
-    expect(useChatAccessState.getState().leases).toEqual({})
 })
 
 test('consolidation shares context construction and replaces only its selected summaries', async () => {
@@ -1005,7 +981,6 @@ test('a title failure cannot discard or resave an already committed reply', asyn
     await expect(run()).rejects.toThrow('Generation failed')
     expect(messages[7].swipes[0].swipe).toBe('Saved reply')
     expect(Chats.actions.saveGeneratedReply).toHaveBeenCalledTimes(1)
-    expect(useChatAccessState.getState().leases).toEqual({})
 })
 
 test('title flow can run independently without a completion or summary request', async () => {
@@ -1013,11 +988,7 @@ test('title flow can run independently without a completion or summary request',
     await runOperation(async (operation) => generateTitle(operation, await obtainFields(1)))
     expect(buildRequest).toHaveBeenCalledTimes(1)
     expect(payload()).toContain('Already committed reply')
-    expect(Chats.db.update.chat).toHaveBeenCalledWith(
-        1,
-        { name: 'Short Output' },
-        expect.anything()
-    )
+    expect(Chats.db.update.chat).toHaveBeenCalledWith(1, { name: 'Short Output' })
     expect(Chats.actions.saveGeneratedReply).not.toHaveBeenCalled()
     expect(createSummaryDraft).not.toHaveBeenCalled()
 })

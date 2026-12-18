@@ -2,7 +2,6 @@ import { create } from 'zustand'
 
 import { AppSettings } from '@lib/constants/appSettings'
 import { useAppModeStore } from '@lib/state/appMode'
-import { acquireChatLease, releaseChatLease, useChatAccessState } from '@lib/state/chat/access'
 import { mmkv } from '@lib/storage/mmkv'
 
 import type { ContextStats } from './contextBuilder'
@@ -12,7 +11,6 @@ export type Generation = {
     chatId: number
     mode: 'local' | 'remote'
     controller: AbortController
-    mutationToken: symbol
     stage: 'preparing' | 'summarizing' | 'generating' | 'saving' | 'title'
     swipeId?: number
     text: string
@@ -24,7 +22,7 @@ export type Generation = {
 
 type GenerationQueue = {
     generations: Record<number, Generation>
-    reserve: (chatId: number) => Generation | undefined
+    start: (chatId: number) => Generation | undefined
     update: (generation: Generation, changes: Partial<Generation>) => void
     cancel: (chatId: number) => void
     cancelSummary: (chatId: number) => void
@@ -33,12 +31,11 @@ type GenerationQueue = {
 
 export const useGenerationQueue = create<GenerationQueue>((set, get) => ({
     generations: {},
-    reserve: (chatId) => {
+    start: (chatId) => {
         const { generations } = get()
         const mode = useAppModeStore.getState().appMode
         if (
             generations[chatId] ||
-            useChatAccessState.getState().leases[chatId] ||
             (mode === 'local' && useLocalModelResourceState.getState().operations > 0) ||
             ((mode === 'local' || mmkv.getBoolean(AppSettings.ConcurrentGenerations) === false) &&
                 Object.keys(generations).length > 0)
@@ -48,7 +45,6 @@ export const useGenerationQueue = create<GenerationQueue>((set, get) => ({
             chatId,
             mode,
             controller: new AbortController(),
-            mutationToken: acquireChatLease(chatId),
             stage: 'preparing',
             text: '',
             reasoning: '',
@@ -69,7 +65,6 @@ export const useGenerationQueue = create<GenerationQueue>((set, get) => ({
     cancel: (chatId) => get().generations[chatId]?.controller.abort(),
     cancelSummary: (chatId) => get().generations[chatId]?.summaryController?.abort(),
     finish: (generation) => {
-        releaseChatLease(generation.chatId, generation.mutationToken)
         set((state) => {
             const generations = { ...state.generations }
             delete generations[generation.chatId]

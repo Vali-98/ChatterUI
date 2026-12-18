@@ -1,6 +1,5 @@
 import type { ContextItem, MessageMetadata } from '@lib/engine/dataSources/types'
 import { Chats, type ChatMessage } from '@lib/state/chat'
-import { assertChatEditable } from '@lib/state/chat/access'
 
 import { selectCompressionPlan } from './compression'
 import {
@@ -18,19 +17,13 @@ import {
 import { usableSummariesBefore } from './history'
 import { useSummarySettingsStore } from './settingsStore'
 
-const assertSummaryEditable = (id: number) => {
-    const summary = getSummary(id)
-    if (!summary) throw new Error('Summary no longer exists')
-    assertChatEditable(summary.chat_id)
-}
-
 export const saveSummary = (id: number, content: string) => {
-    assertSummaryEditable(id)
+    if (!getSummary(id)) throw new Error('Summary no longer exists')
     acceptSummary(id, { content })
 }
 
 export const deleteSummary = (id: number) => {
-    assertSummaryEditable(id)
+    if (!getSummary(id)) throw new Error('Summary no longer exists')
     deleteSummaryRow(id)
 }
 

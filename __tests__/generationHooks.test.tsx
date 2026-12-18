@@ -2,6 +2,7 @@ import { act } from 'react'
 
 import {
     useCanStartGeneration,
+    useCharacterGenerating,
     useChatGenerating,
     useChatGeneration,
     useSwipeGeneration,
@@ -9,10 +10,12 @@ import {
 import { useGenerationQueue, type Generation } from '../lib/engine/generation/store'
 import { useLocalModelResourceState } from '../lib/engine/local/operations'
 import { useAppModeStore } from '../lib/state/appMode'
-import { acquireChatLease, releaseChatLease, useChatAccessState } from '../lib/state/chat/access'
 
 let mockConcurrent = true
 jest.mock('react-native-mmkv', () => ({ useMMKVBoolean: () => [mockConcurrent] }))
+jest.mock('../lib/state/chat', () => ({
+    Chats: { db: { query: { chatRow: (id: number) => ({ character_id: id === 1 ? 10 : 20 }) } } },
+}))
 jest.mock('../lib/storage/mmkv', () => ({ mmkv: { getBoolean: () => mockConcurrent } }))
 jest.mock('../lib/state/appMode', () => ({
     useAppModeStore: require('zustand').create(() => ({ appMode: 'remote' })),
@@ -24,7 +27,6 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 beforeEach(() => {
     mockConcurrent = true
     useGenerationQueue.setState({ generations: {} })
-    useChatAccessState.setState({ leases: {} })
     useLocalModelResourceState.setState({ operations: 0 })
     useAppModeStore.setState({ appMode: 'remote' })
 })
@@ -47,7 +49,7 @@ test('reply controls stay locked through title generation and release after each
     for (let index = 0; index < 2; index++) {
         let operation!: Generation
         await act(async () => {
-            operation = useGenerationQueue.getState().reserve(1)!
+            operation = useGenerationQueue.getState().start(1)!
             useGenerationQueue.getState().update(operation, {
                 swipeId: 10,
                 stage: 'generating',
@@ -70,7 +72,7 @@ test('reply controls stay locked through title generation and release after each
     await act(async () => screen.unmount())
 })
 
-test('availability respects chat locks, concurrency and local model operations', async () => {
+test('availability respects active chats, concurrency and local model operations', async () => {
     const available: Record<number, boolean> = {}
     const Consumer = () => {
         available[1] = useCanStartGeneration(1)
@@ -81,16 +83,9 @@ test('availability respects chat locks, concurrency and local model operations',
     await act(async () => {
         screen = create(<Consumer />)
     })
-    let token!: symbol
-    await act(async () => {
-        token = acquireChatLease(1)
-    })
-    expect(available).toEqual({ 1: false, 2: true })
-    await act(async () => releaseChatLease(1, token))
-    expect(available[1]).toBe(true)
     let operation!: Generation
     await act(async () => {
-        operation = useGenerationQueue.getState().reserve(1)!
+        operation = useGenerationQueue.getState().start(1)!
     })
     expect(available).toEqual({ 1: false, 2: true })
     mockConcurrent = false
@@ -102,21 +97,21 @@ test('availability respects chat locks, concurrency and local model operations',
     expect(available).toEqual({ 1: true, 2: true })
     mockConcurrent = true
     await act(async () => {
-        operation = useGenerationQueue.getState().reserve(1)!
+        operation = useGenerationQueue.getState().start(1)!
     })
     expect(available).toEqual({ 1: false, 2: false })
-    expect(useGenerationQueue.getState().reserve(2)).toBeUndefined()
+    expect(useGenerationQueue.getState().start(2)).toBeUndefined()
     await act(async () => useGenerationQueue.getState().finish(operation))
     await act(async () => useLocalModelResourceState.setState({ operations: 1 }))
     expect(available).toEqual({ 1: false, 2: false })
-    expect(useGenerationQueue.getState().reserve(2)).toBeUndefined()
+    expect(useGenerationQueue.getState().start(2)).toBeUndefined()
     await act(async () => useLocalModelResourceState.setState({ operations: 0 }))
     expect(available).toEqual({ 1: true, 2: true })
     await act(async () => screen.unmount())
 })
 
 test('notice status consumers do not rerender for each streamed token', async () => {
-    const operation = useGenerationQueue.getState().reserve(1)!
+    const operation = useGenerationQueue.getState().start(1)!
     let renders = 0
     let stage: string | undefined
     const Consumer = () => {
@@ -138,5 +133,33 @@ test('notice status consumers do not rerender for each streamed token', async ()
         useGenerationQueue.getState().update(operation, { stage: 'summarizing' })
     })
     expect(stage).toBe('summarizing')
+    await act(async () => screen.unmount())
+})
+
+test('character deletion availability follows its own chats without rerendering for tokens', async () => {
+    let first = false
+    let second = false
+    let renders = 0
+    const Consumer = () => {
+        first = useCharacterGenerating(10)
+        second = useCharacterGenerating(20)
+        renders++
+        return null
+    }
+    let screen: ReturnType<typeof create>
+    await act(async () => {
+        screen = create(<Consumer />)
+    })
+    let operation!: Generation
+    await act(async () => {
+        operation = useGenerationQueue.getState().start(1)!
+    })
+    expect(first).toBe(true)
+    expect(second).toBe(false)
+    const before = renders
+    await act(async () => useGenerationQueue.getState().update(operation, { text: 'Token' }))
+    expect(renders).toBe(before)
+    await act(async () => useGenerationQueue.getState().finish(operation))
+    expect(first).toBe(false)
     await act(async () => screen.unmount())
 })

@@ -6,9 +6,9 @@ import Alert from '@components/views/Alert'
 import { useBottomSheetRef } from '@components/views/BottomSheet'
 import ContextMenu from '@components/views/ContextMenu'
 import InputSheet from '@components/views/InputSheet'
+import { useChatGenerating } from '@lib/engine/generation/hooks'
 import { Characters } from '@lib/state/characters'
 import { Chats } from '@lib/state/chat'
-import { useChatEditable } from '@lib/state/chat/access'
 import { Logger } from '@lib/state/logger'
 
 type ChatEditPopupProps = {
@@ -19,7 +19,7 @@ type ChatEditPopupProps = {
 
 const ChatEditPopup: React.FC<ChatEditPopupProps> = ({ item, children, onPress }) => {
     const { t } = useTranslation()
-    const editable = useChatEditable(item.id)
+    const editable = !useChatGenerating(item.id)
     const renameInputRef = useBottomSheetRef()
 
     const { characterId } = Characters.useCharacterState(

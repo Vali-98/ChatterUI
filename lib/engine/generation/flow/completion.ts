@@ -86,7 +86,7 @@ export async function generateCompletion(
     common: GenerationFields,
     request: CompletionRequest
 ) {
-    const { chatId, controller, mutationToken } = operation
+    const { chatId, controller } = operation
     controller.signal.throwIfAborted()
     const { fields, target } = await obtainCompletionFields(common, request)
     let text = target.content
@@ -140,7 +140,6 @@ export async function generateCompletion(
             reasoning,
             timings,
             tokenizer: fields.tokenizer,
-            mutationToken,
             updateFinished: true,
         })
     }

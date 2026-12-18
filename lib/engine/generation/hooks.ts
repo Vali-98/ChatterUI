@@ -3,7 +3,7 @@ import { useShallow } from 'zustand/react/shallow'
 
 import { AppSettings } from '@lib/constants/appSettings'
 import { useAppModeStore } from '@lib/state/appMode'
-import { useChatAccessState } from '@lib/state/chat/access'
+import { Chats } from '@lib/state/chat'
 
 import { useGenerationQueue, type Generation } from './store'
 import { useLocalModelResourceState } from '../local/operations'
@@ -31,6 +31,14 @@ export const useChatGeneration = (chatId?: number) =>
 export const useChatGenerating = (chatId?: number) =>
     useGenerationQueue((state) => chatId !== undefined && !!state.generations[chatId])
 
+export const useCharacterGenerating = (characterId?: number) => {
+    const chatIds = useGenerationQueue(useShallow((state) => Object.keys(state.generations)))
+    return (
+        characterId !== undefined &&
+        chatIds.some((id) => Chats.db.query.chatRow(Number(id))?.character_id === characterId)
+    )
+}
+
 export const useSwipeGeneration = (swipeId: number) =>
     useGenerationQueue((state) =>
         Object.values(state.generations).find((generation) => generation.swipeId === swipeId)
@@ -45,9 +53,6 @@ export const useCanStartGeneration = (chatId?: number) => {
             ((mode === 'local' || concurrent === false) &&
                 Object.keys(state.generations).length > 0)
     )
-    const locked = useChatAccessState(
-        (state) => chatId !== undefined && state.leases[chatId] !== undefined
-    )
     const modelBusy = useLocalModelResourceState((state) => state.operations > 0)
-    return chatId !== undefined && !busy && !locked && !(mode === 'local' && modelBusy)
+    return chatId !== undefined && !busy && !(mode === 'local' && modelBusy)
 }

@@ -4,7 +4,6 @@ import { Tokenizer } from '../lib/engine/tokenizer'
 import { Characters } from '../lib/state/characters'
 import { buildBlankCharacterCard } from '../lib/state/characters/schema'
 import type { CharacterCard } from '../lib/state/characters/types'
-import { useChatAccessState } from '../lib/state/chat/access'
 import {
     countMessageTokens,
     createChat,
@@ -147,7 +146,6 @@ let frames: FrameRequestCallback[]
 let frameSpy: jest.SpyInstance
 
 beforeEach(() => {
-    useChatAccessState.setState({ leases: {} })
     jest.resetAllMocks()
     source = createSource()
     frames = []

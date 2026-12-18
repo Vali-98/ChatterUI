@@ -28,7 +28,6 @@ import type { ContextItem, MessageMetadata } from '@lib/engine/dataSources/types
 import { splitReasoning } from '@lib/engine/reasoning/parser'
 import { invalidateSummarySources } from '@lib/summaries/db'
 
-import { assertChatEditable, type ChatMutationOptions } from './access'
 import type {
     Chat,
     ChatMessage,
@@ -387,17 +386,6 @@ const insertMessage = (tx: Transaction, chatId: number, input: MessageInput) => 
     return message.id
 }
 
-const assertMessageEditable = (messageId: number, options: ChatMutationOptions = {}) => {
-    const message = database.query.chatEntries
-        .findFirst({ where: eq(chatEntries.id, messageId) })
-        .sync()
-    if (message) assertChatEditable(message.chat_id, options)
-}
-const assertSwipeEditable = (swipeId: number, options: ChatMutationOptions = {}) => {
-    const swipe = query.swipe(swipeId)
-    if (swipe) assertMessageEditable(swipe.entry_id, options)
-}
-
 const create = {
     chat: (input: ChatInput) =>
         database.transaction((tx) => {
@@ -407,9 +395,8 @@ const create = {
             touchChat(tx, chat.id)
             return chat.id
         }),
-    message: (chatId: number, input: MessageInput, options: ChatMutationOptions = {}) =>
+    message: (chatId: number, input: MessageInput) =>
         database.transaction((tx) => {
-            assertChatEditable(chatId, options)
             const messageId = insertMessage(tx, chatId, input)
             touchChat(tx, chatId)
             return tx.query.chatEntries
@@ -419,13 +406,8 @@ const create = {
                 })
                 .sync()!
         }),
-    turn: (
-        chatId: number,
-        input: { user?: MessageInput; assistant: MessageInput },
-        options: ChatMutationOptions = {}
-    ) =>
+    turn: (chatId: number, input: { user?: MessageInput; assistant: MessageInput }) =>
         database.transaction((tx) => {
-            assertChatEditable(chatId, options)
             if (input.user) insertMessage(tx, chatId, input.user)
             const messageId = insertMessage(tx, chatId, input.assistant)
             touchChat(tx, chatId)
@@ -436,13 +418,8 @@ const create = {
                 })
                 .sync()!
         }),
-    swipe: (
-        messageId: number,
-        input: Omit<SwipeInput, 'active'>,
-        options: ChatMutationOptions = {}
-    ) =>
+    swipe: (messageId: number, input: Omit<SwipeInput, 'active'>) =>
         database.transaction((tx) => {
-            assertMessageEditable(messageId, options)
             tx.update(chatSwipes)
                 .set({ active: false })
                 .where(eq(chatSwipes.entry_id, messageId))
@@ -471,7 +448,6 @@ const update = {
                 .sync()
             if (!message || !swipe || swipe.entry_id !== messageId || !swipe.active)
                 throw new Error('The message or active swipe has changed')
-            assertChatEditable(message.chat_id)
             const previous = tx.query.chatAttachments
                 .findMany({ where: eq(chatAttachments.chat_entry_id, messageId) })
                 .sync()
@@ -511,16 +487,11 @@ const update = {
         }),
     chat: (
         chatId: number,
-        fields: Partial<Pick<typeof chats.$inferInsert, 'name' | 'user_id' | 'scroll_offset'>>,
-        options: ChatMutationOptions = {}
-    ) => {
-        if (fields.user_id !== undefined) assertChatEditable(chatId, options)
-        return database.update(chats).set(fields).where(eq(chats.id, chatId)).run()
-    },
+        fields: Partial<Pick<typeof chats.$inferInsert, 'name' | 'user_id' | 'scroll_offset'>>
+    ) => database.update(chats).set(fields).where(eq(chats.id, chatId)).run(),
     chatTimestamp: (chatId: number) => database.transaction((tx) => touchChat(tx, chatId)),
-    activeSwipe: (swipeId: number, options: ChatMutationOptions = {}) =>
+    activeSwipe: (swipeId: number) =>
         database.transaction((tx) => {
-            assertSwipeEditable(swipeId, options)
             const swipe = tx.query.chatSwipes
                 .findFirst({ where: eq(chatSwipes.id, swipeId) })
                 .sync()
@@ -538,12 +509,9 @@ const update = {
         fields: Partial<Omit<typeof chatSwipes.$inferInsert, 'id' | 'entry_id' | 'active'>> & {
             reasoning?: string | null
             resetReasoningLength?: number | null
-        },
-        options: ChatMutationOptions = {}
+        }
     ) =>
         database.transaction((tx) => {
-            if (Object.keys(fields).some((key) => key !== 'token_length'))
-                assertSwipeEditable(swipeId, options)
             const previous =
                 fields.swipe !== undefined
                     ? tx.query.chatSwipes.findFirst({ where: eq(chatSwipes.id, swipeId) }).sync()
@@ -569,13 +537,11 @@ const update = {
 const remove = {
     chat: (chatId: number) =>
         database.transaction((tx) => {
-            assertChatEditable(chatId)
             touchChat(tx, chatId)
             tx.delete(chats).where(eq(chats.id, chatId)).run()
         }),
     message: (messageId: number) =>
         database.transaction((tx) => {
-            assertMessageEditable(messageId)
             touchMessage(tx, messageId)
             invalidateSummarySources(tx, messageId)
             tx.delete(chatEntries).where(eq(chatEntries.id, messageId)).run()

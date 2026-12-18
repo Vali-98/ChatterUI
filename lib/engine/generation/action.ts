@@ -34,7 +34,7 @@ export async function submitMessage(
     chatId: number,
     input: { text: string; attachmentUris?: string[] }
 ) {
-    const operation = useGenerationQueue.getState().reserve(chatId)
+    const operation = useGenerationQueue.getState().start(chatId)
     if (!operation) return false
     try {
         const chat = Chats.db.query.chatRow(chatId)
@@ -51,7 +51,6 @@ export async function submitMessage(
             },
             {
                 signal: operation.controller.signal,
-                mutationToken: operation.mutationToken,
                 macros: createMacroValues({ char: character.name, user: user.name }, new Date()),
             }
         )
@@ -75,7 +74,7 @@ export async function submitMessage(
 function startCompletion(request: CompletionRequest) {
     const context = Chats.db.query.swipeContext(request.swipeId)
     if (!context) return false
-    const operation = useGenerationQueue.getState().reserve(context.chat_id)
+    const operation = useGenerationQueue.getState().start(context.chat_id)
     if (!operation) return false
     start(operation, async () =>
         generateCompletion(operation, await obtainFields(context.chat_id), request)
@@ -129,14 +128,14 @@ export const regenerateFullResponse = (swipe: ChatSwipe) =>
     })
 
 export function generateChatSummary(chatId: number, options: SummaryOptions = {}) {
-    const operation = useGenerationQueue.getState().reserve(chatId)
+    const operation = useGenerationQueue.getState().start(chatId)
     if (!operation) return false
     start(operation, async () => generateSummary(operation, await obtainFields(chatId), options))
     return true
 }
 
 export function continueChatSummary(chatId: number, summaryId: number, draftContent?: string) {
-    const operation = useGenerationQueue.getState().reserve(chatId)
+    const operation = useGenerationQueue.getState().start(chatId)
     if (!operation) return false
     start(operation, async () =>
         continueSummary(operation, await obtainFields(chatId), summaryId, draftContent)
@@ -145,7 +144,7 @@ export function continueChatSummary(chatId: number, summaryId: number, draftCont
 }
 
 export function regenerateChatSummary(chatId: number, summaryId: number) {
-    const operation = useGenerationQueue.getState().reserve(chatId)
+    const operation = useGenerationQueue.getState().start(chatId)
     if (!operation) return false
     start(operation, async () =>
         regenerateSummary(operation, await obtainFields(chatId), summaryId)
@@ -154,7 +153,7 @@ export function regenerateChatSummary(chatId: number, summaryId: number) {
 }
 
 export function regenerateChatSummaryWithLatestHistory(chatId: number, summaryId: number) {
-    const operation = useGenerationQueue.getState().reserve(chatId)
+    const operation = useGenerationQueue.getState().start(chatId)
     if (!operation) return false
     start(operation, async () =>
         regenerateSummaryWithLatestHistory(operation, await obtainFields(chatId), summaryId)
@@ -163,7 +162,7 @@ export function regenerateChatSummaryWithLatestHistory(chatId: number, summaryId
 }
 
 export function consolidateChatSummaries(chatId: number, ids: number[]) {
-    const operation = useGenerationQueue.getState().reserve(chatId)
+    const operation = useGenerationQueue.getState().start(chatId)
     if (!operation) return false
     start(operation, async () => consolidateSummaries(operation, await obtainFields(chatId), ids))
     return true

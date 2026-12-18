@@ -22,6 +22,7 @@ import HeaderButton from '@components/views/HeaderButton'
 import HeaderTitle from '@components/views/HeaderTitle'
 import { db } from '@db/db'
 import { characterTags, tags } from '@db/schema'
+import { useCharacterGenerating } from '@lib/engine/generation/hooks'
 import { useLiveQueryAsync } from '@lib/hooks/liveQuery'
 import { useDebounceTokenizer } from '@lib/hooks/Tokenizer'
 import { CharacterCard, Characters } from '@lib/state/characters'
@@ -58,6 +59,7 @@ const CharacterEditorScreen = () => {
             }))
         )
 
+    const generating = useCharacterGenerating(characterId)
     const [cardDraft, setCardDraft] = useState<CharacterCard | undefined>(selectedCard)
     const descriptionTokens = useDebounceTokenizer(cardDraft?.description ?? '', 300)
     const { chatId, resetId } = Chats.useChat()
@@ -263,6 +265,7 @@ const CharacterEditorScreen = () => {
                 <ContextMenu.Button
                     label={t('common.actions.delete')}
                     icon="delete"
+                    disabled={generating}
                     onPress={() => {
                         handleDeleteCard()
                     }}

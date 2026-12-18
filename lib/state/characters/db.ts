@@ -11,7 +11,6 @@ import {
     chats,
     tags,
 } from '@db/schema'
-import { assertChatEditable } from '@lib/state/chat/access'
 import { Logger } from '@lib/state/logger'
 
 import { buildBlankCharacterCard } from './schema'
@@ -488,12 +487,6 @@ namespace remove {
     }
 
     export const card = async (characterId: number) => {
-        const ownedChats = database
-            .select({ id: chats.id })
-            .from(chats)
-            .where(eq(chats.character_id, characterId))
-            .all()
-        for (const chat of ownedChats) assertChatEditable(chat.id)
         database.delete(characters).where(eq(characters.id, characterId)).run()
         await database
             .delete(tags)

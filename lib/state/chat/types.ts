@@ -10,8 +10,6 @@ import type {
     chatSwipes,
 } from '@db/schema'
 
-import type { ChatMutationOptions } from './access'
-
 export type ChatMessage = ChatEntryType & {
     swipes: ChatSwipe[]
     attachments: ChatAttachmentType[]
@@ -21,7 +19,7 @@ export type Chat = ChatType & { messages: ChatMessage[] }
 
 export type ScrollData = { cause: 'search' | 'saveScroll'; index: number }
 
-export type UpdateSwipeOptions = ChatMutationOptions & {
+export type UpdateSwipeOptions = {
     resetReasoningLength?: number | null
     reasoning?: string | null
     startedAt?: Date

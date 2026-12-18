@@ -61,11 +61,7 @@ export async function generateTitle(operation: Generation, common: GenerationFie
                 .trim()
             if (!title) throw new Error('Generated title was blank')
             if (Chats.db.query.chatName(operation.chatId) === 'New Chat')
-                Chats.db.update.chat(
-                    operation.chatId,
-                    { name: title },
-                    { mutationToken: operation.mutationToken }
-                )
+                Chats.db.update.chat(operation.chatId, { name: title })
         },
     })
 }

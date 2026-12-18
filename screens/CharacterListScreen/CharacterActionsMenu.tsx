@@ -6,6 +6,7 @@ import { View } from 'react-native'
 import Alert from '@components/views/Alert'
 import ContextMenu from '@components/views/ContextMenu'
 import { useConnectionStore } from '@lib/engine/api/connectionStore'
+import { useCharacterGenerating } from '@lib/engine/generation/hooks'
 import { CharacterCardSummary, Characters } from '@lib/state/characters'
 import { Chats } from '@lib/state/chat'
 import { Instructs } from '@lib/state/instructs'
@@ -26,6 +27,7 @@ const CharacterActionsMenu: React.FC<CharacterActionsMenuProps> = ({
     const { t } = useTranslation()
     const path = usePathname()
     const router = useRouter()
+    const generating = useCharacterGenerating(character.id)
 
     const { setId } = Chats.useChat()
     const selectUserCard = Characters.useUserStore((state) => state.setCard)
@@ -150,6 +152,7 @@ const CharacterActionsMenu: React.FC<CharacterActionsMenuProps> = ({
                     icon="delete"
                     closeOnPress={false}
                     onPress={handleDeleteCard}
+                    disabled={generating}
                     variant="warning"
                 />
             </ContextMenu.Body>

@@ -10,7 +10,6 @@ import { generateCompletion } from '../lib/engine/generation/flow/completion'
 import { useGenerationQueue } from '../lib/engine/generation/store'
 import { Characters } from '../lib/state/characters'
 import { Chats } from '../lib/state/chat'
-import { acquireChatLease, releaseChatLease, useChatAccessState } from '../lib/state/chat/access'
 import { Logger } from '../lib/state/logger'
 
 jest.mock('../lib/background/service', () => ({
@@ -47,7 +46,6 @@ jest.mock('../lib/storage/mmkv', () => ({ mmkv: { getBoolean: () => false } }))
 beforeEach(() => {
     jest.clearAllMocks()
     useGenerationQueue.setState({ generations: {} })
-    useChatAccessState.setState({ leases: {} })
     jest.mocked(Chats.db.query.chatRow).mockReturnValue({ character_id: 1 } as never)
     jest.mocked(Chats.db.query.swipeContext).mockReturnValue({ chat_id: 1 } as never)
     jest.mocked(Chats.db.query.swipe).mockReturnValue({
@@ -89,15 +87,12 @@ test('continue and regenerate read current swipe data rather than stale UI objec
     )
 })
 
-test('send reserves the chat before creating its turn and passes attachment ownership to chat actions', async () => {
-    jest.mocked(Chats.actions.createTurn).mockImplementationOnce(
-        async (_chatId, input, options) => {
-            expect(useChatAccessState.getState().leases[1]).toBe(options.mutationToken)
-            expect(useGenerationQueue.getState().generations[1]).toBeDefined()
-            expect(input.attachmentUris).toEqual(['file:///audio.wav'])
-            return { swipes: [{ id: 10, active: true }] } as never
-        }
-    )
+test('send starts generation state before creating its turn and passes attachment ownership to chat actions', async () => {
+    jest.mocked(Chats.actions.createTurn).mockImplementationOnce(async (_chatId, input) => {
+        expect(useGenerationQueue.getState().generations[1]).toBeDefined()
+        expect(input.attachmentUris).toEqual(['file:///audio.wav'])
+        return { swipes: [{ id: 10, active: true }] } as never
+    })
     expect(await submitMessage(1, { text: 'Hello', attachmentUris: ['file:///audio.wav'] })).toBe(
         true
     )
@@ -107,12 +102,11 @@ test('send reserves the chat before creating its turn and passes attachment owne
     })
 })
 
-test('turn creation failure never starts generation and releases the reservation', async () => {
+test('turn creation failure never starts generation and clears generation state', async () => {
     jest.mocked(Chats.actions.createTurn).mockRejectedValueOnce(new Error('Copy failed'))
     expect(await submitMessage(1, { text: 'Hello' })).toBe(false)
     expect(generateCompletion).not.toHaveBeenCalled()
     expect(useGenerationQueue.getState().generations).toEqual({})
-    expect(useChatAccessState.getState().leases).toEqual({})
     expect(Logger.errorToast).toHaveBeenCalledWith(
         expect.any(String),
         expect.objectContaining({ message: 'Copy failed' })
@@ -129,15 +123,31 @@ test('request failure shows an error and releases the chat', async () => {
     await new Promise<void>((resolve) => setImmediate(resolve))
     expect(Logger.errorToast).toHaveBeenCalledWith(expect.any(String), error)
     expect(useGenerationQueue.getState().generations).toEqual({})
-    expect(useChatAccessState.getState().leases).toEqual({})
 })
 
-test('summary actions cannot start while their chat is locked', () => {
-    const token = acquireChatLease(1)
+test('summary actions cannot start while their chat already has a generation', () => {
+    const operation = useGenerationQueue.getState().start(1)!
     expect(generateChatSummary(1)).toBe(false)
     expect(continueChatSummary(1, 2)).toBe(false)
     expect(regenerateChatSummary(1, 2)).toBe(false)
+    expect(useGenerationQueue.getState().generations[1]).toBe(operation)
+    useGenerationQueue.getState().finish(operation)
+})
+
+test('a second send is rejected while the first turn is still being prepared', async () => {
+    let finishPreparation!: () => void
+    const preparing = new Promise<void>((resolve) => {
+        finishPreparation = resolve
+    })
+    jest.mocked(Chats.actions.createTurn).mockImplementationOnce(async () => {
+        await preparing
+        return { swipes: [{ id: 10, active: true }] } as never
+    })
+    const first = submitMessage(1, { text: 'First' })
+    expect(await submitMessage(1, { text: 'Second' })).toBe(false)
+    expect(Chats.actions.createTurn).toHaveBeenCalledTimes(1)
+    finishPreparation()
+    expect(await first).toBe(true)
+    await new Promise<void>((resolve) => setImmediate(resolve))
     expect(useGenerationQueue.getState().generations).toEqual({})
-    expect(useChatAccessState.getState().leases[1]).toBe(token)
-    releaseChatLease(1, token)
 })

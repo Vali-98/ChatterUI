@@ -2,7 +2,6 @@ import { db as database } from '../db/db'
 import { migrateSwipeReasoning } from '../db/reasoningMigration'
 import { authorNotes, characters, summarySources } from '../db/schema'
 import { contextAuthorNotes, contextHistory } from '../lib/queries/contextAllocation'
-import { acquireChatLease, releaseChatLease, useChatAccessState } from '../lib/state/chat/access'
 import { db, loadMessageMetadata, loadMessages } from '../lib/state/chat/db'
 import {
     acceptSummary,
@@ -97,7 +96,6 @@ afterAll(() => connection?.close())
 
 describeSQLite('chat database integration', () => {
     beforeEach(() => {
-        useChatAccessState.setState({ leases: {} })
         reset()
     })
 
@@ -561,30 +559,9 @@ describeSQLite('chat database integration', () => {
     })
 })
 
-describeSQLite('chat mutation ownership and turn transactions', () => {
+describeSQLite('chat turn transactions', () => {
     beforeEach(() => {
-        useChatAccessState.setState({ leases: {} })
         reset()
-    })
-    test('a leased chat blocks edits and deletion while its owner can save output', () => {
-        const chatId = db.create.chat({ character_id: 1, messages: [message('original')] })
-        const entry = db.query.chat(chatId)!.messages[0]
-        const swipe = entry.swipes[0]
-        const token = acquireChatLease(chatId)
-        expect(() => db.delete.chat(chatId)).toThrow('busy')
-        expect(() => db.delete.message(entry.id)).toThrow('busy')
-        expect(() => db.update.swipe(swipe.id, { swipe: 'external edit' })).toThrow('busy')
-        expect(() => db.update.activeSwipe(swipe.id)).toThrow('busy')
-        expect(() => db.create.swipe(entry.id, { swipe: 'new' })).toThrow('busy')
-        expect(() => db.update.chat(chatId, { name: 'rename' })).not.toThrow()
-        expect(db.query.chatRow(chatId)?.name).toBe('rename')
-        expect(() => db.update.chat(chatId, { user_id: 2 })).toThrow('busy')
-        expect(() => db.update.chat(chatId, { scroll_offset: 2 })).not.toThrow()
-        expect(() => db.update.swipe(swipe.id, { token_length: 12 })).not.toThrow()
-        db.update.swipe(swipe.id, { swipe: 'owned output' }, { mutationToken: token })
-        expect(db.query.swipe(swipe.id)?.swipe).toBe('owned output')
-        releaseChatLease(chatId, token)
-        expect(() => db.delete.chat(chatId)).not.toThrow()
     })
     test('assistant insertion failure rolls back the user message too', () => {
         const chatId = db.create.chat({ character_id: 1 })
@@ -603,7 +580,6 @@ describeSQLite('chat mutation ownership and turn transactions', () => {
 
 describeSQLite('separate swipe reasoning', () => {
     beforeEach(() => {
-        useChatAccessState.setState({ leases: {} })
         reset()
     })
     const create = () => {
@@ -648,9 +624,6 @@ describeSQLite('separate swipe reasoning', () => {
         db.update.swipe(swipeId, { reasoning: 'Original and continued', resetReasoningLength: 8 })
         db.update.swipe(swipeId, { reasoning: 'Edited' })
         expect(db.query.reasoning(swipeId)).toMatchObject({ content: 'Edited', reset_length: 8 })
-        const lease = acquireChatLease(chatId)
-        expect(() => db.update.swipe(swipeId, { reasoning: 'Forbidden' })).toThrow()
-        releaseChatLease(chatId, lease)
         db.delete.chat(chatId)
         expect(db.query.reasoning(swipeId)).toBeUndefined()
     })
@@ -730,7 +703,6 @@ describeSQLite('separate swipe reasoning', () => {
 
 describeSQLite('paged inference history', () => {
     beforeEach(() => {
-        useChatAccessState.setState({ leases: {} })
         reset()
     })
     test('metadata pages respect the request boundary and exclude summary coverage before loading bodies', () => {
@@ -800,7 +772,6 @@ describeSQLite('paged inference history', () => {
 
 describeSQLite('summary consolidation provenance', () => {
     beforeEach(() => {
-        useChatAccessState.setState({ leases: {} })
         reset()
     })
     const setup = () => {
