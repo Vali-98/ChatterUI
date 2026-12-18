@@ -1,5 +1,5 @@
 {
-    "tts.globalPlayer": "全局 TTS 播放器",
+    "tts.globalPlayer": "全局朗读播放器",
     "tts.globalPlayerDescription": "在聊天以外继续播放。关闭后，离开聊天界面将停止并断开播放。",
     "tts.keepPlayerOpen": "播放结束后保持播放器打开",
     "tts.keepPlayerOpenDescription": "播放结束后保留重播和关闭按钮。",

@@ -64,7 +64,7 @@
     "common.labels.results": "结果",
     "common.labels.selected": "已选",
     "common.labels.suggestions": "建议",
-    "common.labels.tokens": "代币",
+    "common.labels.tokens": "词元",
     "common.labels.version": "版本",
     "common.messages.importingFile": "正在导入文件...",
     "common.messages.successfullyImported": "导入成功！",

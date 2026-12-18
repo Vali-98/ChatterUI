@@ -1,5 +1,5 @@
 {
-    "chat.attachments.estimatedTokens": "≈{{count}} token（估算）",
+    "chat.attachments.estimatedTokens": "约 {{count}} 个词元",
     "chat.attachments.title": "附件",
     "chat.attachments.empty": "暂无附件",
     "chat.attachments.remove": "移除附件",
