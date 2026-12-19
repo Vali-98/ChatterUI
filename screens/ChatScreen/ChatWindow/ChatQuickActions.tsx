@@ -36,7 +36,7 @@ const ChatQuickActions: React.FC<ChatActionProps> = ({ entryId, isGenerating, sw
     const { t } = useTranslation()
     const { color } = Theme.useTheme()
     const [quickDelete] = useMMKVBoolean(AppSettings.QuickDelete)
-    const { chatId, setId } = Chats.useChat()
+    const { chatId } = Chats.useChatState(useShallow((state) => ({ chatId: state.id })))
 
     const handleEnableEdit = () => {
         setShowOptions(undefined)
@@ -61,7 +61,7 @@ const ChatQuickActions: React.FC<ChatActionProps> = ({ entryId, isGenerating, sw
                             return
                         }
                         setShowOptions(undefined)
-                        setId(newChatId)
+                        Chats.actions.loadChat(newChatId)
                     },
                 },
             ],

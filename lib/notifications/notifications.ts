@@ -58,7 +58,6 @@ export async function registerForPushNotificationsAsync() {
 
 export function useAppStateNotificationObserver() {
     const [useAuth] = useMMKVBoolean(AppSettings.LocallyAuthenticateUser)
-    const { setId } = Chats.useChat()
     const opening = useRef(false)
     const { setCard } = Characters.useCharacterState()
 
@@ -75,7 +74,7 @@ export function useAppStateNotificationObserver() {
                 opening.current = true
                 Logger.info('Loading chat from notification')
                 try {
-                    if (!(await setId(chatId))) return
+                    if (!(await Chats.actions.loadChat(chatId))) return
                     setCard(characterId)
                     router.navigate('/chat')
                     Notifications.clearLastNotificationResponse()
@@ -86,7 +85,7 @@ export function useAppStateNotificationObserver() {
                 }
             }
         },
-        [useAuth, setId, setCard]
+        [useAuth, setCard]
     )
 
     useEffect(() => {

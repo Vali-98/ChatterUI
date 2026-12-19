@@ -26,7 +26,7 @@ type SwipesProps = {
 
 const ChatSwipes: React.FC<SwipesProps> = ({ isGenerating, isGreeting, swipe }) => {
     const styles = useStyles()
-    const { chatId } = Chats.useChat()
+    const chatId = Chats.useChatState((state) => state.id)
     const canGenerate = useCanStartGeneration(chatId)
     const { data: swipeIdListData } = useLiveQueryAsync(Chats.db.live.swipeIds(swipe.entry_id), {
         key: ['swipe-ids', swipe.entry_id],

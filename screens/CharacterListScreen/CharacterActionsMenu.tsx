@@ -29,7 +29,6 @@ const CharacterActionsMenu: React.FC<CharacterActionsMenuProps> = ({
     const router = useRouter()
     const generating = useCharacterGenerating(character.id)
 
-    const { setId } = Chats.useChat()
     const selectUserCard = Characters.useUserStore((state) => state.setCard)
     const setInstruct = Instructs.useInstruct((state) => state.load)
     const setConnection = useConnectionStore((state) => state.setActiveConnection)
@@ -70,7 +69,7 @@ const CharacterActionsMenu: React.FC<CharacterActionsMenuProps> = ({
                 Logger.errorToast(t('character.list.errors.chatCreationFailed'))
                 return
             }
-            await setId(chatId)
+            await Chats.actions.loadChat(chatId)
             router.push('/chat')
         } catch (error) {
             Logger.errorToast(t('character.list.errors.load', { error }))

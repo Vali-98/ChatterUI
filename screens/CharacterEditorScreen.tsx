@@ -62,7 +62,9 @@ const CharacterEditorScreen = () => {
     const generating = useCharacterGenerating(characterId)
     const [cardDraft, setCardDraft] = useState<CharacterCard | undefined>(selectedCard)
     const descriptionTokens = useDebounceTokenizer(cardDraft?.description ?? '', 300)
-    const { chatId, resetId } = Chats.useChat()
+    const { chatId, reset } = Chats.useChatState(
+        useShallow((state) => ({ chatId: state.id, reset: state.reset }))
+    )
     const backgroundImage = selectedCard?.background_image
     const setShowViewer = useAvatarViewerStore((state) => state.setShow)
     const [isDirty, setIsDirty] = useState(false)
@@ -147,7 +149,7 @@ const CharacterEditorScreen = () => {
                     onPress: async () => {
                         await Characters.actions.deleteCard(characterId ?? -1)
                         clearCharacterSelection()
-                        resetId()
+                        reset()
                         setIsDirty(false)
                         Logger.info(t('character.editor.messages.deleted', { name: characterName }))
                     },

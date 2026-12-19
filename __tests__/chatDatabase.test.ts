@@ -10,10 +10,8 @@ import {
     createSummaryDraft,
     deleteSummary as deleteSummaryRow,
     getSummary,
-    restrictSummarySources,
     updateSummary,
 } from '../lib/summaries/db'
-import { selectSummarySources } from '../lib/summaries/history'
 
 jest.mock('../lib/state/chat', () => ({ Chats: { db: require('../lib/state/chat/db').db } }))
 
@@ -259,6 +257,23 @@ describeSQLite('chat database integration', () => {
         expect(getSummary(draft.id)?.error).toEqual({ reason, message: messageText })
     })
 
+    test('summary cutoff protects recent history and ignores blank assistant placeholders', () => {
+        const chatId = db.create.chat({
+            character_id: 1,
+            messages: Array.from({ length: 7 }, (_, index) => ({
+                ...message(`Message ${index}`),
+                is_user: index % 2 === 1,
+            })),
+        })
+        const history = db.query.chat(chatId)!.messages
+        expect(db.query.historyCutoff(chatId, history.at(-1)!.id)).toBe(history[4].id)
+        db.create.message(chatId, { ...message('New question'), is_user: true })
+        const pending = db.create.message(chatId, message('   '))
+        expect(db.query.historyCutoff(chatId, pending.id)).toBe(history[4].id)
+        const shortChat = db.create.chat({ character_id: 1, messages: [message('Only reply')] })
+        expect(db.query.historyCutoff(shortChat, Infinity)).toBeUndefined()
+    })
+
     test('summary coverage invalidates atomically on text changes, swipe selection and deletion', () => {
         const chatId = db.create.chat({
             character_id: 1,
@@ -269,7 +284,7 @@ describeSQLite('chat database integration', () => {
             ],
         })
         const history = db.query.chat(chatId)!.messages
-        const draft = createSummaryDraft(chatId, selectSummarySources(history, []))
+        const draft = createSummaryDraft(chatId, history.slice(0, 2))
         updateSummary(draft.id, { content: 'Memory' })
         acceptSummary(draft.id)
         const first = history[0].swipes[0]
@@ -304,7 +319,7 @@ describeSQLite('chat database integration', () => {
             ],
         })
         const history = db.query.chat(chatId)!.messages
-        const sources = selectSummarySources(history, [])
+        const sources = history.slice(0, 2)
         const draft = createSummaryDraft(chatId, sources)
         expect(() => createSummaryDraft(chatId, sources)).toThrow()
         db.update.swipe(history[0].swipes[0].id, { swipe: 'changed while running' })
@@ -314,9 +329,6 @@ describeSQLite('chat database integration', () => {
             'Source history changed'
         )
         expect(getSummary(draft.id)?.status).toBe('draft')
-        restrictSummarySources(draft.id, [sources[0]])
-        expect(getSummary(draft.id)?.source_changed).toBe(true)
-        expect(getSummary(draft.id)?.end_entry_id).toBe(sources[0].id)
         updateSummary(draft.id, { status: 'discarded' })
         expect(() => createSummaryDraft(chatId, sources)).not.toThrow()
         db.delete.chat(chatId)
@@ -333,7 +345,7 @@ describeSQLite('chat database integration', () => {
             ],
         })
         const history = db.query.chat(chatId)!.messages
-        const draft = createSummaryDraft(chatId, selectSummarySources(history, []))
+        const draft = createSummaryDraft(chatId, history.slice(0, 2))
         const replacement = db.create.swipe(history[0].id, { swipe: 'replacement' })
         updateSummary(draft.id, { content: 'Memory' })
         acceptSummary(draft.id)

@@ -44,8 +44,6 @@ const ChatsDrawer = () => {
         setShow(Drawer.ID.CHATLIST, b)
     }
 
-    const { setId } = Chats.useChat()
-
     const [searchResults, setSearchResults] = useState<
         Awaited<ReturnType<typeof Chats.db.query.searchResults>>
     >([])
@@ -55,7 +53,7 @@ const ChatsDrawer = () => {
     const [searchQuery, setSearchQuery] = useState('')
 
     const handleLoadChat = async (chatId: number) => {
-        await setId(chatId)
+        await Chats.actions.loadChat(chatId)
         setShowDrawer(false)
     }
 

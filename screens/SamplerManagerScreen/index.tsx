@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { StyleSheet, Text, View } from 'react-native'
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { useShallow } from 'zustand/react/shallow'
 
 import DropdownSheet from '@components/input/DropdownSheet'
 import HorizontalSelector from '@components/input/HorizontalSelector'
@@ -17,11 +18,11 @@ import HeaderTitle from '@components/views/HeaderTitle'
 import InputSheet from '@components/views/InputSheet'
 import { SamplerID, Samplers } from '@lib/constants/samplerData'
 import { APISampler } from '@lib/engine/api/builder.types'
+import { useActiveConnectionTemplate } from '@lib/engine/api/connectionStore'
 import { localSamplerData } from '@lib/engine/local/samplers'
-import { useActiveConnection } from '@lib/hooks/ActiveConnection'
 import { useAppMode } from '@lib/state/appMode'
 import { Logger } from '@lib/state/logger'
-import { useSamplers } from '@lib/state/samplerStore'
+import { useSamplerStore, useCurrentSampler } from '@lib/state/samplerStore'
 import { Theme } from '@lib/theme/themeManager'
 import { FileOperations } from '@lib/utils/file'
 
@@ -32,21 +33,28 @@ const SamplerManagerScreen = () => {
     const { appMode } = useAppMode()
     const newSamplerInputRef = useBottomSheetRef()
 
+    const currentConfig = useCurrentSampler()!
     const {
         addSamplerConfig,
         deleteSamplerConfig,
-        changeConfig,
+        setCurrentConfig,
         updateCurrentConfig,
-        currentConfigId,
-        currentConfig,
         configList,
-    } = useSamplers()
+    } = useSamplerStore(
+        useShallow((state) => ({
+            addSamplerConfig: state.addSamplerConfig,
+            deleteSamplerConfig: state.deleteSamplerConfig,
+            setCurrentConfig: state.setCurrentConfig,
+            updateCurrentConfig: state.updateCurrentConfig,
+            configList: state.configList,
+        }))
+    )
 
-    const { activeTemplate } = useActiveConnection()
+    const { apiConfig } = useActiveConnectionTemplate()
 
     const getSamplerList = (): APISampler[] => {
         if (appMode === 'local') return localSamplerData
-        return activeTemplate?.request.samplerFields ?? []
+        return apiConfig?.request.samplerFields ?? []
     }
 
     const handleExportSampler = () => {
@@ -74,7 +82,7 @@ const SamplerManagerScreen = () => {
                     label: t('sampler.alert.delete.title'),
                     onPress: async () => {
                         try {
-                            await deleteSamplerConfig(currentConfigId)
+                            await deleteSamplerConfig(currentConfig.id)
                         } catch (error) {
                             Logger.errorToast(t('sampler.alert.delete.title'), error)
                         }
@@ -149,7 +157,7 @@ const SamplerManagerScreen = () => {
                 data={configList}
                 onChangeValue={(item) => {
                     if (item.id === currentConfig.id) return
-                    changeConfig(item.id)
+                    setCurrentConfig(item.id)
                 }}
                 labelExtractor={(item) => item.name}
             />

@@ -26,7 +26,7 @@ const ChatTTS = ({ swipe }: { swipe: ChatSwipe }) => {
     const active = useTTSState(
         (state) => state.session?.swipeId === swipe.id && isTTSActive(state.session)
     )
-    const { chatId } = Chats.useChat()
+    const chatId = Chats.useChatState((state) => state.id)
     const generating = useChatGenerating(chatId)
     const opacity = useSharedValue(1)
     useEffect(() => {

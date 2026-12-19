@@ -29,7 +29,12 @@ import { Instructs } from '../lib/state/instructs'
 import { defaultInstructs } from '../lib/state/instructs/defaults'
 import { getCurrentSampler } from '../lib/state/samplerStore'
 import { mmkv } from '../lib/storage/mmkv'
-import { deleteSummary, prepareSummary, startSummaryDraft } from '../lib/summaries/actions'
+import {
+    deleteSummary,
+    prepareSummary,
+    prepareSummaryWithLatestHistory,
+    startSummaryDraft,
+} from '../lib/summaries/actions'
 import { createSummaryDraft, getSummary } from '../lib/summaries/db'
 import { useSummarySettingsStore, type SummarySettings } from '../lib/summaries/settingsStore'
 import { startTTSSession, appendTTSText, finishTTSSource } from '../lib/tts/player'
@@ -836,6 +841,28 @@ test('replacement gaps remain ordered and covered message bodies are never fetch
     expect(ids).not.toContain(1)
     expect(ids).not.toContain(2)
     expect(ids).not.toContain(4)
+})
+
+test('summary preparation selects uncovered history without crossing existing coverage', () => {
+    mockSummaries.push(summary(1, 3, 4, 'Later memory'))
+    expect(prepareSummary(1, 4).range).toEqual({ startEntryId: 1, endEntryId: 2 })
+    mockSummaries[0] = summary(1, 1, 2, 'Earlier memory')
+    expect(prepareSummary(1, 4).range).toEqual({ startEntryId: 3, endEntryId: 4 })
+})
+
+test('regeneration keeps the draft range while latest-history replacement can expand it', () => {
+    mockSummaries.push(summary(1, 1, 2, 'Earlier memory'))
+    mockSummaries.push({ ...summary(2, 1, 2, 'Draft'), status: 'draft', replaces_id: 1 })
+    expect(prepareSummary(1, 4, { summaryId: 2 }).range).toEqual({ startEntryId: 1, endEntryId: 2 })
+    expect(prepareSummaryWithLatestHistory(1, 4, 2).range).toEqual({
+        startEntryId: 1,
+        endEntryId: 4,
+    })
+    mockSummaries.push(summary(3, 3, 4, 'Later memory'))
+    expect(prepareSummaryWithLatestHistory(1, 4, 2).range).toEqual({
+        startEntryId: 1,
+        endEntryId: 2,
+    })
 })
 
 test('draft coverage is restricted to actual included messages', () => {

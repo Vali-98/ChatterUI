@@ -38,7 +38,7 @@ jest.mock('../lib/state/characters', () => ({
     Characters: { useCharacterState: jest.fn(() => ({ setCard: jest.fn() })) },
 }))
 jest.mock('../lib/state/chat', () => ({
-    Chats: { useChat: jest.fn(() => ({ chatId: 1, setId: jest.fn(async () => true) })) },
+    Chats: { actions: { loadChat: jest.fn(async () => true) } },
 }))
 jest.mock('../lib/state/logger', () => ({ Logger: { info: jest.fn(), error: jest.fn() } }))
 jest.mock('../components/views/Alert', () => ({
@@ -230,9 +230,8 @@ test('notification taps open another chat with character zero despite an existin
                 .mock.calls.at(-1)![0]
             onResponse(response)
         })
-        const chat = jest.mocked(Chats.useChat).mock.results.at(-1)!.value
         const character = jest.mocked(Characters.useCharacterState).mock.results.at(-1)!.value
-        expect(chat.setId).toHaveBeenCalledWith(3)
+        expect(Chats.actions.loadChat).toHaveBeenCalledWith(3)
         expect(character.setCard).toHaveBeenCalledWith(0)
         expect(router.navigate).toHaveBeenCalledWith('/chat')
         expect(Notifications.clearLastNotificationResponse).toHaveBeenCalledTimes(1)

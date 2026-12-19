@@ -1,8 +1,6 @@
-import { getDocumentAsync } from 'expo-document-picker'
 import { t } from 'i18next'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { useShallow } from 'zustand/react/shallow'
 
 import {
     defaultSamplerConfig,
@@ -13,7 +11,6 @@ import {
 import { Storage } from '@lib/constants/storageKeys'
 import { Logger } from '@lib/state/logger'
 import { createMMKVStorage } from '@lib/storage/mmkv'
-import { FileOperations } from '@lib/utils/file'
 
 import { CharacterLinks } from './characters/links'
 
@@ -133,21 +130,6 @@ export const useSamplerStore = create<SamplerStore>()(
     )
 )
 
-export const useSamplers = () => {
-    const state = useSamplerStore(
-        useShallow((state) => ({
-            currentConfigId: state.currentConfigId,
-            configList: state.configList,
-            addSamplerConfig: state.addSamplerConfig,
-            deleteSamplerConfig: state.deleteSamplerConfig,
-            changeConfig: state.setCurrentConfig,
-            updateCurrentConfig: state.updateCurrentConfig,
-        }))
-    )
-    const currentConfig = state.configList.find((config) => config.id === state.currentConfigId)!
-    return { ...state, currentConfig }
-}
-
 export function getCurrentSampler() {
     const { configList, currentConfigId } = useSamplerStore.getState()
     return configList.find((config) => config.id === currentConfigId)!.data
@@ -157,28 +139,6 @@ export function useCurrentSampler(): SamplerConfig | undefined {
     return useSamplerStore((state) =>
         state.configList.find((config) => config.id === state.currentConfigId)
     )
-}
-
-export async function importConfigFile(): Promise<Omit<SamplerConfig, 'id'> | undefined> {
-    try {
-        const result = await getDocumentAsync({ type: ['application/*'] })
-        if (
-            result.canceled ||
-            (!result.assets[0].name.endsWith('json') && !result.assets[0].name.endsWith('settings'))
-        ) {
-            Logger.errorToast(t('common.errors.invalidFileType'))
-            return
-        }
-        const {
-            assets: [asset],
-        } = result
-        const name = asset.name.replace(`.json`, '').replace('.settings', '').replace(' ', '_')
-        const data = await FileOperations.readStringAsync(asset.uri)
-
-        return { data: JSON.parse(data), name: name }
-    } catch (e) {
-        Logger.errorToast(t('sampler.toast.failedToImport'), e)
-    }
 }
 
 export function fixSamplerConfig(config: SamplerConfigData) {

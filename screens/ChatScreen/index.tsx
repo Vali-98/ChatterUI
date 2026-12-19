@@ -50,7 +50,13 @@ const ChatScreen = () => {
         }
     })
 
-    const { chatId, setId, resetId, scrollData } = Chats.useChat()
+    const { chatId, scrollData, reset } = Chats.useChatState(
+        useShallow((state) => ({
+            chatId: state.id,
+            scrollData: state.scrollData,
+            reset: state.reset,
+        }))
+    )
 
     const { showSettings, showChats } = Drawer.useDrawerStore(
         useShallow((state) => ({
@@ -62,14 +68,14 @@ const ChatScreen = () => {
     useEffect(() => {
         return () => {
             clearCharacterSelection()
-            resetId()
+            reset()
         }
-    }, [clearCharacterSelection, resetId])
+    }, [clearCharacterSelection, reset])
 
     const handleCreateChat = async () => {
         if (characterId)
             Chats.actions.createChat(characterId).then((chatId) => {
-                if (chatId) setId(chatId)
+                if (chatId) Chats.actions.loadChat(chatId)
             })
     }
 

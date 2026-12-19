@@ -17,7 +17,7 @@ const ChatDrawerItem: React.FC<ChatDrawerItemProps> = ({ item, onLoad }) => {
     const styles = useStyles()
     const { spacing, color } = Theme.useTheme()
     const date = new Date(item.last_modified ?? 0)
-    const { chatId } = Chats.useChat()
+    const chatId = Chats.useChatState((state) => state.id)
     return (
         <ChatEditPopup item={item} onPress={() => onLoad(item.id)}>
             <View style={item.id === chatId ? styles.chatItemActive : styles.chatItem}>

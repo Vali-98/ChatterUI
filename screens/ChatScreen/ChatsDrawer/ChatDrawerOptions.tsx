@@ -35,7 +35,9 @@ const ChatEditPopup: React.FC<ChatEditPopupProps> = ({ item, children, onPress }
         }))
     )
 
-    const { setId, chatId, resetId } = Chats.useChat()
+    const { chatId, reset } = Chats.useChatState(
+        useShallow((state) => ({ chatId: state.id, reset: state.reset }))
+    )
 
     const handleDeleteChat = (close: () => void) => {
         Alert.alert({
@@ -53,10 +55,10 @@ const ChatEditPopup: React.FC<ChatEditPopupProps> = ({ item, children, onPress }
                             const chatId = returnedChatId
                                 ? returnedChatId
                                 : await Chats.actions.createChat(characterId)
-                            chatId && (await setId(chatId))
+                            chatId && (await Chats.actions.loadChat(chatId))
                         } else if (item.id === chatId) {
                             Logger.errorToast(t('chat.drawer.errors.defaultChatFailed'))
-                            resetId()
+                            reset()
                         }
                         close()
                     },

@@ -69,7 +69,7 @@ const ChatInput = () => {
     const recordingSheetRef = useBottomSheetRef()
     const setHeight = useChatControlLayoutState((state) => state.setInputHeight)
 
-    const { chatId } = Chats.useChat()
+    const chatId = Chats.useChatState((state) => state.id)
     const { pickAudio, isPreparingAudio } = useAudioAttachmentPicker(chatId, (selected) => {
         setAttachments((current) => [...current, ...selected])
     })

@@ -162,14 +162,6 @@ export const resetConsolidationDraft = (id: number, ids: number[]) =>
             throw new Error('No consolidation draft')
         return writeConsolidationSources(tx, id, draft.chat_id, ids)
     })
-export const restrictConsolidationSources = (id: number, ids: number[]) =>
-    db.transaction((tx) => {
-        const draft = tx.select().from(chatSummaries).where(eq(chatSummaries.id, id)).get()!
-        const content = draft.content
-        writeConsolidationSources(tx, id, draft.chat_id, ids)
-        tx.update(chatSummaries).set({ content }).where(eq(chatSummaries.id, id)).run()
-    })
-
 export const summaryIdentity = (id: number) =>
     db.select({ id: chatSummaries.id }).from(chatSummaries).where(eq(chatSummaries.id, id))
 export const getSummary = (id: number) =>
@@ -214,30 +206,6 @@ export const createSummaryDraft = (chatId: number, messages: ChatMessage[], repl
             )
             .run()
         return draft
-    })
-
-export const restrictSummarySources = (id: number, messages: ChatMessage[]) =>
-    db.transaction((tx) => {
-        const ids = new Set(messages.map((message) => message.id))
-        const sources = tx
-            .select()
-            .from(summarySources)
-            .where(eq(summarySources.summary_id, id))
-            .all()
-        for (const source of sources)
-            if (!ids.has(source.entry_id))
-                tx.delete(summarySources)
-                    .where(
-                        and(
-                            eq(summarySources.summary_id, id),
-                            eq(summarySources.entry_id, source.entry_id)
-                        )
-                    )
-                    .run()
-        tx.update(chatSummaries)
-            .set({ start_entry_id: messages[0].id, end_entry_id: messages.at(-1)!.id })
-            .where(eq(chatSummaries.id, id))
-            .run()
     })
 
 // Called inside the same transaction as the source mutation, including while a draft runs.
