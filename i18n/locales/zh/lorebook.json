@@ -1,7 +1,7 @@
 {
-    "lorebook.delete.description": "您确定要删除“%%%%% ” 吗 ?\n\n这一点是无法消除的。",
+    "lorebook.delete.description": "您确定要删除“{{name}}”吗？\n\n此操作无法撤销。",
     "lorebook.delete.title": "删除乐谱",
-    "lorebook.deleteEntry.description": "您确定要删除“% 1 ” 条目吗 ?\n\n这一点是无法消除的。",
+    "lorebook.deleteEntry.description": "您确定要删除条目“{{name}}”吗？\n\n此操作无法撤销。",
     "lorebook.deleteEntry.title": "删除条目",
     "lorebook.empty": "无 Lorebook 添加",
     "lorebook.fields.caseSensitive": "区分大小写",

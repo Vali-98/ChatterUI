@@ -16,7 +16,7 @@
     "chat.reasoning.generating": "思考中…",
     "chat.reasoning.content": "内容",
     "chat.bubble.promptSpeed": "提示：{{tokens}} t/s | {{seconds}}s",
-    "chat.bubble.textGenerationSpeed": "文本生成：{{tokens}} t/s | \n{{seconds}}s",
+    "chat.bubble.textGenerationSpeed": "    文本生成：{{tokens}} t/s | {{seconds}}s",
     "chat.drawer.actions.startNewChat": "开始新聊天",
     "chat.drawer.dialogs.clone.confirm": "克隆聊天",
     "chat.drawer.dialogs.clone.description": "确定要克隆 '{{name}}' 吗？",
