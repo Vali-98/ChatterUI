@@ -27,6 +27,12 @@ const TestScreens = () => {
     }
     const items: { id: string; label: string; iconName: IconName; onPress: () => void }[] = [
         {
+            id: 'database',
+            label: 'Database',
+            iconName: 'database',
+            onPress: () => router.push('/testScreens/database'),
+        },
+        {
             id: 'components',
             label: 'Components',
             iconName: 'appstore',
