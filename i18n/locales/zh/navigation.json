@@ -4,9 +4,9 @@
     "navigation.dataSources": "数据来源",
     "navigation.formatting": "格式",
     "navigation.logs": "日志",
-    "navigation.lorebooks": "书店",
+    "navigation.lorebooks": "世界书",
     "navigation.models": "模型",
     "navigation.sampler": "采样器",
     "navigation.settings": "设置",
-    "navigation.tts": "TTS"
+    "navigation.tts": "文本转语音"
 }
