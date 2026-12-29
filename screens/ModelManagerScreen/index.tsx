@@ -8,8 +8,8 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import IconButton from '@components/buttons/IconButton'
 import DownloadList from '@components/downloads/DownloadList'
 import ThemedIcon from '@components/icons/ThemedIcon'
+import SortControl from '@components/input/SortControl'
 import TText from '@components/text/TText'
-import ContextMenu from '@components/views/ContextMenu'
 import HeaderButton from '@components/views/HeaderButton'
 import HeaderTitle from '@components/views/HeaderTitle'
 import { ExpandHeightIn, ShrinkHeightOut } from '@lib/animations/transitions'
@@ -27,7 +27,7 @@ import ModelNewMenu from './ModelNewMenu'
 const ModelManagerScreen = () => {
     const { t } = useTranslation()
     const router = useRouter()
-    const { spacing, color } = Theme.useTheme()
+    const { spacing } = Theme.useTheme()
     const { data: allModels } = useLiveQueryAsync(Model.db.live.models({ includeMTPHeads: true }), {
         key: ['model-list'],
         watch: [
@@ -177,61 +177,13 @@ const ModelManagerScreen = () => {
                                 {section.title}
                             </TText>
                             {modelList.length > 1 && (
-                                <>
-                                    <ContextMenu placement="bottom">
-                                        <ContextMenu.Trigger
-                                            style={{
-                                                flexDirection: 'row',
-                                                alignItems: 'center',
-                                                gap: 8,
-                                                paddingHorizontal: 8,
-                                                paddingVertical: 4,
-                                                borderWidth: 1,
-                                                borderColor: color.neutral._400,
-                                                borderRadius: 12,
-                                            }}>
-                                            <TText color="400">
-                                                {
-                                                    sortOptions.find(
-                                                        (option) => option.value === sortBy
-                                                    )?.label
-                                                }
-                                            </TText>
-                                        </ContextMenu.Trigger>
-                                        <ContextMenu.Body>
-                                            {sortOptions.map((option) => (
-                                                <ContextMenu.Button
-                                                    key={option.value}
-                                                    label={option.label}
-                                                    style={
-                                                        option.value === sortBy
-                                                            ? {
-                                                                  backgroundColor:
-                                                                      color.neutral._300,
-                                                              }
-                                                            : {}
-                                                    }
-                                                    onPress={() => {
-                                                        setSortBy(option.value)
-                                                    }}
-                                                />
-                                            ))}
-                                        </ContextMenu.Body>
-                                    </ContextMenu>
-                                    <IconButton
-                                        level="muted"
-                                        iconName={{
-                                            family: 'octicons',
-                                            name: ascending ? 'sort-asc' : 'sort-desc',
-                                        }}
-                                        accessibilityLabel={t(
-                                            ascending
-                                                ? 'model.sort.ascending'
-                                                : 'model.sort.descending'
-                                        )}
-                                        onPress={toggleDirection}
-                                    />
-                                </>
+                                <SortControl
+                                    options={sortOptions}
+                                    value={sortBy}
+                                    onChange={setSortBy}
+                                    direction={ascending ? 'asc' : 'desc'}
+                                    onToggleDirection={toggleDirection}
+                                />
                             )}
                         </View>
                     )
