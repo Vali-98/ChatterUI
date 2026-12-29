@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Image, Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
@@ -13,6 +14,7 @@ import { Theme } from '@lib/theme/themeManager'
 
 const AboutScreen = () => {
     const { t } = useTranslation()
+    const router = useRouter()
     const styles = useStyles()
     const { spacing } = Theme.useTheme()
     const [counter, setCounter] = useState<number>(0)
@@ -77,6 +79,13 @@ const AboutScreen = () => {
                 onPress={() => {
                     Linking.openURL('https://github.com/Vali-98/ChatterUI')
                 }}
+            />
+            <ThemedButton
+                viewStyle={{ marginTop: spacing.xl3 }}
+                variant="tertiary"
+                level="muted"
+                label={t('about.acknowledgements.title')}
+                onPress={() => router.push('/acknowledgements')}
             />
         </View>
     )

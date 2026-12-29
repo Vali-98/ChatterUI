@@ -8,5 +8,10 @@
     "about.reportIssue": "Punya masalah? Laporkan di sini:",
     "about.support.button": "Dukung ChatterUI",
     "about.support.label": "Donasi untuk ChatterUI di sini:",
-    "about.versionPrefix": "v"
+    "about.versionPrefix": "v",
+    "about.acknowledgements.title": "Ucapan Terima Kasih",
+    "about.acknowledgements.firstTitle": "Peserta pengujian tertutup",
+    "about.acknowledgements.firstText": "Terima kasih kepada seluruh 79 pengguna yang mengikuti tahap pengujian tertutup, termasuk {{list}}.",
+    "about.acknowledgements.secondTitle": "Kontribusi",
+    "about.acknowledgements.secondText": "Terima kasih kepada para pendukung saya di ko-fi, serta kepada Kalomaze yang mendanai perangkat keras untuk pengembangan aplikasi ini."
 }

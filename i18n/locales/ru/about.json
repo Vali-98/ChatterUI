@@ -8,5 +8,10 @@
     "about.reportIssue": "Нашли проблему? Сообщите о ней здесь:",
     "about.support.button": "Поддержать ChatterUI",
     "about.support.label": "Пожертвовать ChatterUI:",
-    "about.versionPrefix": "v"
+    "about.versionPrefix": "v",
+    "about.acknowledgements.title": "Благодарности",
+    "about.acknowledgements.firstTitle": "Участники закрытого тестирования",
+    "about.acknowledgements.firstText": "Спасибо всем 79 пользователям, принявшим участие в закрытом тестировании, в том числе {{list}}.",
+    "about.acknowledgements.secondTitle": "Вклад в проект",
+    "about.acknowledgements.secondText": "Спасибо всем, кто поддерживает меня на ko-fi, и Kalomaze за финансирование оборудования, используемого для разработки этого приложения."
 }
