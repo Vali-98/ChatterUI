@@ -19,7 +19,7 @@ import type {
     CharacterCard,
     CharacterCardType,
     CharacterCardListOptions,
-    CharacterCardListPageOptions,
+    CharacterCardListFilterOptions,
     CreateCardDatabaseOptions,
     CharacterCardChanges,
 } from './types'
@@ -171,24 +171,18 @@ namespace live {
         })
     }
 
-    export const cardListWindow = ({
+    export const cardIds = ({
         type = 'character',
         sortBy = 'modified',
         sortDirection = 'desc',
-        limit = 20,
-        offset = 0,
         searchText = '',
         includedTags = [],
         hiddenTags = [],
-    }: CharacterCardListPageOptions = {}) => {
+    }: CharacterCardListFilterOptions = {}) => {
         const sort = sortDirection === 'asc' ? asc : desc
         return database.query.characters.findMany({
             columns: {
                 id: true,
-                name: true,
-                image_id: true,
-                avatar_crop: true,
-                last_modified: true,
             },
             where: (characters) => {
                 const base = eq(characters.type, type)
@@ -229,6 +223,23 @@ namespace live {
 
                 return and(base, search, hidden, filteredTags)
             },
+            orderBy: [
+                sortBy === 'name' ? sort(characters.name) : sort(characters.last_modified),
+                sort(characters.id),
+            ],
+        })
+    }
+
+    export const cardSummary = (characterId: number) => {
+        return database.query.characters.findFirst({
+            where: eq(characters.id, characterId),
+            columns: {
+                id: true,
+                name: true,
+                image_id: true,
+                avatar_crop: true,
+                last_modified: true,
+            },
             with: {
                 tags: {
                     columns: {},
@@ -255,6 +266,7 @@ namespace live {
                                     columns: {
                                         swipe: true,
                                     },
+                                    where: eq(chatSwipes.active, true),
                                     orderBy: desc(chatSwipes.id),
                                     limit: 1,
                                 },
@@ -264,9 +276,6 @@ namespace live {
                 },
                 links: true,
             },
-            orderBy: sortBy === 'name' ? sort(characters.name) : sort(characters.last_modified),
-            limit: limit,
-            offset: offset,
         })
     }
 

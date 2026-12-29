@@ -9,6 +9,7 @@ import { useShallow } from 'zustand/react/shallow'
 
 import IconButton from '@components/buttons/IconButton'
 import ListEditorSheet from '@components/input/ListEditorSheet'
+import SortControl from '@components/input/SortControl'
 import ThemedTextInput from '@components/input/ThemedTextInput'
 import { db } from '@db/db'
 import { characterTags, tags } from '@db/schema'
@@ -18,8 +19,6 @@ import { useCharacterSortStore } from '@lib/state/characters/sortStore'
 import { Logger } from '@lib/state/logger'
 import { TagHider } from '@lib/state/tagHider'
 import { Theme } from '@lib/theme/themeManager'
-
-import SortButton from './SortButton'
 
 type CharacterListHeaderProps = {
     resultLength: number
@@ -41,6 +40,14 @@ const CharacterListHeader: React.FC<CharacterListHeaderProps> = ({ resultLength 
         )
 
     const { color } = Theme.useTheme()
+    const { sortBy, setSortBy, direction, setDirection } = useCharacterSortStore(
+        useShallow((state) => ({
+            sortBy: state.searchType,
+            setSortBy: state.setSortBy,
+            direction: state.searchOrder,
+            setDirection: state.setSortDirection,
+        }))
+    )
     const [showTags, setShowTags] = useMMKVBoolean(AppSettings.ShowTags)
     const hiddenTags = TagHider.useHiddenTags()
 
@@ -84,22 +91,16 @@ const CharacterListHeader: React.FC<CharacterListHeaderProps> = ({ resultLength 
                     paddingRight: 8,
                     paddingBottom: 12,
                 }}>
-                <View
-                    style={{
-                        columnGap: 12,
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                    }}>
-                    <Text
-                        style={{
-                            color: color.text._400,
-                            fontSize: 16,
-                        }}>
-                        {t('character.list.sort.label')}
-                    </Text>
-                    <SortButton sortBy="modified" label={t('character.list.sort.recent')} />
-                    <SortButton sortBy="name" label={t('character.list.columns.name')} />
-                </View>
+                <SortControl
+                    options={[
+                        { value: 'modified', label: t('character.list.sort.recent') },
+                        { value: 'name', label: t('character.list.columns.name') },
+                    ]}
+                    value={sortBy}
+                    onChange={setSortBy}
+                    direction={direction}
+                    onToggleDirection={() => setDirection(direction === 'asc' ? 'desc' : 'asc')}
+                />
                 <View
                     style={{
                         flexDirection: 'row',

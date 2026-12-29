@@ -35,14 +35,12 @@ beforeEach(() => {
     setRows([])
 })
 
-test('list options preserve sort, page, and filtering semantics without executing the query', () => {
+test('list IDs preserve sorting and filtering without loading display data or paging', () => {
     const query = db.live
-        .cardListWindow({
+        .cardIds({
             type: 'user',
             sortBy: 'name',
             sortDirection: 'asc',
-            limit: 15,
-            offset: 30,
             searchText: ' Ada ',
             includedTags: ['one', 'two'],
             hiddenTags: ['hidden'],
@@ -51,13 +49,27 @@ test('list options preserve sort, page, and filtering semantics without executin
     expect(query.sql).toContain('"name" asc')
     expect(query.sql).toContain('"character_tags"')
     expect(query.params).toEqual(expect.arrayContaining(['user', '%ada%', 'one', 'two', 'hidden']))
-    expect(query.params.slice(-2)).toEqual([15, 30])
+    expect(query.sql).not.toContain(' limit ')
+    expect(query.sql).not.toContain(' offset ')
+    expect(query.sql).not.toContain('"chats"')
+    expect(query.sql).not.toContain('"chat_swipes"')
+    expect(query.sql).not.toContain('"image_id"')
     expect(statements).toHaveLength(0)
-    const defaults = db.live.cardListWindow().toSQL()
+    const defaults = db.live.cardIds().toSQL()
     expect(defaults.sql).toContain('"last_modified" desc')
     expect(defaults.params).toContain('character')
-    expect(defaults.params.at(-1)).toBe(20)
+    expect(defaults.sql).toContain('"id" desc')
     expect(defaults.sql).not.toContain(' offset ')
+})
+
+test('list row query targets one character and selects its active preview swipe', () => {
+    const query = db.live.cardSummary(17).toSQL()
+    expect(query.params).toContain(17)
+    expect(query.sql).toMatch(/where .*"id" = \?/)
+    expect(query.sql).toContain('"active" = ?')
+    expect(query.sql).toContain('"character_tags"')
+    expect(query.sql).toContain('"characterLinks"')
+    expect(statements).toHaveLength(0)
 })
 
 test('target-first updates retain snake_case database fields and target the requested card', async () => {

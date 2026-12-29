@@ -1,4 +1,4 @@
-import type { RefObject } from 'react'
+import { memo, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { StyleSheet, Text, View } from 'react-native'
 import { useMMKVBoolean } from 'react-native-mmkv'
@@ -6,7 +6,8 @@ import { useShallow } from 'zustand/react/shallow'
 
 import Avatar from '@components/views/Avatar'
 import { AppSettings } from '@lib/constants/appSettings'
-import { Characters, CharacterCardSummary } from '@lib/state/characters'
+import { useLiveQuerySync } from '@lib/hooks/liveQuery'
+import { Characters } from '@lib/state/characters'
 import { useCharacterSortStore } from '@lib/state/characters/sortStore'
 import { Theme } from '@lib/theme/themeManager'
 import { getFriendlyTimeStamp } from '@lib/utils/time'
@@ -15,11 +16,26 @@ import CharacterActionsMenu from './CharacterActionsMenu'
 import CharacterListingTags from './CharacterListingTags'
 
 type CharacterListingProps = {
-    character: CharacterCardSummary
+    characterId: number
     navigationPendingRef: RefObject<boolean>
 }
 
-const CharacterListing: React.FC<CharacterListingProps> = ({ character, navigationPendingRef }) => {
+const CharacterListing: React.FC<CharacterListingProps> = ({
+    characterId,
+    navigationPendingRef,
+}) => {
+    const { data } = useLiveQuerySync(Characters.db.live.cardSummary(characterId), {
+        key: ['character-list-row', characterId],
+        watch: [
+            { table: 'characters', rowId: characterId },
+            { table: 'character_tags' },
+            { table: 'tags' },
+            { table: 'characterLinks' },
+            { table: 'chats' },
+            { table: 'chat_entries' },
+            { table: 'chat_swipes' },
+        ],
+    })
     const { t } = useTranslation()
     const [showTags] = useMMKVBoolean(AppSettings.ShowTags)
     const { setShowSearch, setTagFilter, tagFilter } = useCharacterSortStore(
@@ -30,6 +46,16 @@ const CharacterListing: React.FC<CharacterListingProps> = ({ character, navigati
         }))
     )
     const styles = useStyles()
+
+    if (!data) return null
+    const character = {
+        ...data,
+        latestChatId: data.chats[0]?.id,
+        latestSwipeText: data.chats[0]?.messages[0]?.swipes[0]?.swipe,
+        latestMessageName: data.chats[0]?.messages[0]?.name,
+        last_modified: data.last_modified ?? 0,
+        tags: data.tags.map((item) => item.tag.tag),
+    }
 
     const getPreviewText = () => {
         if (character.latestSwipeText === undefined || !character.latestMessageName)
@@ -75,7 +101,7 @@ const CharacterListing: React.FC<CharacterListingProps> = ({ character, navigati
     )
 }
 
-export default CharacterListing
+export default memo(CharacterListing)
 
 const useStyles = () => {
     const { color, spacing, borderRadius, fontSize } = Theme.useTheme()

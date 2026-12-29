@@ -1,5 +1,5 @@
 import { usePathname } from 'expo-router'
-import { useMemo, useRef, useState } from 'react'
+import { useRef } from 'react'
 import { View } from 'react-native'
 import Animated, { LinearTransition } from 'react-native-reanimated'
 import { useShallow } from 'zustand/react/shallow'
@@ -13,7 +13,7 @@ import HeaderButton from '@components/views/HeaderButton'
 import HeaderTitle from '@components/views/HeaderTitle'
 import OperationNotices from '@components/views/OperationNotices'
 import { useLiveQueryAsync } from '@lib/hooks/liveQuery'
-import { Characters, CharacterCardSummary } from '@lib/state/characters'
+import { Characters } from '@lib/state/characters'
 import { useCharacterSortStore } from '@lib/state/characters/sortStore'
 import { TagHider } from '@lib/state/tagHider'
 
@@ -22,8 +22,6 @@ import CharacterListing from './CharacterListing'
 import CharacterNewMenu from './CharacterNewMenu'
 import CharactersEmpty from './CharactersEmpty'
 import CharactersSearchEmpty from './CharactersSearchEmpty'
-
-const PAGE_SIZE = 30
 
 const CharacterList: React.FC = () => {
     const navigationPendingRef = useRef(false)
@@ -36,55 +34,25 @@ const CharacterList: React.FC = () => {
         }))
     )
     const hiddenTags = TagHider.useHiddenTags()
-    const [pages, setPages] = useState(3)
-    const [previousLength, setPreviousLength] = useState(0)
+    const path = usePathname()
     const { data, updatedAt } = useLiveQueryAsync(
-        Characters.db.live.cardListWindow({
+        Characters.db.live.cardIds({
             type: 'character',
             sortBy: sortBy,
             sortDirection: sortDirection,
-            limit: PAGE_SIZE * pages,
-            offset: 0,
             searchText: textFilter,
             includedTags: tagFilter,
             hiddenTags: hiddenTags,
         }),
         {
-            key: [
-                'character-list',
-                sortBy,
-                sortDirection,
-                textFilter,
-                tagFilter,
-                hiddenTags,
-                pages,
-            ],
-            watch: [
-                { table: 'characters' },
-                { table: 'characterLinks' },
-                { table: 'character_tags' },
-                { table: 'tags' },
-                { table: 'chats' },
-                { table: 'chat_entries' },
-                { table: 'chat_swipes' },
-            ],
+            key: ['character-list-ids', sortBy, sortDirection, textFilter, tagFilter, hiddenTags],
+            enabled: path === '/',
+            watch: [{ table: 'characters' }, { table: 'character_tags' }, { table: 'tags' }],
         }
     )
 
-    const characterList: CharacterCardSummary[] = useMemo(() => {
-        return data.map((item) => ({
-            ...item,
-            latestChatId: item.chats[0]?.id,
-            latestSwipeText: item.chats[0]?.messages[0]?.swipes[0]?.swipe,
-            latestMessageName: item.chats[0]?.messages[0]?.name,
-            last_modified: item.last_modified ?? 0,
-            tags: item.tags.map((item) => item.tag.tag),
-        }))
-    }, [data])
-
     // do not render when not shown, optimizes some rerenders
     const settingsOpen = Drawer.useDrawerStore((state) => !!state.values[Drawer.ID.SETTINGS])
-    const path = usePathname()
     if (path !== '/') return
 
     return (
@@ -110,7 +78,7 @@ const CharacterList: React.FC = () => {
                 )}
             />
 
-            <CharacterListHeader resultLength={characterList.length} />
+            <CharacterListHeader resultLength={data.length} />
             <GuideTarget
                 id="main.characters"
                 style={{ flex: 1 }}
@@ -118,35 +86,26 @@ const CharacterList: React.FC = () => {
                 <Animated.FlatList
                     itemLayoutAnimation={LinearTransition}
                     showsVerticalScrollIndicator={false}
-                    contentContainerStyle={{ rowGap: 16 }}
-                    data={characterList}
+                    ItemSeparatorComponent={() => <View style={{ height: 16 }} />}
+                    data={data}
                     keyExtractor={(item) => item.id.toString()}
                     renderItem={({ item }) => (
                         <CharacterListing
-                            character={item}
+                            characterId={item.id}
                             navigationPendingRef={navigationPendingRef}
                         />
                     )}
-                    onEndReachedThreshold={1}
-                    onEndReached={() => {
-                        if (previousLength === data.length) {
-                            return
-                        }
-                        setPreviousLength(data.length)
-                        setPages(pages + 1)
-                    }}
-                    windowSize={3}
-                    onStartReachedThreshold={0.1}
-                    onStartReached={() => {
-                        if (pages !== 3) setPages(3)
-                    }}
-                    ListEmptyComponent={() => data.length === 0 && updatedAt && <CharactersEmpty />}
+                    windowSize={5}
+                    ListEmptyComponent={() =>
+                        updatedAt &&
+                        (textFilter || tagFilter.length > 0 || hiddenTags.length > 0 ? (
+                            <CharactersSearchEmpty />
+                        ) : (
+                            <CharactersEmpty />
+                        ))
+                    }
                 />
             </GuideTarget>
-
-            {characterList.length === 0 && data.length !== 0 && updatedAt && (
-                <CharactersSearchEmpty />
-            )}
         </View>
     )
 }

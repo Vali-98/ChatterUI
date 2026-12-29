@@ -26,12 +26,10 @@ export type CharacterCardListOptions = {
     sortBy?: 'id' | 'modified'
 }
 
-export type CharacterCardListPageOptions = {
+export type CharacterCardListFilterOptions = {
     type?: CharacterCardType
     sortBy?: CharacterSortBy
     sortDirection?: CharacterSortDirection
-    limit?: number
-    offset?: number
     searchText?: string
     includedTags?: string[]
     hiddenTags?: string[]
