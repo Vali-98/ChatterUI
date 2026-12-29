@@ -13,5 +13,10 @@
     "about.acknowledgements.firstTitle": "Peserta pengujian tertutup",
     "about.acknowledgements.firstText": "Terima kasih kepada seluruh 79 pengguna yang mengikuti tahap pengujian tertutup, termasuk {{list}}.",
     "about.acknowledgements.secondTitle": "Kontribusi",
-    "about.acknowledgements.secondText": "Terima kasih kepada para pendukung saya di ko-fi, serta kepada Kalomaze yang mendanai perangkat keras untuk pengembangan aplikasi ini."
+    "about.acknowledgements.secondText": "Terima kasih kepada para pendukung saya di ko-fi, serta kepada Kalomaze yang mendanai perangkat keras untuk pengembangan aplikasi ini.",
+    "about.licenses.title": "Lisensi",
+    "about.licenses.loadFailed": "Tidak dapat memuat lisensi dependensi.",
+    "about.licenses.empty": "Informasi lisensi dependensi tidak tersedia.",
+    "about.licenses.noText": "Teks lisensi tidak tersedia untuk entri ini.",
+    "about.licenses.website": "Situs web proyek"
 }

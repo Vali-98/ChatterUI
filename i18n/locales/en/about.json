@@ -13,5 +13,10 @@
     "about.acknowledgements.firstTitle": "Closed testers",
     "about.acknowledgements.firstText": "Thank you to all 79 users who joined the closed testing phase, including {{list}}.",
     "about.acknowledgements.secondTitle": "Contributions",
-    "about.acknowledgements.secondText": "Thank you to my many supporters on ko-fi, and to Kalomaze for funding the hardware used in the development of this app."
+    "about.acknowledgements.secondText": "Thank you to my many supporters on ko-fi, and to Kalomaze for funding the hardware used in the development of this app.",
+    "about.licenses.title": "Licenses",
+    "about.licenses.loadFailed": "Couldn't load dependency licenses.",
+    "about.licenses.empty": "No dependency license information is available.",
+    "about.licenses.noText": "License text is unavailable for this entry.",
+    "about.licenses.website": "Project website"
 }

@@ -13,5 +13,10 @@
     "about.acknowledgements.firstTitle": "Участники закрытого тестирования",
     "about.acknowledgements.firstText": "Спасибо всем 79 пользователям, принявшим участие в закрытом тестировании, в том числе {{list}}.",
     "about.acknowledgements.secondTitle": "Вклад в проект",
-    "about.acknowledgements.secondText": "Спасибо всем, кто поддерживает меня на ko-fi, и Kalomaze за финансирование оборудования, используемого для разработки этого приложения."
+    "about.acknowledgements.secondText": "Спасибо всем, кто поддерживает меня на ko-fi, и Kalomaze за финансирование оборудования, используемого для разработки этого приложения.",
+    "about.licenses.title": "Лицензии",
+    "about.licenses.loadFailed": "Не удалось загрузить лицензии зависимостей.",
+    "about.licenses.empty": "Информация о лицензиях зависимостей недоступна.",
+    "about.licenses.noText": "Текст лицензии для этой записи недоступен.",
+    "about.licenses.website": "Сайт проекта"
 }

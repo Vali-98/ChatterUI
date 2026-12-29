@@ -13,5 +13,10 @@
     "about.acknowledgements.firstTitle": "封闭测试参与者",
     "about.acknowledgements.firstText": "感谢所有参与封闭测试的 79 位用户，包括 {{list}}。",
     "about.acknowledgements.secondTitle": "贡献",
-    "about.acknowledgements.secondText": "感谢在 ko-fi 上支持我的各位，以及为本应用开发所用硬件提供资金支持的 Kalomaze。"
+    "about.acknowledgements.secondText": "感谢在 ko-fi 上支持我的各位，以及为本应用开发所用硬件提供资金支持的 Kalomaze。",
+    "about.licenses.title": "许可证",
+    "about.licenses.loadFailed": "无法加载依赖项许可证。",
+    "about.licenses.empty": "暂无依赖项许可证信息。",
+    "about.licenses.noText": "此条目的许可证文本不可用。",
+    "about.licenses.website": "项目网站"
 }

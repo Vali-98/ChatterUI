@@ -119,6 +119,7 @@ module.exports = {
             'expo-font',
             'expo-image',
             'expo-sharing',
+            'react-native-legal',
             './expo-build-plugins/bgactions.plugin.js',
             './expo-build-plugins/usercert.plugin.js',
             './expo-build-plugins/rnllama.plugin.js',

@@ -80,6 +80,7 @@
     "react-native-background-actions": "^4.2.0",
     "react-native-gesture-handler": "~3.3.0",
     "react-native-keyboard-controller": "1.22.7",
+    "react-native-legal": "^1.9.0",
     "react-native-mmkv": "^4.0.0-beta.12",
     "react-native-nitro-modules": "^0.37.1",
     "react-native-progress": "^5.0.1",

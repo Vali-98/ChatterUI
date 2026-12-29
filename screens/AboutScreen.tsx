@@ -80,13 +80,28 @@ const AboutScreen = () => {
                     Linking.openURL('https://github.com/Vali-98/ChatterUI')
                 }}
             />
-            <ThemedButton
-                viewStyle={{ marginTop: spacing.xl3 }}
-                variant="tertiary"
-                level="muted"
-                label={t('about.acknowledgements.title')}
-                onPress={() => router.push('/acknowledgements')}
-            />
+            <View
+                style={{
+                    marginTop: spacing.xl3,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexWrap: 'wrap',
+                    gap: spacing.m,
+                }}>
+                <ThemedButton
+                    variant="tertiary"
+                    level="muted"
+                    label={t('about.acknowledgements.title')}
+                    onPress={() => router.push('/acknowledgements')}
+                />
+                <ThemedButton
+                    variant="tertiary"
+                    level="muted"
+                    label={t('about.licenses.title')}
+                    onPress={() => router.push('/licenses')}
+                />
+            </View>
         </View>
     )
 }
