@@ -16,6 +16,7 @@ import { Logger } from '@lib/state/logger'
 import { Theme } from '@lib/theme/themeManager'
 
 import LicenseDetails from './LicenseDetails'
+import { includeBundledNotices } from './notices'
 
 const chatterUI: Library = { ...appLicense, version: appConfig.expo.version }
 
@@ -33,7 +34,9 @@ const LicensesScreen = () => {
             try {
                 const { ReactNativeLegal } = await import('react-native-legal')
                 const result = await ReactNativeLegal.getLibrariesAsync()
-                setLibraries(result.data.sort((a, b) => a.name.localeCompare(b.name)))
+                setLibraries(
+                    includeBundledNotices(result.data).sort((a, b) => a.name.localeCompare(b.name))
+                )
             } catch (error) {
                 Logger.error(error)
                 setFailed(true)
